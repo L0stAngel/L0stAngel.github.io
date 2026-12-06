@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>4轮82mm车载迫击炮发射动力学与蒙特卡洛可靠性分配平台</title>
+  <title>4轮82mm车载迫击炮发射动力学与灵敏度可靠性分配平台</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -118,7 +118,7 @@
         <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-bold text-sm shrink-0 shadow">82</div>
         <div class="truncate">
           <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">4轮82mm车载迫击炮发射动力学与可靠性分析平台</h1>
-          <p class="text-[11px] text-slate-400 hidden sm:block">全要素无重叠受力/加速度图 · 严格校验牛顿法 ODEs (含 e₁, e₂, h_c) · 蒙特卡洛双层可靠性分配</p>
+          <p class="text-[11px] text-slate-400 hidden sm:block">全要素无重叠受力/加速度图 · 严格校验牛顿法 ODEs (含 e₁, e₂, h_c) · 单因素灵敏度 + 传统 AGREE 可靠性分配</p>
         </div>
       </div>
       <nav class="hidden md:flex items-center gap-1 text-sm font-medium shrink-0">
@@ -126,7 +126,7 @@
         <a href="#section-nomenclature" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">2. 变量词典</a>
         <a href="#section-ode" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">3. 牛顿法方程</a>
         <a href="#section-curves" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">4. 动力学曲线</a>
-        <a href="#section-reliability" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">5. 蒙特卡洛可靠性</a>
+        <a href="#section-reliability" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">5. 灵敏度与可靠性</a>
       </nav>
       <button id="mobileMenuBtn" type="button" class="md:hidden p-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800" aria-label="展开导航菜单">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -137,7 +137,7 @@
       <a href="#section-nomenclature" class="block px-3 py-2 rounded-md text-slate-300 hover:bg-slate-800 hover:text-white">2. 变量含义总表</a>
       <a href="#section-ode" class="block px-3 py-2 rounded-md text-slate-300 hover:bg-slate-800 hover:text-white">3. 牛顿法动力学方程</a>
       <a href="#section-curves" class="block px-3 py-2 rounded-md text-slate-300 hover:bg-slate-800 hover:text-white">4. 动力学响应曲线</a>
-      <a href="#section-reliability" class="block px-3 py-2 rounded-md text-slate-300 hover:bg-slate-800 hover:text-white">5. 蒙特卡洛性能与硬件可靠性</a>
+      <a href="#section-reliability" class="block px-3 py-2 rounded-md text-slate-300 hover:bg-slate-800 hover:text-white">5. 灵敏度分析与可靠性分配</a>
     </div>
   </header>
 
@@ -170,9 +170,9 @@
         <div id="kpiVertical" class="text-[11px] text-slate-400 mt-0.5">垂向沉降 -- mm</div>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
-        <div class="text-xs font-medium text-slate-500">实算性能可靠度 <span class="math-inline"><i>R̂</i><sub>perf</sub></span></div>
-        <div id="kpiPerfRel" class="mt-1 text-lg font-bold text-emerald-600 tabular-nums">--</div>
-        <div id="kpiWheelStatus" class="text-[11px] text-emerald-600 mt-0.5">MCS 无正态假设实算</div>
+        <div class="text-xs font-medium text-slate-500">最敏感分系统 / 裕度</div>
+        <div id="kpiPerfRel" class="mt-1 text-base font-bold text-emerald-600 truncate">--</div>
+        <div id="kpiWheelStatus" class="text-[11px] text-emerald-600 mt-0.5">确定性安全裕度校核</div>
       </div>
     </section>
 
@@ -296,17 +296,14 @@
               <polygon points="602,274 686,274 726,310 602,310" fill="url(#cabGlass)" stroke="#64748b" stroke-width="1.5"/>
               <line x1="688" y1="310" x2="688" y2="374" stroke="#94a3b8" stroke-width="1.2"/>
               <rect x="652" y="322" width="16" height="4" rx="2" fill="#475569"/>
-              <!-- Rear Cargo Bed Side Rail with Ribs -->
-              <rect x="232" y="312" width="346" height="32" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.6"/>
-              <line x1="315" y1="314" x2="315" y2="342" stroke="#94a3b8" stroke-width="1.5"/>
-              <line x1="410" y1="314" x2="410" y2="342" stroke="#94a3b8" stroke-width="1.5"/>
-              <line x1="505" y1="314" x2="505" y2="342" stroke="#94a3b8" stroke-width="1.5"/>
+
               <!-- Chassis Mass Label cleanly inside Cab -->
               <text x="606" y="342" font-size="12" font-weight="700" fill="#1e293b">4×4 轮式底盘</text>
               <text x="606" y="360" font-size="11.5" font-weight="600" fill="#475569">质量 m_v，惯量 J_v</text>
 
-              <!-- Pedestal Base & Trunnion O_t at (350, 290) -->
-              <rect x="316" y="296" width="68" height="16" rx="3" fill="url(#cradleMetal)" stroke="#1e293b" stroke-width="1.5"/>
+              <!-- A-Frame Trunnion Bracket mounted directly on rear flatbed (y=344) -->
+              <path d="M 316 344 L 341 288 L 359 288 L 384 344 L 372 344 L 354 302 L 346 302 L 328 344 Z" fill="url(#cradleMetal)" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+              <line x1="332" y1="322" x2="368" y2="322" stroke="#1e293b" stroke-width="2.2"/>
               <circle cx="350" cy="290" r="8" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
               <circle cx="350" cy="290" r="3.2" fill="#cbd5e1"/>
               <!-- O_t callout cleanly to the left -->
@@ -358,19 +355,20 @@
                 <path d="M 0 0 L 8.5 0 A 8.5 8.5 0 0 1 0 8.5 Z" fill="#0f172a"/>
                 <path d="M 0 0 L -8.5 0 A 8.5 8.5 0 0 1 0 -8.5 Z" fill="#0f172a"/>
 
-                <!-- Dashed Cyan Acceleration Vectors at C (well spaced!) -->
-                <line x1="10" y1="0" x2="62" y2="0" stroke="#0891b2" stroke-width="2.2" stroke-dasharray="4,2" marker-end="url(#arrCyan)"/>
-                <text x="68" y="4" font-size="12" font-weight="700" fill="#0e7490">ẍ_v</text>
+                <!-- Dashed Cyan Acceleration Vectors at C (zero overlap with bed, cab & thetaPill) -->
+                <line x1="10" y1="0" x2="50" y2="0" stroke="#0891b2" stroke-width="2.2" stroke-dasharray="4,2" marker-end="url(#arrCyan)"/>
+                <text x="55" y="4" font-size="11.5" font-weight="700" fill="#0e7490">ẍ_v</text>
 
                 <line x1="0" y1="-10" x2="0" y2="-62" stroke="#0891b2" stroke-width="2.2" stroke-dasharray="4,2" marker-end="url(#arrCyan)"/>
-                <text x="8" y="-52" font-size="12" font-weight="700" fill="#0e7490">z̈_v</text>
+                <text x="8" y="-52" font-size="11.5" font-weight="700" fill="#0e7490">z̈_v</text>
 
-                <path d="M 28 -26 A 36 36 0 0 0 -16 -34" fill="none" stroke="#0891b2" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#arrCyan)"/>
-                <text x="-38" y="-42" font-size="12" font-weight="700" fill="#0e7490">φ̈</text>
+                <path d="M 26 -28 A 36 36 0 0 0 -18 -38" fill="none" stroke="#0891b2" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#arrCyan)"/>
+                <rect x="-46" y="-61" width="24" height="17" rx="3" fill="#ecfeff" stroke="#a5f3fc" stroke-width="0.8"/>
+                <text x="-34" y="-49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0e7490">φ̈</text>
 
-                <!-- Clean CG Pill Label ABOVE accelerations -->
-                <rect x="-58" y="-92" width="116" height="22" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
-                <text x="0" y="-77" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">质心 C (x_v, z_v, φ)</text>
+                <!-- Clean CG Pill Label shifted right so thetaPill at 45° never touches it -->
+                <rect x="-24" y="-98" width="116" height="22" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+                <text x="34" y="-83" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">质心 C (x_v, z_v, φ)</text>
               </g>
             </g>
 
@@ -387,7 +385,6 @@
                 <ellipse cx="222" cy="0" rx="34" ry="20" fill="url(#muzzleBlast)"/>
                 <!-- Twin-Cylinder Recoil Mechanism Housing -->
                 <rect x="-16" y="-14" width="92" height="28" rx="5" fill="url(#cradleMetal)" stroke="#1e293b" stroke-width="1.6"/>
-                <rect x="6" y="10" width="66" height="8" rx="3" fill="#d97706" fill-opacity="0.75" stroke="#92400e" stroke-width="1"/>
                 <!-- 82mm Mortar Barrel -->
                 <rect x="-8" y="-8" width="206" height="16" rx="2.5" fill="url(#barrelMetal)" stroke="#0f172a" stroke-width="1.6"/>
                 <rect x="192" y="-10.5" width="12" height="21" rx="2" fill="#0f172a"/>
@@ -397,13 +394,13 @@
                 <circle id="wholeCrOuter" cx="0" cy="10.8" r="4.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/>
                 <circle id="wholeCrInner" cx="0" cy="10.8" r="2" fill="#1d4ed8"/>
 
-                <!-- Upper Side: Recoil Displacement & Acceleration s(t), s̈ (cleanly separated from F_pt) -->
-                <line x1="194" y1="-26" x2="128" y2="-26" stroke="#0891b2" stroke-width="2.4" stroke-dasharray="5,2" marker-end="url(#arrCyan)"/>
-                <text x="162" y="-36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0e7490">s(t), s̈ (a_r,∥)</text>
+                <!-- Upper Side: Recoil Displacement & Acceleration s(t), s̈ (widely separated from F_pt) -->
+                <line x1="202" y1="-26" x2="136" y2="-26" stroke="#0891b2" stroke-width="2.4" stroke-dasharray="5,2" marker-end="url(#arrCyan)"/>
+                <text x="170" y="-37" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0e7490">s(t), s̈ (a_r,∥)</text>
 
                 <!-- Upper Side (lower half): Breech Force F_pt(t) -->
-                <line x1="108" y1="-26" x2="32" y2="-26" stroke="#dc2626" stroke-width="3.2" marker-end="url(#arrRed)"/>
-                <text x="68" y="-36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">F_pt(t) 膛底合力</text>
+                <line x1="100" y1="-26" x2="24" y2="-26" stroke="#dc2626" stroke-width="3.2" marker-end="url(#arrRed)"/>
+                <text x="60" y="-37" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">F_pt(t) 膛底合力</text>
 
                 <!-- Underside: Recoil Resistance F_R cleanly positioned near muzzle end (far from theta & CG) -->
                 <line x1="112" y1="26" x2="194" y2="26" stroke="#d97706" stroke-width="3" marker-end="url(#arrAmber)"/>
@@ -447,21 +444,21 @@
             <g font-size="11.5" font-weight="700" fill="#475569">
               <line x1="311" y1="504" x2="489" y2="504" stroke="#64748b" stroke-width="1.4" marker-start="url(#arrSlate)" marker-end="url(#arrSlate)"/>
               <rect x="362" y="493" width="76" height="20" rx="4" fill="#ffffff"/>
-              <text x="400" y="507" text-anchor="middle">b = 1.75 m</text>
+              <text id="svgDimB" x="400" y="507" text-anchor="middle">b = 1.75 m</text>
 
               <line x1="501" y1="504" x2="669" y2="504" stroke="#64748b" stroke-width="1.4" marker-start="url(#arrSlate)" marker-end="url(#arrSlate)"/>
               <rect x="548" y="493" width="76" height="20" rx="4" fill="#ffffff"/>
-              <text x="586" y="507" text-anchor="middle">a = 1.55 m</text>
+              <text id="svgDimA" x="586" y="507" text-anchor="middle">a = 1.55 m</text>
 
               <!-- e_x (O_t to C horizontal) at y=364 -->
               <line x1="356" y1="364" x2="485" y2="364" stroke="#0284c7" stroke-width="1.4" marker-start="url(#arrBlue)" marker-end="url(#arrBlue)"/>
               <rect x="383" y="355" width="74" height="17" rx="4" fill="#dde5ee"/>
-              <text x="420" y="367" text-anchor="middle" fill="#0369a1" font-size="10.5">e_x = 1.15 m</text>
+              <text id="svgDimEx" x="420" y="367" text-anchor="middle" fill="#0369a1" font-size="10.5">e_x = 1.15 m</text>
 
               <!-- e_rc (C_r to C horizontal) cleanly inside rear bed at y=330 -->
               <line id="svgCrDrop" x1="378" y1="298" x2="378" y2="336" stroke="#818cf8" stroke-width="1" stroke-dasharray="3,2"/>
               <line id="svgErcBar" x1="382" y1="330" x2="485" y2="330" stroke="#4f46e5" stroke-width="1.4" marker-start="url(#arrBlue)" marker-end="url(#arrBlue)"/>
-              <rect x="398" y="320" width="70" height="17" rx="4" fill="#eef2ff" stroke="#c7d2fe" stroke-width="0.8"/>
+              <rect id="svgErcPill" x="398" y="320" width="70" height="17" rx="4" fill="#eef2ff" stroke="#c7d2fe" stroke-width="0.8"/>
               <text id="svgErcDim" x="433" y="332" text-anchor="middle" fill="#4338ca" font-size="10.5">e_rc = 1.11m</text>
 
               <!-- h_t on far left (x=114) -->
@@ -469,7 +466,7 @@
               <line x1="114" y1="290" x2="220" y2="290" stroke="#93c5fd" stroke-width="1" stroke-dasharray="3,3"/>
               <line x1="114" y1="348" x2="225" y2="348" stroke="#93c5fd" stroke-width="1" stroke-dasharray="3,3"/>
               <rect x="20" y="308" width="84" height="22" rx="4" fill="#ffffff" stroke="#bae6fd" stroke-width="1"/>
-              <text x="62" y="323" text-anchor="middle" fill="#0369a1" font-size="11">h_t = 0.65m</text>
+              <text id="svgDimHt" x="62" y="323" text-anchor="middle" fill="#0369a1" font-size="11">h_t = 0.65m</text>
 
               <!-- h_rc (C_r to C vertical) cleanly on inner column (x=212) -->
               <line id="svgHrcBar" x1="212" y1="298" x2="212" y2="348" stroke="#4f46e5" stroke-width="1.4" marker-start="url(#arrBlue)" marker-end="url(#arrBlue)"/>
@@ -481,7 +478,7 @@
               <line x1="900" y1="348" x2="900" y2="460" stroke="#0284c7" stroke-width="1.4" marker-start="url(#arrBlue)" marker-end="url(#arrBlue)"/>
               <line x1="768" y1="348" x2="908" y2="348" stroke="#93c5fd" stroke-width="1" stroke-dasharray="3,3"/>
               <rect x="910" y="392" width="94" height="24" rx="4" fill="#ffffff" stroke="#bae6fd" stroke-width="1"/>
-              <text x="957" y="408" text-anchor="middle" fill="#0369a1" font-size="11.5">h_c = 0.85 m</text>
+              <text id="svgDimHc" x="957" y="408" text-anchor="middle" fill="#0369a1" font-size="11.5">h_c = 0.85 m</text>
             </g>
           </svg>
         </div>
@@ -617,13 +614,15 @@
 
                 <!-- World-Frame Vectors at C_r: G_r (always vertically down) + Ẍ_r, Z̈_r (world axes) -->
                 <g id="expACrWorldGroup" transform="translate(260.6, 216.2)">
-                  <!-- World Ẍ_r (horizontal right) -->
-                  <line x1="9" y1="0" x2="43" y2="0" stroke="#0891b2" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#eArrCyan)"/>
-                  <text x="48" y="4" font-size="11" font-weight="700" fill="#0e7490">Ẍ_r</text>
+                  <!-- World Ẍ_r (horizontal right, compact to stay clear of recoil housing at 85°) -->
+                  <line x1="9" y1="0" x2="32" y2="0" stroke="#0891b2" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#eArrCyan)"/>
+                  <rect x="14" y="6" width="24" height="15" rx="3" fill="#ecfeff" stroke="#a5f3fc" stroke-width="0.7"/>
+                  <text x="26" y="17" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0e7490">Ẍ_r</text>
 
                   <!-- World Z̈_r (vertical up) -->
-                  <line x1="0" y1="-9" x2="0" y2="-41" stroke="#0891b2" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#eArrCyan)"/>
-                  <text x="6" y="-36" font-size="11" font-weight="700" fill="#0e7490">Z̈_r</text>
+                  <line x1="0" y1="-9" x2="0" y2="-36" stroke="#0891b2" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#eArrCyan)"/>
+                  <rect x="6" y="-41" width="24" height="15" rx="3" fill="#ecfeff" stroke="#a5f3fc" stroke-width="0.7"/>
+                  <text x="18" y="-30" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0e7490">Z̈_r</text>
 
                   <!-- World Gravity G_r (always vertically downward!) -->
                   <line id="expGrLine" x1="0" y1="9" x2="0" y2="74" stroke="#334155" stroke-width="2.4" marker-end="url(#eArrSlate)"/>
@@ -656,10 +655,11 @@
                 <path d="M 96 220 L 316 220 L 316 170 L 384 170 L 418 198 L 428 220 L 428 242 L 96 242 Z"
                       fill="url(#eChassisGrad)" stroke="#334155" stroke-width="2"/>
                 <polygon points="326,178 376,178 402,200 326,200" fill="url(#eCabGlass)" stroke="#64748b" stroke-width="1.2"/>
-                <rect x="100" y="202" width="210" height="18" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/>
 
-                <!-- Pedestal Mount O_t at (166, 188) -->
-                <rect x="144" y="190" width="44" height="12" rx="2" fill="url(#eCradleMetal)" stroke="#1e293b" stroke-width="1.4"/>
+
+                <!-- A-Frame Trunnion Bracket mounted directly on rear flatbed (y=220) -->
+                <path d="M 144 220 L 160 186 L 172 186 L 188 220 L 179 220 L 168 196 L 164 196 L 153 220 Z" fill="url(#eCradleMetal)" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+                <line x1="154" y1="208" x2="178" y2="208" stroke="#1e293b" stroke-width="1.6"/>
                 <circle cx="166" cy="188" r="6" fill="#1e293b"/>
                 <text x="136" y="182" font-size="11" font-weight="700" fill="#1e293b">O_t</text>
 
@@ -678,7 +678,7 @@
                 <line x1="78" y1="188" x2="144" y2="188" stroke="#c7d2fe" stroke-width="1" stroke-dasharray="3,2"/>
                 <line x1="78" y1="226" x2="96" y2="226" stroke="#c7d2fe" stroke-width="1" stroke-dasharray="3,2"/>
                 <rect x="4" y="184" width="68" height="36" rx="4" fill="#eef2ff" stroke="#c7d2fe" stroke-width="0.9"/>
-                <text x="38" y="199" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">h_t=0.65m</text>
+                <text id="expBHtTxt" x="38" y="199" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">h_t=0.65m</text>
                 <text id="expBHrcTxt" x="38" y="214" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">h_rc=0.63m</text>
 
                 <!-- e_rc inside flatbed top (y=212) and e_x inside chassis bottom (y=236) -->
@@ -688,7 +688,7 @@
 
                 <line x1="166" y1="236" x2="256" y2="236" stroke="#0284c7" stroke-width="1.3" marker-start="url(#eArrBlue)" marker-end="url(#eArrBlue)"/>
                 <rect x="184" y="227" width="58" height="16" rx="3" fill="#e0f2fe"/>
-                <text x="213" y="238" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">e_x=1.15m</text>
+                <text id="expBExTxt" x="213" y="238" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">e_x=1.15m</text>
 
                 <!-- Suspensions & Wheels (Rear at x=144, Front at x=372) -->
                 <g transform="translate(144, 242)">
@@ -771,7 +771,7 @@
       <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70">
         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 mr-2">模块 02</span>
         <h2 class="inline text-lg font-bold text-slate-900">全系统变量与符号含义总表（变量词典）</h2>
-        <p class="text-xs text-slate-500 mt-1">完整对应受力/加速度图、牛顿法动力学方程组（含质心离地高度 <span class="math-inline"><i>h</i><sub>c</sub></span>）与蒙特卡洛可靠性分配中的全部符号</p>
+        <p class="text-xs text-slate-500 mt-1">完整对应受力/加速度图、牛顿法动力学方程组（含质心离地高度 <span class="math-inline"><i>h</i><sub>c</sub></span>）与灵敏度—传统 AGREE 可靠性分配中的全部符号</p>
       </div>
       <div class="p-4 sm:p-5 overflow-x-auto">
         <table class="w-full text-xs text-left border-collapse">
@@ -846,7 +846,7 @@
               <td class="px-3 py-2 font-semibold text-rose-700" rowspan="4">力、刚度与阻尼</td>
               <td class="px-3 py-2"><span class="math-inline"><i>p</i>(<i>t</i>), <i>p</i><sub>max</sub>, <i>F</i><sub>pt</sub>(<i>t</i>)</span></td>
               <td class="px-3 py-2">膛内瞬时压力、峰值膛压及膛底合力 <span class="math-inline"><i>F</i><sub>pt</sub>(<i>t</i>) = <i>A</i><sub>b</sub><i>p</i>(<i>t</i>)</span></td>
-              <td class="px-3 py-2 text-right font-mono">55 MPa, 290.5 kN</td>
+              <td class="px-3 py-2 text-right font-mono">57.5 MPa, 283.4 kN</td>
             </tr>
             <tr class="bg-slate-50/40">
               <td class="px-3 py-2"><span class="math-inline"><i>F</i><sub>R</sub>, <i>k</i><sub>r</sub>, <i>c</i><sub>r</sub>, <i>c</i><sub>r2</sub>, <i>M</i><sub>R</sub></span></td>
@@ -997,124 +997,195 @@
       <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 mr-2">模块 04</span>
-          <h2 class="inline text-lg font-bold text-slate-900">发射动力学响应曲线（实时 RK4 数值积分）</h2>
-          <p class="text-xs text-slate-500 mt-1">实时求解上述严格校验的 4 自由度常微分方程组，并同步触发模块 05 的 120 次蒙特卡洛可靠性仿真</p>
+          <h2 class="inline text-lg font-bold text-slate-900">内弹道曲线与发射动力学响应曲线（实时 RK4 数值积分）</h2>
+          <p class="text-xs text-slate-500 mt-1">实时求解上述严格校验的 4 自由度常微分方程组，并同步触发模块 05 的 ±10% 确定性灵敏度分析与 AGREE 可靠性分配</p>
         </div>
         <button id="btnResetSim" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">恢复默认参数</button>
       </div>
 
-      <!-- Interactive Parameter Controls -->
-      <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
-        <div class="bg-white p-3 rounded-xl border border-slate-200">
-          <div class="flex justify-between font-semibold text-slate-700 mb-1">
-            <span>射角 <span class="math-inline"><i>θ</i></span></span>
-            <span id="valTheta" class="text-blue-700 tabular-nums">60°</span>
+      <!-- Unified Editable Initial Parameters Panel (Interior Ballistics + Launch Dynamics, open by default) -->
+      <div class="px-4 py-4 sm:px-5 bg-slate-50/60 border-b border-slate-200">
+        <details id="advancedParamsDetails" open class="group">
+          <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-800 select-none py-1">
+            <span class="inline-flex items-center gap-2">
+              <span class="w-5 h-5 rounded bg-blue-100 text-blue-700 inline-flex items-center justify-center text-[11px] group-open:rotate-90 transition-transform">▸</span>
+              内弹道与发射动力学初始参数自定义面板（36 项参数实时输入调节）
+            </span>
+            <span class="text-[11px] font-normal text-slate-500">支持键盘输入或上下微调，实时联动视图、8 张曲线与模块 05 灵敏度分配</span>
+          </summary>
+
+          <div class="mt-3 grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+            <!-- Interior Ballistics Initial Parameters -->
+            <div class="lg:col-span-5 p-3.5 rounded-xl border border-rose-200 bg-white space-y-2.5 shadow-sm">
+              <div class="font-bold text-rose-900 flex items-center justify-between border-b border-rose-100 pb-1.5">
+                <span>A. 零维内弹道初始参数（14 项）</span>
+                <span class="text-[10px] font-normal text-rose-600">自动清缓存重算</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">口径 d (mm)</span><input type="number" step="1" min="40" max="160" data-ib="dMm" value="82" class="param-ib w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">装药量 ω (kg)</span><input type="number" step="0.002" min="0.04" max="0.20" data-ib="omeKg" value="0.088" class="param-ib w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">弹丸质量 m (kg)</span><input type="number" step="0.1" min="1.0" max="15.0" data-ib="mShell" value="3.10" class="param-ib w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">药室容积 V₀ (L)</span><input type="number" step="0.05" min="0.3" max="5.0" data-ib="V0L" value="0.95" class="param-ib w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">身管行程 l_g (m)</span><input type="number" step="0.05" min="0.5" max="3.0" data-ib="lg" value="1.25" class="param-ib w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">挤进压力 P₀ (MPa)</span><input type="number" step="0.5" min="0.5" max="30" data-ib="P0Mpa" value="5.0" class="param-ib w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">火药力 f (kJ/kg)</span><input type="number" step="10" min="500" max="1400" data-ib="fKj" value="950" class="param-ib w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">燃速系数 u₁ (×10⁻⁷)</span><input type="number" step="0.05" min="0.5" max="4.0" data-ib="u1Scale" value="1.55" class="param-ib w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">燃速指数 n₁</span><input type="number" step="0.02" min="0.5" max="1.1" data-ib="n1" value="0.82" class="param-ib w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">火药半厚 e₁p (mm)</span><input type="number" step="0.02" min="0.15" max="1.5" data-ib="e1pMm" value="0.42" class="param-ib w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">次要功系数 φ₁</span><input type="number" step="0.01" min="1.0" max="1.3" data-ib="phi1" value="1.04" class="param-ib w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">绝热系数 θ_k (k−1)</span><input type="number" step="0.01" min="0.15" max="0.40" data-ib="thetaK" value="0.25" class="param-ib w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">后效系数 β</span><input type="number" step="0.05" min="0.5" max="2.0" data-ib="betaAfter" value="1.15" class="param-ib w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">后效时间 τ (ms)</span><input type="number" step="0.5" min="1.0" max="15.0" data-ib="tauAfterMs" value="4.0" class="param-ib w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+              </div>
+            </div>
+
+            <!-- Launch Dynamics Initial Parameters (merged with the 5 previous sliders!) -->
+            <div class="lg:col-span-7 p-3.5 rounded-xl border border-blue-200 bg-white space-y-2.5 shadow-sm">
+              <div class="font-bold text-blue-900 flex items-center justify-between border-b border-blue-100 pb-1.5">
+                <span>B. 4-DOF 发射动力学初始参数（22 项）</span>
+                <span class="text-[10px] font-normal text-blue-600">含射角、制退阻尼、偏心距与整车参数</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">射角 θ (°)</span><input type="number" step="1" min="45" max="85" data-dyn="thetaDeg" value="60" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">制退阻尼 c_r (kN·s/m)</span><input type="number" step="0.5" min="1.0" max="20.0" data-dyn="crKn" value="6.5" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">悬架刚度倍率</span><input type="number" step="0.1" min="0.5" max="2.5" data-dyn="kScale" value="1.0" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">偏心距 e₁ (mm)</span><input type="number" step="5" min="0" max="150" data-dyn="e1Mm" value="45" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">偏心距 e₂ (mm)</span><input type="number" step="5" min="20" max="300" data-dyn="e2Mm" value="140" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">后坐质量 m_r (kg)</span><input type="number" step="1" min="20" max="300" data-dyn="mr" value="65" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">后坐惯量 J_r (kg·m²)</span><input type="number" step="1" min="2" max="150" data-dyn="Jr" value="18" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">车体质量 m_v (kg)</span><input type="number" step="100" min="1500" max="15000" data-dyn="mv" value="4200" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">车体惯量 J_v (kg·m²)</span><input type="number" step="100" min="1500" max="30000" data-dyn="Jv" value="6800" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">前轴距 a (m)</span><input type="number" step="0.05" min="0.6" max="3.5" data-dyn="a" value="1.55" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">后轴距 b (m)</span><input type="number" step="0.05" min="0.6" max="3.5" data-dyn="b" value="1.75" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">质心离地 h_c (m)</span><input type="number" step="0.05" min="0.4" max="1.8" data-dyn="hc" value="0.85" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">耳轴偏距 e_x (m)</span><input type="number" step="0.05" min="0.2" max="2.5" data-dyn="ex" value="1.15" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">耳轴高 h_t (m)</span><input type="number" step="0.05" min="0.2" max="1.8" data-dyn="ht" value="0.65" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">复进刚度 k_r (kN/m)</span><input type="number" step="10" min="30" max="600" data-dyn="krKn" value="180" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">二次阻尼 c_r2 (N·s²/m²)</span><input type="number" step="50" min="0" max="5000" data-dyn="cr2" value="800" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">前悬架 K₁ (kN/m)</span><input type="number" step="10" min="50" max="1000" data-dyn="K1Kn" value="240" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">前悬架 C₁ (kN·s/m)</span><input type="number" step="1" min="2" max="100" data-dyn="C1Kn" value="18" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">后悬架 K₂ (kN/m)</span><input type="number" step="10" min="50" max="1000" data-dyn="K2Kn" value="320" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">后悬架 C₂ (kN·s/m)</span><input type="number" step="1" min="2" max="100" data-dyn="C2Kn" value="22" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">轮胎刚度 K_x (kN/m)</span><input type="number" step="20" min="50" max="2000" data-dyn="KxKn" value="450" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+                <label class="flex flex-col gap-1"><span class="text-[11px] text-slate-600">轮胎阻尼 C_x (kN·s/m)</span><input type="number" step="2" min="2" max="200" data-dyn="CxKn" value="35" class="param-dyn w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums font-semibold text-slate-800"/></label>
+              </div>
+            </div>
           </div>
-          <input id="sliderTheta" type="range" min="45" max="85" step="1" value="60" class="w-full" />
+        </details>
+      </div>
+
+      <!-- Interior Ballistics 2x2 Charts Grid -->
+      <div class="px-5 pt-5 sm:px-6 sm:pt-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-rose-900 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rose-600 inline-block"></span>零维内弹道求解曲线（弹丸膛内运动 0 ~ t_g）</h3>
+          <span id="ibCurveMeta" class="text-xs text-slate-500 tabular-nums">身管长 l_g = 1.25 m</span>
         </div>
-        <div class="bg-white p-3 rounded-xl border border-rose-200 bg-rose-50/20">
-          <div class="flex justify-between font-semibold text-slate-700 mb-1">
-            <span>装药量 <span class="math-inline"><i>ω</i></span> (内弹道求解)</span>
-            <span id="valPmax" class="text-rose-600 tabular-nums">0.088 kg</span>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="p-4 rounded-xl border border-rose-100 bg-white">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-sm font-bold text-slate-900">图 4-1：膛压—时间曲线 <span class="math-inline"><i>p</i>(<i>t</i>)</span></h4>
+              <span class="text-[11px] text-slate-500">MPa vs. ms</span>
+            </div>
+            <div class="relative h-56"><canvas id="chartIBpt"></canvas></div>
           </div>
-          <input id="sliderPmax" type="range" min="0.060" max="0.115" step="0.002" value="0.088" class="w-full" />
-        </div>
-        <div class="bg-white p-3 rounded-xl border border-slate-200">
-          <div class="flex justify-between font-semibold text-slate-700 mb-1">
-            <span>制退阻尼 <span class="math-inline"><i>c</i><sub>r</sub></span></span>
-            <span id="valCr" class="text-amber-600 tabular-nums">6.5 kN·s/m</span>
+          <div class="p-4 rounded-xl border border-rose-100 bg-white">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-sm font-bold text-slate-900">图 4-2：弹丸速度—时间曲线 <span class="math-inline"><i>v</i>(<i>t</i>)</span></h4>
+              <span class="text-[11px] text-slate-500">m/s vs. ms</span>
+            </div>
+            <div class="relative h-56"><canvas id="chartIBvt"></canvas></div>
           </div>
-          <input id="sliderCr" type="range" min="3.0" max="12.0" step="0.5" value="6.5" class="w-full" />
-        </div>
-        <div class="bg-white p-3 rounded-xl border border-slate-200">
-          <div class="flex justify-between font-semibold text-slate-700 mb-1">
-            <span>悬架刚度倍率</span>
-            <span id="valKscale" class="text-emerald-600 tabular-nums">1.00 ×</span>
+          <div class="p-4 rounded-xl border border-rose-100 bg-white">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-sm font-bold text-slate-900">图 4-3：弹丸行程—时间曲线 <span class="math-inline"><i>l</i>(<i>t</i>)</span></h4>
+              <span class="text-[11px] text-slate-500">m vs. ms</span>
+            </div>
+            <div class="relative h-56"><canvas id="chartIBlt"></canvas></div>
           </div>
-          <input id="sliderKscale" type="range" min="0.6" max="1.8" step="0.1" value="1.0" class="w-full" />
-        </div>
-        <div class="bg-white p-3 rounded-xl border border-blue-200 bg-blue-50/20">
-          <div class="flex justify-between font-semibold text-slate-700 mb-1">
-            <span>偏心距 <span class="math-inline"><i>e</i><sub>1</sub></span>（轴线—质心距）</span>
-            <span id="valE1" class="text-blue-700 tabular-nums">45 mm</span>
+          <div class="p-4 rounded-xl border border-rose-100 bg-white">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-sm font-bold text-slate-900">图 4-4：膛压—行程曲线 <span class="math-inline"><i>p</i>(<i>l</i>)</span></h4>
+              <span class="text-[11px] text-slate-500">MPa vs. m</span>
+            </div>
+            <div class="relative h-56"><canvas id="chartIBpl"></canvas></div>
           </div>
-          <input id="sliderE1" type="range" min="0" max="120" step="5" value="45" class="w-full" />
-        </div>
-        <div class="bg-white p-3 rounded-xl border border-amber-200 bg-amber-50/20">
-          <div class="flex justify-between font-semibold text-slate-700 mb-1">
-            <span>偏心距 <span class="math-inline"><i>e</i><sub>2</sub></span>（轴线—阻力距）</span>
-            <span id="valE2" class="text-amber-700 tabular-nums">140 mm</span>
-          </div>
-          <input id="sliderE2" type="range" min="40" max="260" step="5" value="140" class="w-full" />
         </div>
       </div>
 
-      <!-- 2x2 Charts Grid -->
-      <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="p-4 rounded-xl border border-slate-200 bg-white">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-slate-900">图 4-1：膛底合力 <span class="math-inline"><i>F</i><sub>pt</sub></span>、驻退阻力 <span class="math-inline"><i>F</i><sub>R</sub></span> 与座架传力力矩 <span class="math-inline"><i>M</i><sub>R</sub></span></h3>
-            <span class="text-[11px] text-slate-500">0 ~ 0.12 s</span>
-          </div>
-          <div class="relative h-64"><canvas id="chartForces"></canvas></div>
+      <!-- Launch Dynamics 2x2 Charts Grid -->
+      <div class="p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-blue-900 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-blue-600 inline-block"></span>整车发射动力学响应曲线（4-DOF 耦合求解）</h3>
+          <span class="text-xs text-slate-500">0 ~ 1.20 s</span>
         </div>
-        <div class="p-4 rounded-xl border border-slate-200 bg-white">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-slate-900">图 4-2：后坐位移 <span class="math-inline"><i>s</i>(<i>t</i>)</span> 与后坐速度 <span class="math-inline"><span class="dot-acc">s</span>(<i>t</i>)</span> 曲线</h3>
-            <span class="text-[11px] text-slate-500">0 ~ 0.30 s</span>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="p-4 rounded-xl border border-slate-200 bg-white">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-sm font-bold text-slate-900">图 4-5：膛底合力 <span class="math-inline"><i>F</i><sub>pt</sub></span>、驻退阻力 <span class="math-inline"><i>F</i><sub>R</sub></span> 与座架传力力矩 <span class="math-inline"><i>M</i><sub>R</sub></span></h4>
+              <span class="text-[11px] text-slate-500">0 ~ 0.12 s</span>
+            </div>
+            <div class="relative h-64"><canvas id="chartForces"></canvas></div>
           </div>
-          <div class="relative h-64"><canvas id="chartRecoil"></canvas></div>
-        </div>
-        <div class="p-4 rounded-xl border border-slate-200 bg-white">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-slate-900">图 4-3：车体俯仰角 <span class="math-inline"><i>φ</i>(<i>t</i>)</span> 与垂向/纵向位移响应</h3>
-            <span class="text-[11px] text-slate-500">0 ~ 1.20 s</span>
+          <div class="p-4 rounded-xl border border-slate-200 bg-white">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-sm font-bold text-slate-900">图 4-6：后坐位移 <span class="math-inline"><i>s</i>(<i>t</i>)</span> 与后坐速度 <span class="math-inline"><span class="dot-acc">s</span>(<i>t</i>)</span> 曲线</h4>
+              <span class="text-[11px] text-slate-500">0 ~ 0.30 s</span>
+            </div>
+            <div class="relative h-64"><canvas id="chartRecoil"></canvas></div>
           </div>
-          <div class="relative h-64"><canvas id="chartChassis"></canvas></div>
-        </div>
-        <div class="p-4 rounded-xl border border-slate-200 bg-white">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-slate-900">图 4-4：前后轴地面法向支反力 <span class="math-inline"><i>N</i><sub>1</sub>(<i>t</i>), <i>N</i><sub>2</sub>(<i>t</i>)</span> 动态载荷</h3>
-            <span class="text-[11px] text-slate-500">含离地安全阈值</span>
+          <div class="p-4 rounded-xl border border-slate-200 bg-white">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-sm font-bold text-slate-900">图 4-7：车体俯仰角 <span class="math-inline"><i>φ</i>(<i>t</i>)</span> 与垂向/纵向位移响应</h4>
+              <span class="text-[11px] text-slate-500">0 ~ 1.20 s</span>
+            </div>
+            <div class="relative h-64"><canvas id="chartChassis"></canvas></div>
           </div>
-          <div class="relative h-64"><canvas id="chartWheels"></canvas></div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-white">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-sm font-bold text-slate-900">图 4-8：前后轴地面法向支反力 <span class="math-inline"><i>N</i><sub>1</sub>(<i>t</i>), <i>N</i><sub>2</sub>(<i>t</i>)</span> 动态载荷</h4>
+              <span class="text-[11px] text-slate-500">含离地安全阈值</span>
+            </div>
+            <div class="relative h-64"><canvas id="chartWheels"></canvas></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 5: DISTRIBUTION-FREE MONTE CARLO PERFORMANCE RELIABILITY + DUAL-LAYER ALLOCATION -->
+    <!-- SECTION 5: DETERMINISTIC SENSITIVITY ANALYSIS + TRADITIONAL AGREE / SCORING ALLOCATION -->
     <section id="section-reliability" class="section-anchor bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70">
         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-100 text-violet-800 mr-2">模块 05</span>
-        <h2 class="inline text-lg font-bold text-slate-900">基于蒙特卡洛真实 ODE 仿真的性能可靠性分析与双层可靠性分配</h2>
-        <p class="text-xs text-slate-500 mt-1">不对响应作正态分布假设：执行 <span class="math-inline"><i>N</i><sub>mc</sub> = 120</span> 次真实 RK4 仿真，由非参数示性函数估计联合性能可靠度 <span class="math-inline"><i>R̂</i><sub>perf</sub></span> 并驱动硬件层分配</p>
+        <h2 class="inline text-lg font-bold text-slate-900">单因素发射动力学灵敏度分析与 AGREE 可靠性分配</h2>
+        <p class="text-xs text-slate-500 mt-1">无需复杂随机抽样与加速指数标定：通过 ±10% 确定性单因素扰动计算无量纲灵敏度 <span class="math-inline"><i>s</i><sub><i>i</i></sub></span>，直接客观标定 AGREE 重要度 <span class="math-inline"><i>ω</i><sub><i>i</i></sub></span> 并完成分系统可靠性分配</p>
       </div>
 
       <div class="p-5 sm:p-6 space-y-6 text-sm text-slate-800">
+        <!-- Step 1: Deterministic Margin Check + One-at-a-Time Sensitivity Analysis -->
         <div class="p-4 sm:p-5 rounded-xl border border-indigo-200 bg-indigo-50/35 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="font-bold text-indigo-950">步骤一：无正态分布假设的蒙特卡洛（MCS）动力学性能可靠性分析</h3>
-              <p class="text-xs text-slate-600 mt-0.5">对物理输入随机抽样并逐次积分模块 03 的 4-DOF ODEs，直接统计样本通过率、95% 极端分位数与偏度 <span class="math-inline"><i>γ</i><sub>1</sub></span>。</p>
+              <h3 class="font-bold text-indigo-950">步骤一：确定性安全裕度校核与 ±10% 单因素无量纲灵敏度分析</h3>
+              <p class="text-xs text-slate-600 mt-0.5">在当前基准工况下对各分系统对应物理参数施加 ±10% 扰动（射角 ±2°），仅需 11 次确定性 RK4 求解即可得到客观灵敏度排序。</p>
             </div>
-            <div class="flex items-center gap-2">
-              <button id="btnResampleMC" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm">重新抽样 (120次 RK4 实算)</button>
-              <span id="perfSummaryBadge" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800">实算 R̂_perf = --</span>
-            </div>
+            <span id="perfSummaryBadge" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800">4 项动力学安全裕度全部达标</span>
           </div>
+
+          <!-- Deterministic Safety Margin Strip (Redline 2) -->
+          <div id="marginCheckGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
             <div class="bg-white p-3.5 rounded-lg border border-indigo-100">
-              <div class="font-bold text-slate-900 mb-1">1. 示性函数非参数估计（无正态假设）</div>
+              <div class="font-bold text-slate-900 mb-1">1. 无量纲相对灵敏度（中心差分）</div>
               <div class="math-block text-sm my-1">
-                <i>R̂</i><sub>perf,<i>k</i></sub> = <span class="frac"><span>1</span><span><i>N</i><sub>mc</sub></span></span> ∑<sub><i>j</i>=1</sub><sup><i>N</i><sub>mc</sub></sup> <i>I</i><sub><i>k</i></sub>(<b>X</b><sup>(<i>j</i>)</sup>), &emsp;
-                <i>R̂</i><sub>perf</sub> = <span class="frac"><span>1</span><span><i>N</i><sub>mc</sub></span></span> ∑<sub><i>j</i>=1</sub><sup><i>N</i><sub>mc</sub></sup> ∏<sub><i>k</i>=1</sub><sup>4</sup> <i>I</i><sub><i>k</i></sub>(<b>X</b><sup>(<i>j</i>)</sup>)
+                <i>S̄</i><sub><i>ij</i></sub> = <span class="frac"><span>|<i>Y</i><sub><i>j</i></sub>(<i>x</i><sub><i>i</i></sub>+Δ<i>x</i><sub><i>i</i></sub>) − <i>Y</i><sub><i>j</i></sub>(<i>x</i><sub><i>i</i></sub>−Δ<i>x</i><sub><i>i</i></sub>)|</span><span>2Δ<i>x</i><sub><i>i</i></sub></span></span> · <span class="frac"><span><i>x</i><sub><i>i</i>,0</sub></span><span><i>Y</i><sub><i>j</i>,0</sub></span></span>, &emsp;
+                <i>s</i><sub><i>i</i></sub> = <span class="frac"><span><i>S</i><sub><i>i</i></sub></span><span>max<sub><i>k</i></sub> <i>S</i><sub><i>k</i></sub></span></span>
               </div>
             </div>
             <div class="bg-white p-3.5 rounded-lg border border-indigo-100">
-              <div class="font-bold text-slate-900 mb-1">2. 性能—硬件双层串联分配关系</div>
+              <div class="font-bold text-slate-900 mb-1">2. 灵敏度客观标定 AGREE 重要度</div>
               <div class="math-block text-sm my-1">
-                <i>R</i><sub>total</sub><sup>*</sup>(<i>T</i>) = <i>R̂</i><sub>perf</sub> · <i>R</i><sub>hw</sub><sup>*</sup>(<i>T</i>) &ensp;⇒&ensp; <i>R</i><sub>hw</sub><sup>*</sup>(<i>T</i>) = <span class="frac"><span><i>R</i><sub>total</sub><sup>*</sup>(<i>T</i>)</span><span><i>R̂</i><sub>perf</sub></span></span>
+                <i>ω</i><sub><i>i</i></sub> = <i>ω</i><sub>min</sub> + (1 − <i>ω</i><sub>min</sub>)·<i>s</i><sub><i>i</i></sub>, &emsp;
+                <i>λ</i><sub><i>i</i></sub><sup>*</sup> = <span class="frac"><span><i>n</i><sub><i>i</i></sub>[−ln <i>R</i><sub>s</sub><sup>*</sup>(<i>T</i>)]</span><span><i>N</i>·<i>ω</i><sub><i>i</i></sub>·<i>t</i><sub><i>i</i></sub></span></span>
               </div>
             </div>
           </div>
@@ -1124,48 +1195,46 @@
               <table class="w-full text-xs text-left border-collapse">
                 <thead class="bg-indigo-50 text-indigo-950 font-semibold border-b border-indigo-200">
                   <tr>
-                    <th class="px-3 py-2">动力学性能失效判据</th>
-                    <th class="px-2 py-2 text-right">许用限值</th>
-                    <th class="px-2 py-2 text-right">实算均值</th>
-                    <th class="px-2 py-2 text-right">95%极端分位</th>
-                    <th class="px-2 py-2 text-right">偏度 γ₁</th>
-                    <th class="px-2 py-2 text-right">通过率 R̂_perf,k</th>
+                    <th class="px-3 py-2">分系统与扰动参数</th>
+                    <th class="px-2 py-2 text-right">对 s_max</th>
+                    <th class="px-2 py-2 text-right">对 φ_max</th>
+                    <th class="px-2 py-2 text-right">对 N₁,min</th>
+                    <th class="px-2 py-2 text-right">对 F_R/M_R</th>
+                    <th class="px-2 py-2 text-right">综合 S_i</th>
+                    <th class="px-2 py-2 text-right">归一化 s_i</th>
                   </tr>
                 </thead>
-                <tbody id="perfTableBody" class="divide-y divide-slate-200"></tbody>
+                <tbody id="sensTableBody" class="divide-y divide-slate-200"></tbody>
               </table>
             </div>
             <div class="lg:col-span-5 bg-white rounded-xl border border-indigo-200 p-3 flex flex-col">
               <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="text-xs font-bold text-indigo-950">图 5-1：实际 ODE 响应样本分布直方图</span>
-                <select id="histMetricSelect" class="text-[11px] border border-slate-300 rounded-md px-2 py-0.5 bg-slate-50 font-medium text-slate-700">
-                  <option value="sMax">后坐行程 s_max (限180mm)</option>
-                  <option value="phiMax">俯仰角 φ_max (限1.20°)</option>
-                  <option value="n1Min">前轴最小支反力 N₁,min (限≥5kN)</option>
-                  <option value="frMax">最大驻退阻力 F_R,max (限240kN)</option>
-                </select>
+                <span class="text-xs font-bold text-indigo-950">图 5-1：各分系统综合无量纲灵敏度排序</span>
+                <span class="text-[11px] text-slate-500">±10% 中心差分</span>
               </div>
-              <div class="relative h-44 flex-1"><canvas id="chartMCHist"></canvas></div>
+              <div class="relative h-52 flex-1"><canvas id="chartSensitivity"></canvas></div>
             </div>
           </div>
         </div>
 
-        <!-- Hardware Allocation Table -->
+        <!-- Step 2: Traditional AGREE / Weighted Scoring Allocation Table -->
         <div class="border border-slate-200 rounded-xl overflow-hidden">
           <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h3 class="font-bold text-slate-900">步骤二：硬件分系统逆幂律 / AGREE 动力学耦合可靠性分配表</h3>
-              <p id="hwTargetSubtitle" class="text-xs text-slate-500 mt-0.5">整车目标 R_total* = 0.960 ÷ 实算 R̂_perf = -- ⇒ 硬件层目标 R_hw* = --</p>
+              <h3 class="font-bold text-slate-900">步骤二：灵敏度标定的 AGREE 法可靠性分配表</h3>
+              <p id="hwTargetSubtitle" class="text-xs text-slate-500 mt-0.5">整车目标 R_s*(T) = 0.960，基础重要度下限 ω_min = 0.60（按归一化灵敏度 s_i 线性映射至 [ω_min, 1]）</p>
             </div>
             <div class="flex flex-wrap items-center gap-3 text-xs">
-              <div class="inline-flex rounded-lg border border-slate-300 bg-white p-0.5 font-medium">
-                <button id="btnMethodScore" type="button" class="px-3 py-1.5 rounded-md bg-violet-600 text-white transition">动力学融合加权法</button>
-                <button id="btnMethodAgree" type="button" class="px-3 py-1.5 rounded-md text-slate-600 hover:bg-slate-100 transition">动力学修正 AGREE 法</button>
-              </div>
+
               <label class="flex items-center gap-2 bg-white border border-slate-300 rounded-lg px-3 py-1.5">
-                <span class="font-semibold text-slate-700">整车目标 <span class="math-inline"><i>R</i><sub>total</sub><sup>*</sup></span></span>
-                <input id="inputRs" type="range" min="0.90" max="0.99" step="0.005" value="0.960" class="w-24" />
-                <span id="valRs" class="font-bold text-violet-700 tabular-nums w-12 text-right">0.960</span>
+                <span class="font-semibold text-slate-700">整车目标 <span class="math-inline"><i>R</i><sub>s</sub><sup>*</sup></span></span>
+                <input id="inputRs" type="range" min="0.90" max="0.99" step="0.005" value="0.960" class="w-20" />
+                <span id="valRs" class="font-bold text-violet-700 tabular-nums w-11 text-right">0.960</span>
+              </label>
+              <label class="flex items-center gap-2 bg-white border border-slate-300 rounded-lg px-3 py-1.5">
+                <span class="font-semibold text-slate-700">兜底 <span class="math-inline"><i>ω</i><sub>min</sub></span></span>
+                <input id="inputWmin" type="range" min="0.40" max="0.85" step="0.05" value="0.60" class="w-16" />
+                <span id="valWmin" class="font-bold text-indigo-700 tabular-nums w-8 text-right">0.60</span>
               </label>
               <label class="flex items-center gap-2 bg-white border border-slate-300 rounded-lg px-3 py-1.5">
                 <span class="font-semibold text-slate-700">任务时间 <span class="math-inline"><i>T</i></span></span>
@@ -1189,13 +1258,13 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           <div class="lg:col-span-7 p-4 rounded-xl border border-slate-200 bg-white">
             <div class="flex items-center justify-between mb-2">
-              <h3 class="text-sm font-bold text-slate-900">图 5-2：双层动力学融合分配 vs. 传统静态分配失效率 <span class="math-inline"><i>λ</i><sub><i>i</i></sub><sup>*</sup></span> 对比 (×10<sup>−5</sup>/h)</h3>
+              <h3 class="text-sm font-bold text-slate-900">图 5-2：各分系统允许失效率 <span class="math-inline"><i>λ</i><sub><i>i</i></sub><sup>*</sup></span> 与客观重要度 <span class="math-inline"><i>ω</i><sub><i>i</i></sub></span> 分配结果</h3>
             </div>
             <div class="relative h-64"><canvas id="chartRelLambda"></canvas></div>
           </div>
           <div class="lg:col-span-5 p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-3">
             <div>
-              <h3 class="text-sm font-bold text-slate-900 mb-2">基于实算蒙特卡洛样本的工程结论</h3>
+              <h3 class="text-sm font-bold text-slate-900 mb-2">基于单因素灵敏度的工程分配结论</h3>
               <ul id="relConclusions" class="text-xs text-slate-700 space-y-2 leading-relaxed list-disc pl-4"></ul>
             </div>
             <div id="relVerifyBadge" class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium"></div>
@@ -1206,12 +1275,12 @@
   </main>
 
   <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
-    4轮82mm车载迫击炮发射动力学（严格校验牛顿法 ODEs）与非正态蒙特卡洛可靠性分配平台
+    4轮82mm车载迫击炮发射动力学（严格校验牛顿法 ODEs）与单因素灵敏度—传统 AGREE 可靠性分配平台
   </footer>
 
   <script>
     // =========================================================================
-    // 1. GLOBAL STATE & PHYSICAL PARAMETERS (INCLUDING h_c!)
+    // 1. GLOBAL STATE & PHYSICAL PARAMETERS (CLEANED & OPTIMIZED)
     // =========================================================================
     const simState = {
       thetaDeg: 60,
@@ -1221,75 +1290,73 @@
       e1Mm: 45,
       e2Mm: 140,
       fbdView: 'whole',
-      relMethod: 'score',
       RsTarget: 0.960,
-      missionT: 100,
-      histMetric: 'sMax',
-      mcSeed: 202612
+      wMin: 0.60,
+      missionT: 100
     };
 
+    const DEFAULT_IB = {
+      dMm: 82,
+      mShell: 3.10,
+      V0L: 0.95,
+      lg: 1.25,
+      P0Mpa: 5.0,
+      fKj: 950,
+      u1Scale: 1.55,
+      n1: 0.82,
+      e1pMm: 0.42,
+      phi1: 1.04,
+      thetaK: 0.25,
+      betaAfter: 1.15,
+      tauAfterMs: 4.0
+    };
+    const ibParams = { ...DEFAULT_IB };
+
+    const DEFAULT_DYN = {
+      thetaDeg: 60, crKn: 6.5, kScale: 1.0, e1Mm: 45, e2Mm: 140,
+      mr: 65, Jr: 18, mv: 4200, Jv: 6800,
+      a: 1.55, b: 1.75, hc: 0.85, ex: 1.15, ht: 0.65,
+      krKn: 180, cr2: 800,
+      K1Kn: 240, C1Kn: 18, K2Kn: 320, C2Kn: 22,
+      KxKn: 450, CxKn: 35
+    };
     const BASE = {
       d: 0.082,
       Ab: Math.PI * 0.082 * 0.082 / 4,
-      tp: 0.0035,
-      tg: 0.010,
       betaAfter: 1.15,
       tauAfter: 0.004,
-      mr: 65,
-      mv: 4200,
-      Jv: 6800,
-      Jr: 18,
-      a: 1.55,
-      b: 1.75,
-      hc: 0.85,      // Vehicle CG height above ground (m)
-      ex: 1.15,
-      ht: 0.65,
-      kr: 180000,
-      cr2: 800,
-      K1: 240000,
-      C1: 18000,
-      K2: 320000,
-      C2: 22000,
-      Kx: 450000,
-      Cx: 35000,
-      g: 9.81
+      mr: 65, mv: 4200, Jv: 6800, Jr: 18,
+      a: 1.55, b: 1.75, hc: 0.85, ex: 1.15, ht: 0.65,
+      kr: 180000, cr2: 800,
+      K1: 240000, C1: 18000, K2: 320000, C2: 22000,
+      Kx: 450000, Cx: 35000, g: 9.81
     };
 
+    function syncBaseFromEditors() {
+      BASE.d = ibParams.dMm / 1000;
+      BASE.Ab = (Math.PI * BASE.d * BASE.d) / 4;
+      BASE.betaAfter = ibParams.betaAfter;
+      BASE.tauAfter = Math.max(0.0005, ibParams.tauAfterMs / 1000);
+    }
+
     const subsystems = [
-      { id: 1, name: '炮身与炮尾组件', k1: 4, k2: 5, k3: 4, m: 2.2, ni: 18, wi: 1.00, tiRatio: 1.00, loadDesc: 'F_pt,95 / 280 kN' },
-      { id: 2, name: '反后坐装置(制退/复进)', k1: 8, k2: 8, k3: 6, m: 2.4, ni: 35, wi: 1.00, tiRatio: 1.00, loadDesc: 'F_R,95 + s_95 复合' },
-      { id: 3, name: '瞄准与高低/方向机', k1: 9, k2: 7, k3: 8, m: 1.6, ni: 42, wi: 0.90, tiRatio: 1.00, loadDesc: 'φ_95 / 0.80°' },
-      { id: 4, name: '座架与底盘承力车架', k1: 5, k2: 4, k3: 5, m: 2.1, ni: 20, wi: 0.95, tiRatio: 1.00, loadDesc: '座架传力力矩 M_R,95' },
-      { id: 5, name: '4轮悬架与驻车制动', k1: 6, k2: 5, k3: 7, m: 1.8, ni: 28, wi: 0.85, tiRatio: 1.00, loadDesc: 'N₂峰值 + 前轴减载' },
-      { id: 6, name: '弹药装填与击发机构', k1: 7, k2: 6, k3: 5, m: 1.5, ni: 32, wi: 0.95, tiRatio: 0.80, loadDesc: 'ṡ_95 / 11.5 m/s' }
+      { id: 1, name: '炮身与炮尾组件', paramKey: 'omeKg', paramLabel: '装药量 ω (±10%)', ni: 18, tiRatio: 1.00 },
+      { id: 2, name: '反后坐装置(制退/复进)', paramKey: 'cr', paramLabel: '制退阻尼 c_r (±10%)', ni: 35, tiRatio: 1.00 },
+      { id: 3, name: '瞄准与高低/方向机', paramKey: 'thetaDeg', paramLabel: '射角 θ (±2°)', ni: 42, tiRatio: 1.00 },
+      { id: 4, name: '座架与底盘承力车架', paramKey: 'e2Mm', paramLabel: '偏心距 e₂ (±10%)', ni: 20, tiRatio: 1.00 },
+      { id: 5, name: '4轮悬架与驻车制动', paramKey: 'kScale', paramLabel: '悬架刚度 K (±10%)', ni: 28, tiRatio: 1.00 }
     ];
 
     let latestSimResult = null;
-    let latestMCResult = null;
-
-    function createRng(seed) {
-      let a = seed >>> 0;
-      return function() {
-        a |= 0; a = (a + 0x6D2B79F5) | 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-
-    function sampleTruncNorm(rng, mean, relStd, minRatio, maxRatio) {
-      const u1 = Math.max(1e-7, rng());
-      const u2 = rng();
-      const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-      const factor = Math.max(minRatio, Math.min(maxRatio, 1 + relStd * z));
-      return mean * factor;
-    }
+    let latestSensResult = null;
+    const ibCache = new Map();
+    let rafPending = false;
 
     // =========================================================================
-    // 2. VERIFIED 4-DOF NEWTON-EULER RK4 SOLVER (WITH h_c PITCH-BRAKING COUPLING!)
+    // 2. VERIFIED 4-DOF NEWTON-EULER RK4 SOLVER (PRE-INVERTED M + IB CACHE)
     // =========================================================================
-    function solve4x4(M, rhs) {
-      const A = M.map((row, i) => [...row, rhs[i]]);
+    function invert4x4(M) {
+      const A = M.map((row, i) => [...row, i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0, i === 3 ? 1 : 0]);
       for (let col = 0; col < 4; col++) {
         let pivot = col;
         for (let r = col + 1; r < 4; r++) {
@@ -1297,42 +1364,43 @@
         }
         [A[col], A[pivot]] = [A[pivot], A[col]];
         const div = A[col][col] || 1e-12;
-        for (let j = col; j <= 4; j++) A[col][j] /= div;
+        for (let j = col; j < 8; j++) A[col][j] /= div;
         for (let r = 0; r < 4; r++) {
           if (r === col) continue;
           const factor = A[r][col];
-          for (let j = col; j <= 4; j++) A[r][j] -= factor * A[col][j];
+          for (let j = col; j < 8; j++) A[r][j] -= factor * A[col][j];
         }
       }
-      return [A[0][4], A[1][4], A[2][4], A[3][4]];
+      return A.map(row => row.slice(4));
     }
 
-    // Exact Zero-Dimensional Interior Ballistics Solver ported from ndd_donghua.m & ndd_fun.m
+    // Exact Zero-Dimensional Interior Ballistics Solver (all initial params editable + safe guards)
     function solveInteriorBallistics(omeKg, fastMode) {
-      const S = BASE.Ab;           // 82mm bore area = 5.281e-3 m^2
-      const m = 3.10;              // 82mm mortar shell mass (kg)
-      const V0 = 0.95e-3;          // Chamber volume (m^3)
-      const lg = 1.25;             // Bore travel length (m)
-      const P0 = 5.0e6;            // Shot-start pressure (Pa)
-      const PB = 0.1e6;            // Base/ambient pressure (Pa)
-      const phi1 = 1.04;           // Secondary work factor
-      const thetaK = 0.25;         // k - 1
-      const f = 950e3;             // Propellant force (J/kg)
-      const alpha = 0.001;         // Covolume (m^3/kg)
-      const rolP = 1600.0;         // Propellant density (kg/m^3)
-      const u1 = 1.55e-7;          // Burning rate coeff
-      const n1 = 0.82;             // Burning rate exponent
-      // Exact 3-stage shape function coefficients from ndd_donghua.m / ndd_fun.m
+      const d = ibParams.dMm / 1000;
+      const S = (Math.PI * d * d) / 4;
+      const m = Math.max(0.2, ibParams.mShell);
+      const V0 = Math.max(0.1e-3, ibParams.V0L * 1e-3);
+      const lg = Math.max(0.2, ibParams.lg);
+      const PB = 0.1e6;
+      const P0 = Math.max(PB + 0.1e6, ibParams.P0Mpa * 1e6);
+      const phi1 = Math.max(1.0, ibParams.phi1);
+      const thetaK = Math.max(0.1, ibParams.thetaK);
+      const f = Math.max(200e3, ibParams.fKj * 1e3);
+      const alpha = 0.001;
+      const rolP = 1600.0;
+      const u1 = Math.max(1e-8, ibParams.u1Scale * 1e-7);
+      const n1 = Math.max(0.4, Math.min(1.2, ibParams.n1));
       const lam = 0.1534, lamS = -0.3131, chi = 0.7872, chiS = 1.2675, mu = -0.0474;
-      const e1p = 0.42e-3, d1 = 0.227e-3;
+      const e1p = Math.max(0.05e-3, ibParams.e1pMm * 1e-3);
+      const d1 = 0.227e-3;
 
       const l0Ch = V0 / S;
-      const Delta = omeKg / V0;
+      const Delta = Math.min(rolP * 0.92, Math.max(1e-3, omeKg / V0));
       const Rol = 0.2956 * (d1 / 2 + e1p);
       const Zs = (e1p + Rol) / e1p;
 
-      const psi0 = Math.max(1e-5, (1 / Delta - 1 / rolP) / (f / (P0 - PB) + alpha - 1 / rolP));
-      const sigma0 = Math.sqrt(Math.max(0, 1 + 4 * lam * psi0 / chi));
+      const psi0 = Math.max(1e-5, Math.min(0.95, (1 / Delta - 1 / rolP) / (f / (P0 - PB) + alpha - 1 / rolP)));
+      const sigma0 = Math.sqrt(Math.max(0, 1 + (4 * lam * psi0) / chi));
       const Z0 = (2 * psi0) / (chi * (1 + sigma0));
 
       function evalPsiP(Z, l, v) {
@@ -1343,7 +1411,7 @@
         const lPsi = (1 - (Delta / rolP) - (alpha - 1 / rolP) * Delta * psi) * l0Ch;
         const denom = Math.max(1e-9, S * (lPsi + Math.max(0, l)));
         const p = (f * omeKg * psi - 0.5 * thetaK * phi1 * m * v * v) / denom;
-        return Math.max(0, p); // Bug fix: guard against negative p before p^n1
+        return Math.max(0, p);
       }
 
       function deriv(y) {
@@ -1358,11 +1426,15 @@
       let t = 0;
       const tArr = [];
       const pArr = [];
+      const lArr = [];
+      const vArr = [];
       let pMax = 0;
-      for (let step = 0; step < 3000; step++) {
+      for (let step = 0; step < 6000; step++) {
         const p = evalPsiP(y[0], y[1], y[2]);
         tArr.push(t);
         pArr.push(p);
+        lArr.push(Math.min(lg, y[1]));
+        vArr.push(y[2]);
         if (p > pMax) pMax = p;
         if (y[1] >= lg) break;
         const k1 = deriv(y);
@@ -1376,10 +1448,10 @@
         ];
         t += dt;
       }
-      const tg = t;
+      const tg = Math.max(dt, t);
       const pExit = pArr[pArr.length - 1] || 0;
       const v0 = y[2];
-      return { tArr, pArr, dt, tg, pMax, pExit, v0 };
+      return { tArr, pArr, lArr, vArr, dt, tg, lg, pMax, pExit, v0 };
     }
 
     function sampleBreechForceFromIB(t, ib) {
@@ -1396,11 +1468,20 @@
       return BASE.Ab * BASE.betaAfter * ib.pExit * Math.exp(-(t - ib.tg) / BASE.tauAfter);
     }
 
+    function getInteriorBallisticsCached(omeKg, fastMode) {
+      const key = `${omeKg.toFixed(5)}_${fastMode ? 1 : 0}_${ibParams.dMm}_${ibParams.mShell}_${ibParams.V0L}_${ibParams.lg}_${ibParams.P0Mpa}_${ibParams.fKj}_${ibParams.u1Scale}_${ibParams.n1}_${ibParams.e1pMm}_${ibParams.phi1}_${ibParams.thetaK}`;
+      if (ibCache.has(key)) return ibCache.get(key);
+      if (ibCache.size > 64) ibCache.clear();
+      const res = solveInteriorBallistics(omeKg, fastMode);
+      ibCache.set(key, res);
+      return res;
+    }
+
     function runDynamicsCore(params, recordSeries) {
       const theta = (params.thetaDeg * Math.PI) / 180;
       const cosT = Math.cos(theta);
       const sinT = Math.sin(theta);
-      const ib = solveInteriorBallistics(params.omeKg, !recordSeries);
+      const ib = getInteriorBallisticsCached(params.omeKg, !recordSeries);
       const cr = params.cr;
       const e1 = params.e1Mm / 1000;
       const e2 = params.e2Mm / 1000;
@@ -1421,6 +1502,7 @@
         [-BASE.mr * sinT, 0, BASE.mv + BASE.mr, -BASE.mr * erc],
         [BASE.mr * rc, -BASE.mr * hrc, -BASE.mr * erc, BASE.Jv + BASE.Jr + BASE.mr * (hrc * hrc + erc * erc)]
       ];
+      const Minv = invert4x4(M);
 
       function computeAcc(t, y) {
         const [s, xv, zv, phi, ds, dxv, dzv, dphi] = y;
@@ -1428,21 +1510,24 @@
         const FR = BASE.kr * s + cr * ds + BASE.cr2 * Math.abs(ds) * ds;
         const Fs1 = -K1 * (zv + BASE.a * phi) - C1 * (dzv + BASE.a * dphi);
         const Fs2 = -K2 * (zv - BASE.b * phi) - C2 * (dzv - BASE.b * dphi);
-        // Exact tire ground-patch displacement x_g = x_v + h_c * phi
         const Ftx = BASE.Kx * (xv + BASE.hc * phi) + BASE.Cx * (dxv + BASE.hc * dphi);
 
-        const Q = [
-          Fpt - FR,
-          -Fpt * cosT - Ftx,
-          -Fpt * sinT + Fs1 + Fs2,
-          Fpt * l0 + BASE.a * Fs1 - BASE.b * Fs2 - BASE.hc * Ftx
+        const q0 = Fpt - FR;
+        const q1 = -Fpt * cosT - Ftx;
+        const q2 = -Fpt * sinT + Fs1 + Fs2;
+        const q3 = Fpt * l0 + BASE.a * Fs1 - BASE.b * Fs2 - BASE.hc * Ftx;
+
+        const acc = [
+          Minv[0][0] * q0 + Minv[0][1] * q1 + Minv[0][2] * q2 + Minv[0][3] * q3,
+          Minv[1][0] * q0 + Minv[1][1] * q1 + Minv[1][2] * q2 + Minv[1][3] * q3,
+          Minv[2][0] * q0 + Minv[2][1] * q1 + Minv[2][2] * q2 + Minv[2][3] * q3,
+          Minv[3][0] * q0 + Minv[3][1] * q1 + Minv[3][2] * q2 + Minv[3][3] * q3
         ];
-        const acc = solve4x4(M, Q);
         return { acc, Fpt, FR, Fs1, Fs2 };
       }
 
-      const dt = recordSeries ? 0.0005 : 0.0015;
-      const tEnd = recordSeries ? 1.2 : 0.36;
+      const dt = recordSeries ? 0.0005 : 0.001;
+      const tEnd = recordSeries ? 1.2 : 0.80;
       const steps = Math.round(tEnd / dt);
       let y = [0, 0, 0, 0, 0, 0, 0, 0];
 
@@ -1509,89 +1594,69 @@
     }
 
     // =========================================================================
-    // 3. MONTE CARLO REAL RK4 ENSEMBLE (DISTRIBUTION-FREE, N=120)
+    // 3. DETERMINISTIC ONE-AT-A-TIME SENSITIVITY ANALYSIS (±10% / ±2°)
     // =========================================================================
-    function calcSampleStats(arr, lowerIsBad) {
-      const n = arr.length || 1;
-      const mean = arr.reduce((a, b) => a + b, 0) / n;
-      const variance = arr.reduce((a, b) => a + (b - mean) * (b - mean), 0) / Math.max(1, n - 1);
-      const std = Math.sqrt(variance) || 1e-9;
-      const skew = arr.reduce((a, b) => a + Math.pow((b - mean) / std, 3), 0) / n;
-      const sorted = [...arr].sort((a, b) => a - b);
-      const pExtreme = lowerIsBad
-        ? sorted[Math.max(0, Math.floor(0.05 * n))]
-        : sorted[Math.min(n - 1, Math.floor(0.95 * n))];
-      return { mean, std, skew, pExtreme, min: sorted[0], max: sorted[n - 1] };
-    }
-
-    function runMonteCarloEnsemble() {
-      const N = 120;
-      const rng = createRng(simState.mcSeed);
-      const samples = { sMax: [], phiMax: [], n1Min: [], frMax: [], fptMax: [], mrMax: [], n2Max: [], dsMax: [] };
-      let passN1 = 0, passPhi = 0, passS = 0, passFR = 0, passAll = 0;
-
-      for (let j = 0; j < N; j++) {
-        const p = {
-          thetaDeg: Math.max(45, Math.min(85, simState.thetaDeg + (rng() - 0.5) * 1.6)),
-          omeKg: sampleTruncNorm(rng, simState.omeKg, 0.045, 0.86, 1.16),
-          cr: sampleTruncNorm(rng, simState.cr, 0.12, 0.72, 1.32),
-          kScale: sampleTruncNorm(rng, simState.kScale, 0.10, 0.75, 1.28),
-          e1Mm: simState.e1Mm,
-          e2Mm: simState.e2Mm
-        };
-        const r = runDynamicsCore(p, false);
-        const pk = r.peaks;
-        const n1MinKn = pk.N1Min / 1000;
-        const frMaxKn = pk.FRMax / 1000;
-        const fptMaxKn = pk.FptMax / 1000;
-        const mrMaxKnm = pk.MRMax / 1000;
-        const n2MaxKn = pk.N2Max / 1000;
-
-        samples.sMax.push(pk.sMaxMm);
-        samples.phiMax.push(pk.phiMaxDeg);
-        samples.n1Min.push(n1MinKn);
-        samples.frMax.push(frMaxKn);
-        samples.fptMax.push(fptMaxKn);
-        samples.mrMax.push(mrMaxKnm);
-        samples.n2Max.push(n2MaxKn);
-        samples.dsMax.push(pk.dsMax);
-
-        const ok1 = n1MinKn >= 5.0;
-        const ok2 = pk.phiMaxDeg <= 1.20;
-        const ok3 = pk.sMaxMm <= 180.0;
-        const ok4 = frMaxKn <= 240.0;
-        if (ok1) passN1++;
-        if (ok2) passPhi++;
-        if (ok3) passS++;
-        if (ok4) passFR++;
-        if (ok1 && ok2 && ok3 && ok4) passAll++;
-      }
-
-      const criteria = [
-        { key: 'n1Min', name: '1. 前轮防离地稳定性 (N₁,min ≥ 5 kN)', limit: 5.0, lowerIsBad: true, unit: 'kN', passRate: passN1 / N, stats: calcSampleStats(samples.n1Min, true) },
-        { key: 'phiMax', name: '2. 车体俯仰射击精度 (φ_max ≤ 1.20°)', limit: 1.20, lowerIsBad: false, unit: '°', passRate: passPhi / N, stats: calcSampleStats(samples.phiMax, false) },
-        { key: 'sMax', name: '3. 后坐防撞底行程 (s_max ≤ 180 mm)', limit: 180.0, lowerIsBad: false, unit: 'mm', passRate: passS / N, stats: calcSampleStats(samples.sMax, false) },
-        { key: 'frMax', name: '4. 驻退过载保护 (F_R,max ≤ 240 kN)', limit: 240.0, lowerIsBad: false, unit: 'kN', passRate: passFR / N, stats: calcSampleStats(samples.frMax, false) }
-      ];
-
-      const extreme95 = {
-        fpt95: calcSampleStats(samples.fptMax, false).pExtreme,
-        fr95: calcSampleStats(samples.frMax, false).pExtreme,
-        s95: calcSampleStats(samples.sMax, false).pExtreme,
-        phi95: calcSampleStats(samples.phiMax, false).pExtreme,
-        mr95: calcSampleStats(samples.mrMax, false).pExtreme,
-        n295: calcSampleStats(samples.n2Max, false).pExtreme,
-        n105: calcSampleStats(samples.n1Min, true).pExtreme,
-        ds95: calcSampleStats(samples.dsMax, false).pExtreme
+    function runSensitivityAnalysis(baseSim) {
+      const basePk = baseSim.peaks;
+      const baseP = {
+        thetaDeg: simState.thetaDeg,
+        omeKg: simState.omeKg,
+        cr: simState.cr,
+        kScale: simState.kScale,
+        e1Mm: simState.e1Mm,
+        e2Mm: simState.e2Mm
       };
 
-      return { N, samples, criteria, Rperf: passAll / N, extreme95 };
+      const relSens = (valPlus, valMinus, baseVal, fracDelta) => {
+        const denom = Math.max(1e-6, Math.abs(baseVal)) * (2 * fracDelta);
+        return Math.abs(valPlus - valMinus) / denom;
+      };
+
+      const rows = subsystems.map(sub => {
+        const x0 = baseP[sub.paramKey];
+        let dx, fracDelta;
+        if (sub.paramKey === 'thetaDeg') {
+          dx = 2.0;
+          fracDelta = dx / Math.max(1, x0);
+        } else {
+          fracDelta = 0.10;
+          dx = Math.max(1e-4, x0 * fracDelta);
+        }
+        const pPlus = { ...baseP, [sub.paramKey]: sub.paramKey === 'thetaDeg' ? Math.min(88, x0 + dx) : x0 + dx };
+        const pMinus = { ...baseP, [sub.paramKey]: sub.paramKey === 'thetaDeg' ? Math.max(40, x0 - dx) : Math.max(1e-4, x0 - dx) };
+        const actualFrac = (pPlus[sub.paramKey] - pMinus[sub.paramKey]) / (2 * Math.max(1e-4, x0));
+
+        const pkP = runDynamicsCore(pPlus, false).peaks;
+        const pkM = runDynamicsCore(pMinus, false).peaks;
+
+        const sS = relSens(pkP.sMaxMm, pkM.sMaxMm, basePk.sMaxMm, actualFrac);
+        const sPhi = relSens(pkP.phiMaxDeg, pkM.phiMaxDeg, basePk.phiMaxDeg, actualFrac);
+        const sN1 = relSens(pkP.N1Min, pkM.N1Min, basePk.N1Min, actualFrac);
+        const sLoad = sub.paramKey === 'e2Mm'
+          ? relSens(pkP.MRMax, pkM.MRMax, basePk.MRMax, actualFrac)
+          : relSens(pkP.FRMax, pkM.FRMax, basePk.FRMax, actualFrac);
+
+        const Scomp = 0.30 * sS + 0.30 * sPhi + 0.20 * sN1 + 0.20 * sLoad;
+        return { id: sub.id, name: sub.name, paramLabel: sub.paramLabel, sS, sPhi, sN1, sLoad, Scomp, sNorm: 0 };
+      });
+
+      const maxS = Math.max(1e-6, ...rows.map(r => r.Scomp));
+      rows.forEach(r => { r.sNorm = r.Scomp / maxS; });
+
+      // Deterministic safety margin check (Redline 2)
+      const margins = [
+        { name: '后坐防撞底 s_max', val: basePk.sMaxMm, limit: 180, unit: 'mm', lowerIsBad: false, marginPct: ((180 - basePk.sMaxMm) / 180) * 100, ok: basePk.sMaxMm <= 180 },
+        { name: '俯仰精度 φ_max', val: basePk.phiMaxDeg, limit: 1.20, unit: '°', lowerIsBad: false, marginPct: ((1.20 - basePk.phiMaxDeg) / 1.20) * 100, ok: basePk.phiMaxDeg <= 1.20 },
+        { name: '前轮防离地 N₁,min', val: basePk.N1Min / 1000, limit: 5.0, unit: 'kN', lowerIsBad: true, marginPct: ((basePk.N1Min / 1000 - 5.0) / Math.max(1, baseSim.N10 / 1000)) * 100, ok: basePk.N1Min / 1000 >= 5.0 },
+        { name: '驻退过载 F_R,max', val: basePk.FRMax / 1000, limit: 240, unit: 'kN', lowerIsBad: false, marginPct: ((240 - basePk.FRMax / 1000) / 240) * 100, ok: basePk.FRMax / 1000 <= 240 }
+      ];
+      return { rows, margins, allMarginsOk: margins.every(m => m.ok), minMarginPct: Math.min(...margins.map(m => m.marginPct)) };
     }
 
     // =========================================================================
     // 4. CHARTS & UI RENDERING
     // =========================================================================
-    let chartForces, chartRecoil, chartChassis, chartWheels, chartMCHist, chartRelLambda;
+    let chartIBpt, chartIBvt, chartIBlt, chartIBpl, chartForces, chartRecoil, chartChassis, chartWheels, chartSensitivity, chartRelLambda;
 
     function buildChartDataSlice(res, tMax) {
       const idx = [];
@@ -1599,6 +1664,15 @@
         if (res.t[i] <= tMax) idx.push(i);
       }
       return idx;
+    }
+
+    function scheduleDynamicsUpdate() {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => {
+        rafPending = false;
+        updateDynamicsUI();
+      });
     }
 
     function updateDynamicsUI() {
@@ -1637,6 +1711,76 @@
       if (dHrc) dHrc.textContent = `h_rc = ${hrcLive}m`;
       const dErc = document.getElementById('svgErcDim');
       if (dErc) dErc.textContent = `e_rc = ${ercLive}m`;
+      const dimA = document.getElementById('svgDimA');
+      const dimB = document.getElementById('svgDimB');
+      const dimEx = document.getElementById('svgDimEx');
+      const dimHt = document.getElementById('svgDimHt');
+      const dimHc = document.getElementById('svgDimHc');
+      const expHt = document.getElementById('expBHtTxt');
+      const expEx = document.getElementById('expBExTxt');
+      if (dimA) dimA.textContent = `a = ${BASE.a.toFixed(2)} m`;
+      if (dimB) dimB.textContent = `b = ${BASE.b.toFixed(2)} m`;
+      if (dimEx) dimEx.textContent = `e_x = ${BASE.ex.toFixed(2)} m`;
+      if (dimHt) dimHt.textContent = `h_t = ${BASE.ht.toFixed(2)}m`;
+      if (dimHc) dimHc.textContent = `h_c = ${BASE.hc.toFixed(2)} m`;
+      if (expHt) expHt.textContent = `h_t=${BASE.ht.toFixed(2)}m`;
+      if (expEx) expEx.textContent = `e_x=${BASE.ex.toFixed(2)}m`;
+
+      // Render 4 Interior Ballistics Charts (p-t, v-t, l-t, p-l)
+      const ib = res.ib;
+      const ibStep = Math.max(1, Math.floor(ib.tArr.length / 90));
+      const ibIdx = [];
+      for (let i = 0; i < ib.tArr.length; i += ibStep) ibIdx.push(i);
+      if (ibIdx[ibIdx.length - 1] !== ib.tArr.length - 1) ibIdx.push(ib.tArr.length - 1);
+
+      const ibTms = ibIdx.map(i => Number((ib.tArr[i] * 1000).toFixed(2)));
+      const ibPmpa = ibIdx.map(i => Number((ib.pArr[i] / 1e6).toFixed(2)));
+      const ibVms = ibIdx.map(i => Number(ib.vArr[i].toFixed(1)));
+      const ibLm = ibIdx.map(i => Number(ib.lArr[i].toFixed(3)));
+      const ibPLpts = ibIdx.map(i => ({ x: Number(ib.lArr[i].toFixed(3)), y: Number((ib.pArr[i] / 1e6).toFixed(2)) }));
+
+      const ibMeta = document.getElementById('ibCurveMeta');
+      if (ibMeta) ibMeta.textContent = `t_g = ${(ib.tg * 1000).toFixed(2)} ms · p_max = ${(ib.pMax / 1e6).toFixed(1)} MPa · v₀ = ${ib.v0.toFixed(1)} m/s · l_g = ${ib.lg.toFixed(2)} m`;
+
+      if (!chartIBpt) {
+        chartIBpt = new Chart(document.getElementById('chartIBpt'), {
+          type: 'line',
+          data: { labels: ibTms, datasets: [{ label: '膛压 p(t) (MPa)', data: ibPmpa, borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,0.08)', borderWidth: 2.2, pointRadius: 0, fill: true, tension: 0.25 }] },
+          options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: { x: { title: { display: true, text: '时间 t (ms)' }, ticks: { maxTicksLimit: 7 } }, y: { title: { display: true, text: '膛压 p (MPa)' }, beginAtZero: true } }, plugins: { legend: { display: false } } }
+        });
+      } else {
+        chartIBpt.data.labels = ibTms; chartIBpt.data.datasets[0].data = ibPmpa; chartIBpt.update('none');
+      }
+
+      if (!chartIBvt) {
+        chartIBvt = new Chart(document.getElementById('chartIBvt'), {
+          type: 'line',
+          data: { labels: ibTms, datasets: [{ label: '弹丸速度 v(t) (m/s)', data: ibVms, borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.08)', borderWidth: 2.2, pointRadius: 0, fill: true, tension: 0.25 }] },
+          options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: { x: { title: { display: true, text: '时间 t (ms)' }, ticks: { maxTicksLimit: 7 } }, y: { title: { display: true, text: '速度 v (m/s)' }, beginAtZero: true } }, plugins: { legend: { display: false } } }
+        });
+      } else {
+        chartIBvt.data.labels = ibTms; chartIBvt.data.datasets[0].data = ibVms; chartIBvt.update('none');
+      }
+
+      if (!chartIBlt) {
+        chartIBlt = new Chart(document.getElementById('chartIBlt'), {
+          type: 'line',
+          data: { labels: ibTms, datasets: [{ label: '弹丸行程 l(t) (m)', data: ibLm, borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.08)', borderWidth: 2.2, pointRadius: 0, fill: true, tension: 0.25 }] },
+          options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: { x: { title: { display: true, text: '时间 t (ms)' }, ticks: { maxTicksLimit: 7 } }, y: { title: { display: true, text: '行程 l (m)' }, beginAtZero: true, suggestedMax: 1.3 } }, plugins: { legend: { display: false } } }
+        });
+      } else {
+        chartIBlt.data.labels = ibTms; chartIBlt.data.datasets[0].data = ibLm; chartIBlt.options.scales.y.suggestedMax = Number((ib.lg * 1.05).toFixed(2)); chartIBlt.update('none');
+      }
+
+      if (!chartIBpl) {
+        chartIBpl = new Chart(document.getElementById('chartIBpl'), {
+          type: 'line',
+          data: { datasets: [{ label: '膛压 p(l) (MPa)', data: ibPLpts, borderColor: '#d97706', backgroundColor: 'rgba(217,119,6,0.09)', borderWidth: 2.2, pointRadius: 0, fill: true, tension: 0.25 }] },
+          options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false }, scales: { x: { type: 'linear', min: 0, max: 1.25, title: { display: true, text: '弹丸行程 l (m)' } }, y: { title: { display: true, text: '膛压 p (MPa)' }, beginAtZero: true } }, plugins: { legend: { display: false }, tooltip: { callbacks: { title: items => '弹丸行程 l = ' + items[0].parsed.x.toFixed(3) + ' m', label: item => '膛压 p = ' + item.parsed.y.toFixed(2) + ' MPa' } } } }
+        });
+      } else {
+        chartIBpl.data.datasets[0].data = ibPLpts; chartIBpl.options.scales.x.max = Number(ib.lg.toFixed(2)); chartIBpl.update('none');
+      }
 
       const idxF = buildChartDataSlice(res, 0.12);
       const idxR = buildChartDataSlice(res, 0.30);
@@ -1762,59 +1906,8 @@
         chartWheels.update('none');
       }
 
-      latestMCResult = runMonteCarloEnsemble();
-      renderMCHistogram();
-      renderPerformanceAndHardwareReliability();
-    }
-
-    function renderMCHistogram() {
-      if (!latestMCResult) return;
-      const key = simState.histMetric;
-      const crit = latestMCResult.criteria.find(c => c.key === key) || latestMCResult.criteria[2];
-      const arr = latestMCResult.samples[key];
-      const minV = Math.min(...arr);
-      const maxV = Math.max(...arr);
-      const bins = 12;
-      const span = Math.max(1e-4, maxV - minV);
-      const step = span / bins;
-      const counts = new Array(bins).fill(0);
-      const labels = [];
-      const colors = [];
-
-      arr.forEach(v => {
-        const b = Math.min(bins - 1, Math.floor((v - minV) / step));
-        counts[b]++;
-      });
-      for (let i = 0; i < bins; i++) {
-        const mid = minV + (i + 0.5) * step;
-        labels.push(mid.toFixed(key === 'phiMax' ? 2 : 1));
-        const isFail = crit.lowerIsBad ? (mid < crit.limit) : (mid > crit.limit);
-        colors.push(isFail ? 'rgba(225, 29, 72, 0.85)' : 'rgba(79, 70, 229, 0.78)');
-      }
-
-      if (!chartMCHist) {
-        chartMCHist = new Chart(document.getElementById('chartMCHist'), {
-          type: 'bar',
-          data: {
-            labels,
-            datasets: [{ label: `样本频数 (N=${latestMCResult.N})`, data: counts, backgroundColor: colors, borderRadius: 4 }]
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false,
-            scales: {
-              x: { title: { display: true, text: `${crit.unit}（红柱表示越界失效样本）` }, ticks: { font: { size: 9.5 } } },
-              y: { title: { display: true, text: '样本数' }, beginAtZero: true }
-            },
-            plugins: { legend: { display: false } }
-          }
-        });
-      } else {
-        chartMCHist.data.labels = labels;
-        chartMCHist.data.datasets[0].data = counts;
-        chartMCHist.data.datasets[0].backgroundColor = colors;
-        chartMCHist.options.scales.x.title.text = `${crit.unit}（红柱表示越界失效样本）`;
-        chartMCHist.update('none');
-      }
+      latestSensResult = runSensitivityAnalysis(res);
+      renderSensitivityAndReliability();
     }
 
     function updateFbdAngle(deg) {
@@ -1830,8 +1923,8 @@
       const pill = document.getElementById('thetaPill');
       if (lbl && pill) {
         const midRad = rad * 0.42;
-        const cx = 72 * Math.cos(midRad);
-        const cy = -72 * Math.sin(midRad);
+        const cx = 62 * Math.cos(midRad);
+        const cy = -62 * Math.sin(midRad);
         lbl.setAttribute('x', cx.toFixed(1));
         lbl.setAttribute('y', (cy + 4).toFixed(1));
         lbl.textContent = `θ = ${deg}°`;
@@ -1948,191 +2041,174 @@
         const cyStr = crPxY.toFixed(1);
         crDrop.setAttribute('x1', cxStr); crDrop.setAttribute('x2', cxStr); crDrop.setAttribute('y1', cyStr);
         ercBar.setAttribute('x1', (crPxX + 4).toFixed(1));
+        const ercMidX = (crPxX + 4 + 485) / 2;
+        const ercPill = document.getElementById('svgErcPill');
+        const ercTxt = document.getElementById('svgErcDim');
+        if (ercPill && ercTxt) {
+          ercPill.setAttribute('x', (ercMidX - 35).toFixed(1));
+          ercTxt.setAttribute('x', ercMidX.toFixed(1));
+        }
         hrcBar.setAttribute('y1', cyStr);
         hrcProj.setAttribute('y1', cyStr); hrcProj.setAttribute('y2', cyStr); hrcProj.setAttribute('x2', cxStr);
       }
     }
 
-    function renderPerformanceAndHardwareReliability() {
-      if (!latestSimResult || !latestMCResult) return;
-      const mc = latestMCResult;
-      const Rperf = mc.Rperf;
+    function renderSensitivityAndReliability() {
+      if (!latestSimResult || !latestSensResult) return;
+      const sr = latestSensResult;
+      const topSens = sr.rows.reduce((a, b) => (b.Scomp > a.Scomp ? b : a));
 
-      const kpiPerfEl = document.getElementById('kpiPerfRel');
-      const kpiStEl = document.getElementById('kpiWheelStatus');
-      const perfBadge = document.getElementById('perfSummaryBadge');
-      kpiPerfEl.textContent = Rperf.toFixed(4);
-      perfBadge.textContent = `实算联合 R̂_perf = ${Rperf.toFixed(4)} (${Math.round(Rperf * mc.N)}/${mc.N} 通过)`;
-
-      if (Rperf < simState.RsTarget) {
-        kpiPerfEl.className = 'mt-1 text-lg font-bold text-rose-600 tabular-nums';
-        kpiStEl.className = 'text-[11px] text-rose-600 font-semibold mt-0.5';
-        kpiStEl.textContent = '实算性能通过率低于总目标！';
-        perfBadge.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-800';
+      // Top KPI card 6 & Margin Badge
+      const kpiEl = document.getElementById('kpiPerfRel');
+      const kpiSub = document.getElementById('kpiWheelStatus');
+      const badge = document.getElementById('perfSummaryBadge');
+      kpiEl.textContent = topSens.name.split('(')[0];
+      if (!sr.allMarginsOk) {
+        kpiEl.className = 'mt-1 text-base font-bold text-rose-600 truncate';
+        kpiSub.className = 'text-[11px] text-rose-600 font-semibold mt-0.5';
+        kpiSub.textContent = '⚠ 存在越界工况，需先调参';
+        badge.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-800';
+        badge.textContent = '⚠ 动力学安全裕度越界';
       } else {
-        kpiPerfEl.className = 'mt-1 text-lg font-bold text-emerald-600 tabular-nums';
-        kpiStEl.className = 'text-[11px] text-emerald-600 mt-0.5';
-        kpiStEl.textContent = `MCS ${mc.N}次实算达标`;
-        perfBadge.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800';
+        kpiEl.className = 'mt-1 text-base font-bold text-emerald-600 truncate';
+        kpiSub.className = 'text-[11px] text-emerald-600 mt-0.5';
+        kpiSub.textContent = `最小安全裕度 ${sr.minMarginPct.toFixed(1)}%`;
+        badge.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800';
+        badge.textContent = `4 项裕度全部达标（最小 ${sr.minMarginPct.toFixed(1)}%）`;
       }
 
-      document.getElementById('perfTableBody').innerHTML = mc.criteria.map(c => {
-        const dp = c.key === 'phiMax' ? 2 : 1;
-        const passCls = c.passRate < 0.95 ? 'text-rose-700 font-bold' : c.passRate < 0.99 ? 'text-amber-700 font-semibold' : 'text-emerald-700 font-bold';
+      // Render Deterministic Margin Strip
+      document.getElementById('marginCheckGrid').innerHTML = sr.margins.map(m => {
+        const dp = m.unit === '°' ? 2 : 1;
+        const borderCls = !m.ok ? 'border-rose-300 bg-rose-50/70' : m.marginPct < 15 ? 'border-amber-300 bg-amber-50/60' : 'border-emerald-200 bg-white';
+        const badgeCls = !m.ok ? 'text-rose-700' : m.marginPct < 15 ? 'text-amber-700' : 'text-emerald-700';
+        return `
+          <div class="p-2.5 rounded-lg border ${borderCls}">
+            <div class="text-[11px] text-slate-500 font-medium">${m.name}</div>
+            <div class="mt-0.5 flex items-baseline justify-between gap-1">
+              <span class="font-bold text-slate-900 tabular-nums">${m.val.toFixed(dp)} ${m.unit}</span>
+              <span class="text-[11px] font-bold ${badgeCls} tabular-nums">${m.ok ? `余量 ${m.marginPct.toFixed(1)}%` : '超限'}</span>
+            </div>
+            <div class="text-[10px] text-slate-400">许用 ${m.lowerIsBad ? '≥' : '≤'} ${m.limit.toFixed(dp)} ${m.unit}</div>
+          </div>`;
+      }).join('');
+
+      // Render Sensitivity Table
+      document.getElementById('sensTableBody').innerHTML = sr.rows.map(r => {
+        const normCls = r.sNorm >= 0.75 ? 'text-rose-700 font-bold' : r.sNorm >= 0.35 ? 'text-amber-700 font-semibold' : 'text-slate-600';
         return `
           <tr class="hover:bg-slate-50">
-            <td class="px-3 py-2 font-semibold text-slate-800">${c.name}</td>
-            <td class="px-2 py-2 text-right text-slate-500 tabular-nums">${c.lowerIsBad ? '≥' : '≤'} ${c.limit.toFixed(dp)} ${c.unit}</td>
-            <td class="px-2 py-2 text-right tabular-nums">${c.stats.mean.toFixed(dp)} ${c.unit}</td>
-            <td class="px-2 py-2 text-right font-semibold tabular-nums text-indigo-700">${c.stats.pExtreme.toFixed(dp)} ${c.unit}</td>
-            <td class="px-2 py-2 text-right tabular-nums text-slate-600">${c.stats.skew >= 0 ? '+' : ''}${c.stats.skew.toFixed(2)}</td>
-            <td class="px-2 py-2 text-right tabular-nums ${passCls}">${c.passRate.toFixed(4)}</td>
+            <td class="px-3 py-2 font-semibold text-slate-800">${r.name}<div class="text-[10px] font-normal text-slate-400">${r.paramLabel}</div></td>
+            <td class="px-2 py-2 text-right tabular-nums">${r.sS.toFixed(2)}</td>
+            <td class="px-2 py-2 text-right tabular-nums">${r.sPhi.toFixed(2)}</td>
+            <td class="px-2 py-2 text-right tabular-nums">${r.sN1.toFixed(2)}</td>
+            <td class="px-2 py-2 text-right tabular-nums">${r.sLoad.toFixed(2)}</td>
+            <td class="px-2 py-2 text-right font-semibold tabular-nums text-indigo-700">${r.Scomp.toFixed(2)}</td>
+            <td class="px-2 py-2 text-right tabular-nums ${normCls}">${r.sNorm.toFixed(3)}</td>
           </tr>`;
       }).join('');
 
-      const Rtotal = simState.RsTarget;
+      // Render Sensitivity Bar Chart (Chart 5-1)
+      const sLabels = sr.rows.map(r => r.name.split('(')[0]);
+      const sData = sr.rows.map(r => Number(r.Scomp.toFixed(3)));
+      const sColors = sr.rows.map(r => r.sNorm >= 0.75 ? 'rgba(225,29,72,0.82)' : r.sNorm >= 0.35 ? 'rgba(217,119,6,0.82)' : 'rgba(99,102,241,0.75)');
+      if (!chartSensitivity) {
+        chartSensitivity = new Chart(document.getElementById('chartSensitivity'), {
+          type: 'bar',
+          data: {
+            labels: sLabels,
+            datasets: [{ label: '综合无量纲灵敏度 S_i', data: sData, backgroundColor: sColors, borderRadius: 5 }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true, maintainAspectRatio: false,
+            scales: {
+              x: { title: { display: true, text: '综合灵敏度 S_i（无量纲）' }, beginAtZero: true },
+              y: { ticks: { font: { size: 10 } } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      } else {
+        chartSensitivity.data.labels = sLabels;
+        chartSensitivity.data.datasets[0].data = sData;
+        chartSensitivity.data.datasets[0].backgroundColor = sColors;
+        chartSensitivity.update('none');
+      }
+
+      // Step 2: Traditional AGREE / Weighted Scoring driven by s_i
+      const Rs = simState.RsTarget;
       const T = Math.max(1, simState.missionT);
-      const infeasible = Rperf <= Rtotal + 0.0005;
-      const Rhw = infeasible ? 0.9995 : Math.min(0.9999, Rtotal / Rperf);
-      const lambdaHw = -Math.log(Rhw) / T;
-      const lambdaStaticTotal = -Math.log(Rtotal) / T;
+      const wMin = simState.wMin;
+      const lambdaSys = -Math.log(Rs) / T;
 
       const warnBanner = document.getElementById('perfWarningBanner');
-      if (infeasible) {
+      if (!sr.allMarginsOk || sr.minMarginPct < 15) {
         warnBanner.classList.remove('hidden');
-        warnBanner.textContent = `⚠ 蒙特卡洛实算告警：当前实算联合性能可靠度 R̂_perf (${Rperf.toFixed(4)}) 已低于整车总目标 R_total* (${Rtotal.toFixed(3)})，请在模块 04 降低装药量 ω 或优化制退阻尼 c_r、悬架刚度。（下表暂按 R_hw*=0.9995 极限值示意）`;
+        warnBanner.textContent = !sr.allMarginsOk
+          ? '⚠ 确定性裕度红线告警：当前工况下已有动力学指标越界，请先在模块 04 降低装药量 ω 或优化制退阻尼 c_r、悬架刚度，再进行硬件分配。'
+          : `⚠ 裕度偏紧提示：当前最小动力学安全裕度为 ${sr.minMarginPct.toFixed(1)}%（低于 15% 工程建议线），建议适当放宽后坐或悬架余量。`;
       } else {
         warnBanner.classList.add('hidden');
       }
+
       document.getElementById('hwTargetSubtitle').textContent =
-        `整车总目标 R_total* = ${Rtotal.toFixed(4)} ÷ 实算联合 R̂_perf = ${Rperf.toFixed(4)} ⇒ 硬件分配目标 R_hw* = ${Rhw.toFixed(5)}`;
+        `整车目标 R_s*(${T}h) = ${Rs.toFixed(3)}（λ_s* = ${(lambdaSys * 1e5).toFixed(2)}×10⁻⁵/h），重要度兜底下限 ω_min = ${wMin.toFixed(2)}`;
 
-      const e95 = mc.extreme95;
-      const n1DropRatio = Math.max(0, (latestSimResult.N10 / 1000 - e95.n105) / Math.max(1, latestSimResult.N10 / 1000));
-      const etas = [
-        Math.max(0.25, e95.fpt95 / 280.0),
-        Math.max(0.25, 0.60 * (e95.fr95 / 185.0) + 0.40 * (e95.s95 / 140.0)),
-        Math.max(0.25, e95.phi95 / 0.80),
-        Math.max(0.25, e95.mr95 / 220.0),
-        Math.max(0.25, 0.65 * (e95.n295 / 34.0) + 0.35 * (n1DropRatio / 0.25)),
-        Math.max(0.25, e95.ds95 / 11.5)
-      ];
-      const accFactors = subsystems.map((s, i) => Math.pow(etas[i], s.m));
-
-      const wDyn = subsystems.map((s, i) => s.k1 * s.k2 * s.k3 * accFactors[i]);
-      const sumWDyn = wDyn.reduce((a, b) => a + b, 0) || 1;
-      const scoreDyn = subsystems.map((s, i) => {
-        const alpha = wDyn[i] / sumWDyn;
-        const lam = alpha * lambdaHw;
-        const Ri = Math.pow(Rhw, alpha);
-        return { eta: etas[i], acc: accFactors[i], alpha, lam, Ri, mtbf: lam > 1e-12 ? 1 / lam : 9999999 };
-      });
-      const wStatic = subsystems.map(s => s.k1 * s.k2 * s.k3);
-      const sumWStatic = wStatic.reduce((a, b) => a + b, 0) || 1;
-      const scoreStatic = subsystems.map((s, i) => ({ lam: (wStatic[i] / sumWStatic) * lambdaStaticTotal }));
-
-      const nEff = subsystems.map((s, i) => s.ni * accFactors[i]);
-      const sumNEff = nEff.reduce((a, b) => a + b, 0) || 1;
-      const agreeDyn = subsystems.map((s, i) => {
+      const sumN = subsystems.reduce((a, s) => a + s.ni, 0) || 1;
+      const agreeSens = subsystems.map((s, i) => {
+        const sNorm = sr.rows[i].sNorm;
+        const wi = wMin + (1 - wMin) * sNorm;
         const ti = T * s.tiRatio;
-        const share = nEff[i] / sumNEff;
-        const lam = (share * (-Math.log(Rhw))) / (s.wi * ti);
-        const Ri = Math.max(0.0001, Math.min(0.999999, 1 - (1 - Math.pow(Rhw, share)) / s.wi));
-        return { eta: etas[i], acc: accFactors[i], nEff: nEff[i], share, lam, Ri, mtbf: lam > 1e-12 ? 1 / lam : 9999999 };
+        const share = s.ni / sumN;
+        const lam = (share * (-Math.log(Rs))) / (wi * ti);
+        const Ri = Math.max(0.0001, Math.min(0.999999, 1 - (1 - Math.pow(Rs, share)) / wi));
+        return { sNorm, wi, share, lam, Ri, mtbf: lam > 1e-12 ? 1 / lam : 9999999 };
       });
-      const sumNStatic = subsystems.reduce((a, s) => a + s.ni, 0) || 1;
-      const agreeStatic = subsystems.map(s => ({ lam: ((s.ni / sumNStatic) * (-Math.log(Rtotal))) / (s.wi * T * s.tiRatio) }));
 
       const head = document.getElementById('relTableHead');
       const body = document.getElementById('relTableBody');
       const foot = document.getElementById('relTableFoot');
 
-      if (simState.relMethod === 'score') {
-        head.innerHTML = `
-          <tr>
-            <th class="px-3 py-2.5">硬件分系统与实算 95% 载荷</th>
-            <th class="px-2 py-2.5 text-center">K₁/K₂/K₃</th>
-            <th class="px-2 py-2.5 text-center">敏感指数 mᵢ</th>
-            <th class="px-2 py-2.5 text-right bg-amber-50/70">95%应力比 ηᵢ</th>
-            <th class="px-2 py-2.5 text-right bg-amber-50/70">加速因子 ηᵢᵐ</th>
-            <th class="px-2 py-2.5 text-right">耦合占比 αᵢ</th>
-            <th class="px-3 py-2.5 text-right">允许失效率 λᵢ* (×10⁻⁵/h)</th>
-            <th class="px-3 py-2.5 text-right">分配可靠度 Rᵢ*(T)</th>
-            <th class="px-3 py-2.5 text-right">MTBFᵢ* (h)</th>
+      head.innerHTML = `
+        <tr>
+          <th class="px-3 py-2.5">硬件分系统</th>
+          <th class="px-2 py-2.5 text-center">部件数 nᵢ</th>
+          <th class="px-2 py-2.5 text-right bg-indigo-50/70">归一化灵敏度 sᵢ</th>
+          <th class="px-2 py-2.5 text-right bg-amber-50/70">客观重要度 ωᵢ</th>
+          <th class="px-2 py-2.5 text-right">复杂度占比 nᵢ/N</th>
+          <th class="px-3 py-2.5 text-right">允许失效率 λᵢ* (×10⁻⁵/h)</th>
+          <th class="px-3 py-2.5 text-right">分配可靠度 Rᵢ*(tᵢ)</th>
+          <th class="px-3 py-2.5 text-right">MTBFᵢ* (h)</th>
+        </tr>`;
+      let prodSys = 1, sumLam = 0;
+      body.innerHTML = subsystems.map((s, idx) => {
+        const r = agreeSens[idx];
+        prodSys *= (1 - r.wi * (1 - r.Ri));
+        sumLam += r.lam;
+        const wCls = r.wi >= 0.85 ? 'text-rose-700 font-bold' : r.wi >= 0.70 ? 'text-amber-700 font-semibold' : 'text-slate-700';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold text-slate-800">${s.name}<div class="text-[10px] font-normal text-slate-400">工作时间比 tᵢ/T = ${s.tiRatio.toFixed(2)}</div></td>
+            <td class="px-2 py-2 text-center"><input type="number" min="1" max="200" value="${s.ni}" data-sub="${idx}" data-field="ni" class="rel-input w-14 text-center border border-slate-200 rounded py-0.5"/></td>
+            <td class="px-2 py-2 text-right tabular-nums bg-indigo-50/30 font-semibold text-indigo-700">${r.sNorm.toFixed(3)}</td>
+            <td class="px-2 py-2 text-right tabular-nums bg-amber-50/30 ${wCls}">${r.wi.toFixed(3)}</td>
+            <td class="px-2 py-2 text-right tabular-nums">${(r.share * 100).toFixed(1)}%</td>
+            <td class="px-3 py-2 text-right tabular-nums font-semibold text-violet-700">${(r.lam * 1e5).toFixed(2)}</td>
+            <td class="px-3 py-2 text-right tabular-nums font-semibold text-emerald-700">${r.Ri.toFixed(5)}</td>
+            <td class="px-3 py-2 text-right tabular-nums">${Math.round(r.mtbf).toLocaleString()}</td>
           </tr>`;
-        let prodR = 1, sumLam = 0;
-        body.innerHTML = subsystems.map((s, idx) => {
-          const r = scoreDyn[idx];
-          prodR *= r.Ri;
-          sumLam += r.lam;
-          const etaCls = r.eta >= 1.15 ? 'text-rose-700 font-bold' : r.eta >= 0.95 ? 'text-amber-700 font-semibold' : 'text-emerald-700';
-          return `
-            <tr class="hover:bg-slate-50">
-              <td class="px-3 py-2 font-semibold text-slate-800">${s.id}. ${s.name}<div class="text-[10px] font-normal text-slate-400">实算指标：${s.loadDesc}</div></td>
-              <td class="px-2 py-2 text-center text-slate-600 tabular-nums">${s.k1}/${s.k2}/${s.k3}</td>
-              <td class="px-2 py-2 text-center"><input type="number" min="1.0" max="3.5" step="0.1" value="${s.m.toFixed(1)}" data-sub="${idx}" data-field="m" class="rel-input w-14 text-center border border-slate-200 rounded py-0.5"/></td>
-              <td class="px-2 py-2 text-right tabular-nums bg-amber-50/30 ${etaCls}">${r.eta.toFixed(3)}</td>
-              <td class="px-2 py-2 text-right tabular-nums bg-amber-50/30 font-semibold text-amber-800">${r.acc.toFixed(2)}×</td>
-              <td class="px-2 py-2 text-right tabular-nums">${(r.alpha * 100).toFixed(1)}%</td>
-              <td class="px-3 py-2 text-right tabular-nums font-semibold text-violet-700">${(r.lam * 1e5).toFixed(2)}</td>
-              <td class="px-3 py-2 text-right tabular-nums font-semibold text-emerald-700">${r.Ri.toFixed(5)}</td>
-              <td class="px-3 py-2 text-right tabular-nums">${Math.round(r.mtbf).toLocaleString()}</td>
-            </tr>`;
-        }).join('');
-        foot.innerHTML = `
-          <tr>
-            <td class="px-3 py-2.5" colspan="5">硬件层汇总（R_hw* = ${Rhw.toFixed(5)}；双层闭合 R̂_perf · ∏Rᵢ* = ${(Rperf * prodR).toFixed(5)}）</td>
-            <td class="px-2 py-2.5 text-right tabular-nums">100.0%</td>
-            <td class="px-3 py-2.5 text-right tabular-nums text-violet-800">${(sumLam * 1e5).toFixed(2)}</td>
-            <td class="px-3 py-2.5 text-right tabular-nums text-emerald-800">${prodR.toFixed(5)}</td>
-            <td class="px-3 py-2.5 text-right tabular-nums">${Math.round(sumLam > 1e-12 ? 1 / sumLam : 9999999).toLocaleString()}</td>
-          </tr>`;
-        document.getElementById('relVerifyBadge').innerHTML =
-          `<strong>双层闭合校验：</strong> <span class="math-inline"><i>R̂</i><sub>perf</sub> × ∏<i>R</i><sub><i>i</i></sub><sup>*</sup> = ${Rperf.toFixed(4)} × ${prodR.toFixed(5)} = ${(Rperf * prodR).toFixed(5)}</span>。`;
-      } else {
-        head.innerHTML = `
-          <tr>
-            <th class="px-3 py-2.5">硬件分系统与实算 95% 载荷</th>
-            <th class="px-2 py-2.5 text-center">基础部件数 nᵢ</th>
-            <th class="px-2 py-2.5 text-center">重要度 ωᵢ</th>
-            <th class="px-2 py-2.5 text-right bg-amber-50/70">95%应力比 ηᵢ</th>
-            <th class="px-2 py-2.5 text-right bg-amber-50/70">等效复杂度 nᵢ'</th>
-            <th class="px-2 py-2.5 text-right">占比 nᵢ'/N'</th>
-            <th class="px-3 py-2.5 text-right">允许失效率 λᵢ* (×10⁻⁵/h)</th>
-            <th class="px-3 py-2.5 text-right">分配可靠度 Rᵢ*(tᵢ)</th>
-            <th class="px-3 py-2.5 text-right">MTBFᵢ* (h)</th>
-          </tr>`;
-        let prodSys = 1, sumLam = 0;
-        body.innerHTML = subsystems.map((s, idx) => {
-          const r = agreeDyn[idx];
-          prodSys *= (1 - s.wi * (1 - r.Ri));
-          sumLam += r.lam;
-          const etaCls = r.eta >= 1.15 ? 'text-rose-700 font-bold' : r.eta >= 0.95 ? 'text-amber-700 font-semibold' : 'text-emerald-700';
-          return `
-            <tr class="hover:bg-slate-50">
-              <td class="px-3 py-2 font-semibold text-slate-800">${s.id}. ${s.name}<div class="text-[10px] font-normal text-slate-400">实算指标：${s.loadDesc}</div></td>
-              <td class="px-2 py-2 text-center"><input type="number" min="1" max="200" value="${s.ni}" data-sub="${idx}" data-field="ni" class="rel-input w-14 text-center border border-slate-200 rounded py-0.5"/></td>
-              <td class="px-2 py-2 text-center"><input type="number" min="0.1" max="1.0" step="0.05" value="${s.wi.toFixed(2)}" data-sub="${idx}" data-field="wi" class="rel-input w-16 text-center border border-violet-200 bg-violet-50/40 rounded py-0.5 font-semibold text-violet-800"/></td>
-              <td class="px-2 py-2 text-right tabular-nums bg-amber-50/30 ${etaCls}">${r.eta.toFixed(3)}</td>
-              <td class="px-2 py-2 text-right tabular-nums bg-amber-50/30 font-semibold text-amber-800">${r.nEff.toFixed(1)}</td>
-              <td class="px-2 py-2 text-right tabular-nums">${(r.share * 100).toFixed(1)}%</td>
-              <td class="px-3 py-2 text-right tabular-nums font-semibold text-violet-700">${(r.lam * 1e5).toFixed(2)}</td>
-              <td class="px-3 py-2 text-right tabular-nums font-semibold text-emerald-700">${r.Ri.toFixed(5)}</td>
-              <td class="px-3 py-2 text-right tabular-nums">${Math.round(r.mtbf).toLocaleString()}</td>
-            </tr>`;
-        }).join('');
-        foot.innerHTML = `
-          <tr>
-            <td class="px-3 py-2.5" colspan="4">动力学修正 AGREE 汇总（总等效复杂度 N' = ${sumNEff.toFixed(1)}）</td>
-            <td class="px-2 py-2.5 text-right tabular-nums">${sumNEff.toFixed(1)}</td>
-            <td class="px-2 py-2.5 text-right tabular-nums">100.0%</td>
-            <td class="px-3 py-2.5 text-right tabular-nums text-violet-800">${(sumLam * 1e5).toFixed(2)}</td>
-            <td class="px-3 py-2.5 text-right tabular-nums text-emerald-800">${prodSys.toFixed(5)}</td>
-            <td class="px-3 py-2.5 text-right tabular-nums">${Math.round(lambdaHw > 1e-12 ? 1 / lambdaHw : 9999999).toLocaleString()}</td>
-          </tr>`;
-        document.getElementById('relVerifyBadge').innerHTML =
-          `<strong>双层 AGREE 闭合校验：</strong> <span class="math-inline"><i>R̂</i><sub>perf</sub> × <i>R</i><sub>hw</sub><sup>*</sup> = ${Rperf.toFixed(4)} × ${prodSys.toFixed(5)} = ${(Rperf * prodSys).toFixed(5)}</span>。`;
-      }
+      }).join('');
+      foot.innerHTML = `
+        <tr>
+          <td class="px-3 py-2.5" colspan="4">AGREE 分配汇总（总部件数 N = ${sumN}；闭合校核 ∏[1−ωᵢ(1−Rᵢ*)] = ${prodSys.toFixed(5)}）</td>
+          <td class="px-2 py-2.5 text-right tabular-nums">100.0%</td>
+          <td class="px-3 py-2.5 text-right tabular-nums text-violet-800">${(sumLam * 1e5).toFixed(2)}</td>
+          <td class="px-3 py-2.5 text-right tabular-nums text-emerald-800">${prodSys.toFixed(5)}</td>
+          <td class="px-3 py-2.5 text-right tabular-nums">${Math.round(lambdaSys > 1e-12 ? 1 / lambdaSys : 9999999).toLocaleString()}</td>
+        </tr>`;
+      document.getElementById('relVerifyBadge').innerHTML =
+        `<strong>AGREE 闭合校验：</strong> <span class="math-inline">∏[1 − <i>ω</i><sub><i>i</i></sub>(1 − <i>R</i><sub><i>i</i></sub><sup>*</sup>)] = ${prodSys.toFixed(5)} = <i>R</i><sub>s</sub><sup>*</sup>(${T}h)</span>。`;
 
       document.querySelectorAll('.rel-input').forEach(inp => {
         inp.addEventListener('change', (e) => {
@@ -2140,68 +2216,103 @@
           const field = e.target.getAttribute('data-field');
           let val = parseFloat(e.target.value);
           if (isNaN(val)) return;
-          if (field === 'wi') val = Math.max(0.1, Math.min(1.0, val));
-          else if (field === 'ni') val = Math.max(1, Math.min(200, Math.round(val)));
-          else if (field === 'm') val = Math.max(1.0, Math.min(3.5, val));
+          if (field === 'ni') val = Math.max(1, Math.min(200, Math.round(val)));
           subsystems[idx][field] = val;
-          renderPerformanceAndHardwareReliability();
+          renderSensitivityAndReliability();
         });
       });
 
-      const worstCrit = mc.criteria.reduce((a, b) => (b.passRate < a.passRate ? b : a));
-      const activeList = simState.relMethod === 'score' ? scoreDyn : agreeDyn;
-      const maxLamIdx = activeList.reduce((b, c, i, a) => (c.lam > a[b].lam ? i : b), 0);
+      const strictestIdx = agreeSens.reduce((b, c, i, a) => (c.Ri > a[b].Ri ? i : b), 0);
       document.getElementById('relConclusions').innerHTML = `
-        <li><strong>非正态样本特征验证：</strong>120 次真实 RK4 仿真表明，响应普遍存在非零偏度（后坐行程偏度 γ₁ = ${mc.criteria[2].stats.skew.toFixed(2)}），非参数示性函数估计更贴合非线性动力学特性。</li>
-        <li><strong>性能薄弱项识别：</strong>4 项性能判据中，<strong>${worstCrit.name}</strong> 实算通过率最低（${(worstCrit.passRate * 100).toFixed(1)}%），主导联合性能可靠度 R̂_perf = ${Rperf.toFixed(4)}。</li>
-        <li><strong>硬件分配重心：</strong>结合 95% 极端实算载荷后，<strong>${subsystems[maxLamIdx].name}</strong> 分得最大允许失效率（${(activeList[maxLamIdx].lam * 1e5).toFixed(2)}×10⁻⁵/h）。</li>
+        <li><strong>主导敏感分系统：</strong>±10% 确定性扰动表明，<strong>${topSens.name}</strong> 综合灵敏度最高（S_i = ${topSens.Scomp.toFixed(2)}，归一化 s_i = 1.000），在 AGREE 法中自动获得最高重要度 ω = 1.000。</li>
+        <li><strong>最严格可靠度约束：</strong>当前分配下，<strong>${subsystems[strictestIdx].name}</strong> 分配到最高可靠度要求（R* = ${agreeSens[strictestIdx].Ri.toFixed(5)}，λ* = ${(agreeSens[strictestIdx].lam * 1e5).toFixed(2)}×10⁻⁵/h）。</li>
+        <li><strong>灵敏度梯度分配：</strong>5 大核心机械分系统均由真实发射动力学灵敏度直接驱动，重要度在 [${wMin.toFixed(2)}, 1.00] 区间平滑映射，避免人为打分偏差。</li>
       `;
 
       const labels = subsystems.map(s => s.name.split('(')[0]);
-      const dataDyn = (simState.relMethod === 'score' ? scoreDyn : agreeDyn).map(r => Number((r.lam * 1e5).toFixed(2)));
-      const dataStatic = (simState.relMethod === 'score' ? scoreStatic : agreeStatic).map(r => Number((r.lam * 1e5).toFixed(2)));
+      const dataLam = agreeSens.map(r => Number((r.lam * 1e5).toFixed(2)));
+      const dataWi = agreeSens.map(r => Number(r.wi.toFixed(3)));
       if (!chartRelLambda) {
         chartRelLambda = new Chart(document.getElementById('chartRelLambda'), {
           type: 'bar',
           data: {
             labels,
             datasets: [
-              { label: '双层蒙特卡洛融合分配 λᵢ* (×10⁻⁵/h)', data: dataDyn, backgroundColor: 'rgba(124, 58, 237, 0.85)', borderRadius: 5 },
-              { label: '传统静态分配 λᵢ,static* (×10⁻⁵/h)', data: dataStatic, backgroundColor: 'rgba(148, 163, 184, 0.65)', borderRadius: 5 }
+              { label: '允许失效率 λᵢ* (×10⁻⁵/h)', data: dataLam, backgroundColor: 'rgba(124, 58, 237, 0.85)', borderRadius: 5, yAxisID: 'y' },
+              { type: 'line', label: '客观重要度 ωᵢ', data: dataWi, borderColor: '#d97706', backgroundColor: '#d97706', borderWidth: 2.4, pointRadius: 4, tension: 0.2, yAxisID: 'y1' }
             ]
           },
           options: {
             responsive: true, maintainAspectRatio: false,
             scales: {
               x: { ticks: { font: { size: 10.5 } } },
-              y: { title: { display: true, text: '允许失效率 (×10⁻⁵/h)' }, beginAtZero: true }
+              y: { position: 'left', title: { display: true, text: '允许失效率 (×10⁻⁵/h)' }, beginAtZero: true },
+              y1: { position: 'right', min: 0, max: 1.05, title: { display: true, text: '客观重要度 ωᵢ' }, grid: { drawOnChartArea: false } }
             },
             plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } }
           }
         });
       } else {
-        chartRelLambda.data.datasets[0].data = dataDyn;
-        chartRelLambda.data.datasets[1].data = dataStatic;
+        chartRelLambda.data.datasets[0].data = dataLam;
+        chartRelLambda.data.datasets[1].data = dataWi;
         chartRelLambda.update('none');
       }
     }
 
     // =========================================================================
-    // 5. EVENT WIRING & INITIALIZATION
+    // 5. EVENT WIRING & INITIALIZATION (UNIFIED INPUT PANEL + LIVE VALIDATION)
     // =========================================================================
     function syncAngleControls(val) {
-      simState.thetaDeg = Number(val);
-      document.getElementById('sliderTheta').value = val;
-      document.getElementById('fbdAngleQuick').value = val;
-      document.getElementById('valTheta').textContent = val + '°';
-      document.getElementById('fbdAngleVal').textContent = val + '°';
+      const deg = Math.max(45, Math.min(85, Number(val)));
+      simState.thetaDeg = deg;
+      const quickSld = document.getElementById('fbdAngleQuick');
+      const quickVal = document.getElementById('fbdAngleVal');
+      const thetaInp = document.querySelector('.param-dyn[data-dyn="thetaDeg"]');
+      if (quickSld) quickSld.value = deg;
+      if (quickVal) quickVal.textContent = deg + '°';
+      if (thetaInp && Number(thetaInp.value) !== deg) thetaInp.value = deg;
       updateFbdAngle(simState.thetaDeg);
-      updateDynamicsUI();
+      scheduleDynamicsUpdate();
+    }
+
+    function applyIbParam(key, val) {
+      if (key === 'omeKg') {
+        simState.omeKg = val;
+      } else {
+        ibParams[key] = val;
+        syncBaseFromEditors();
+      }
+      ibCache.clear();
+      scheduleDynamicsUpdate();
+    }
+
+    function applyDynParam(key, val) {
+      if (key === 'thetaDeg') {
+        syncAngleControls(val);
+        return;
+      }
+      if (key === 'crKn') simState.cr = val * 1000;
+      else if (key === 'kScale') simState.kScale = val;
+      else if (key === 'e1Mm') { simState.e1Mm = val; updateFbdAngle(simState.thetaDeg); }
+      else if (key === 'e2Mm') simState.e2Mm = val;
+      else if (key === 'krKn') BASE.kr = val * 1000;
+      else if (key === 'K1Kn') BASE.K1 = val * 1000;
+      else if (key === 'C1Kn') BASE.C1 = val * 1000;
+      else if (key === 'K2Kn') BASE.K2 = val * 1000;
+      else if (key === 'C2Kn') BASE.C2 = val * 1000;
+      else if (key === 'KxKn') BASE.Kx = val * 1000;
+      else if (key === 'CxKn') BASE.Cx = val * 1000;
+      else { BASE[key] = val; updateFbdAngle(simState.thetaDeg); }
+      scheduleDynamicsUpdate();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      const mobileMenu = document.getElementById('mobileMenu');
       document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-        document.getElementById('mobileMenu').classList.toggle('hidden');
+        mobileMenu.classList.toggle('hidden');
+      });
+      mobileMenu.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
       });
 
       const btnWhole = document.getElementById('btnViewWhole');
@@ -2225,82 +2336,77 @@
       });
 
       document.getElementById('fbdAngleQuick').addEventListener('input', e => syncAngleControls(e.target.value));
-      document.getElementById('sliderTheta').addEventListener('input', e => syncAngleControls(e.target.value));
-      document.getElementById('sliderPmax').addEventListener('input', e => {
-        simState.omeKg = Number(e.target.value);
-        document.getElementById('valPmax').textContent = simState.omeKg.toFixed(3) + ' kg';
-        updateDynamicsUI();
+
+      document.querySelectorAll('.param-ib').forEach(inp => {
+        const key = inp.getAttribute('data-ib');
+        const min = parseFloat(inp.min);
+        const max = parseFloat(inp.max);
+        inp.addEventListener('input', e => {
+          const val = parseFloat(e.target.value);
+          if (!isNaN(val) && val >= min && val <= max) applyIbParam(key, val);
+        });
+        inp.addEventListener('change', e => {
+          let val = parseFloat(e.target.value);
+          if (isNaN(val)) val = key === 'omeKg' ? 0.088 : DEFAULT_IB[key];
+          val = Math.max(min, Math.min(max, val));
+          e.target.value = val;
+          applyIbParam(key, val);
+        });
       });
-      document.getElementById('sliderCr').addEventListener('input', e => {
-        simState.cr = Number(e.target.value) * 1000;
-        document.getElementById('valCr').textContent = Number(e.target.value).toFixed(1) + ' kN·s/m';
-        updateDynamicsUI();
-      });
-      document.getElementById('sliderKscale').addEventListener('input', e => {
-        simState.kScale = Number(e.target.value);
-        document.getElementById('valKscale').textContent = simState.kScale.toFixed(2) + ' ×';
-        updateDynamicsUI();
-      });
-      document.getElementById('sliderE1').addEventListener('input', e => {
-        simState.e1Mm = Number(e.target.value);
-        document.getElementById('valE1').textContent = simState.e1Mm + ' mm';
-        updateFbdAngle(simState.thetaDeg);
-        updateDynamicsUI();
-      });
-      document.getElementById('sliderE2').addEventListener('input', e => {
-        simState.e2Mm = Number(e.target.value);
-        document.getElementById('valE2').textContent = simState.e2Mm + ' mm';
-        updateDynamicsUI();
+
+      document.querySelectorAll('.param-dyn').forEach(inp => {
+        const key = inp.getAttribute('data-dyn');
+        const min = parseFloat(inp.min);
+        const max = parseFloat(inp.max);
+        inp.addEventListener('input', e => {
+          const val = parseFloat(e.target.value);
+          if (!isNaN(val) && val >= min && val <= max) applyDynParam(key, val);
+        });
+        inp.addEventListener('change', e => {
+          let val = parseFloat(e.target.value);
+          if (isNaN(val)) val = DEFAULT_DYN[key];
+          val = Math.max(min, Math.min(max, val));
+          e.target.value = val;
+          applyDynParam(key, val);
+        });
       });
 
       document.getElementById('btnResetSim').addEventListener('click', () => {
         simState.omeKg = 0.088;
-        simState.cr = 6500;
-        simState.kScale = 1.0;
-        simState.e1Mm = 45;
-        simState.e2Mm = 140;
-        document.getElementById('sliderPmax').value = 0.088;
-        document.getElementById('valPmax').textContent = '0.088 kg';
-        document.getElementById('sliderCr').value = 6.5;
-        document.getElementById('valCr').textContent = '6.5 kN·s/m';
-        document.getElementById('sliderKscale').value = 1.0;
-        document.getElementById('valKscale').textContent = '1.00 ×';
-        document.getElementById('sliderE1').value = 45;
-        document.getElementById('valE1').textContent = '45 mm';
-        document.getElementById('sliderE2').value = 140;
-        document.getElementById('valE2').textContent = '140 mm';
-        syncAngleControls(60);
+        simState.cr = DEFAULT_DYN.crKn * 1000;
+        simState.kScale = DEFAULT_DYN.kScale;
+        simState.e1Mm = DEFAULT_DYN.e1Mm;
+        simState.e2Mm = DEFAULT_DYN.e2Mm;
+        Object.assign(ibParams, DEFAULT_IB);
+        syncBaseFromEditors();
+        BASE.mr = DEFAULT_DYN.mr; BASE.Jr = DEFAULT_DYN.Jr;
+        BASE.mv = DEFAULT_DYN.mv; BASE.Jv = DEFAULT_DYN.Jv;
+        BASE.a = DEFAULT_DYN.a; BASE.b = DEFAULT_DYN.b;
+        BASE.hc = DEFAULT_DYN.hc; BASE.ex = DEFAULT_DYN.ex; BASE.ht = DEFAULT_DYN.ht;
+        BASE.kr = DEFAULT_DYN.krKn * 1000; BASE.cr2 = DEFAULT_DYN.cr2;
+        BASE.K1 = DEFAULT_DYN.K1Kn * 1000; BASE.C1 = DEFAULT_DYN.C1Kn * 1000;
+        BASE.K2 = DEFAULT_DYN.K2Kn * 1000; BASE.C2 = DEFAULT_DYN.C2Kn * 1000;
+        BASE.Kx = DEFAULT_DYN.KxKn * 1000; BASE.Cx = DEFAULT_DYN.CxKn * 1000;
+        document.querySelectorAll('.param-ib').forEach(inp => {
+          const k = inp.getAttribute('data-ib');
+          inp.value = k === 'omeKg' ? 0.088 : DEFAULT_IB[k];
+        });
+        document.querySelectorAll('.param-dyn').forEach(inp => {
+          inp.value = DEFAULT_DYN[inp.getAttribute('data-dyn')];
+        });
+        ibCache.clear();
+        syncAngleControls(DEFAULT_DYN.thetaDeg);
       });
 
-      document.getElementById('btnResampleMC').addEventListener('click', () => {
-        simState.mcSeed += 7919;
-        latestMCResult = runMonteCarloEnsemble();
-        renderMCHistogram();
-        renderPerformanceAndHardwareReliability();
-      });
-      document.getElementById('histMetricSelect').addEventListener('change', e => {
-        simState.histMetric = e.target.value;
-        renderMCHistogram();
-      });
-
-      const btnScore = document.getElementById('btnMethodScore');
-      const btnAgree = document.getElementById('btnMethodAgree');
-      btnScore.addEventListener('click', () => {
-        simState.relMethod = 'score';
-        btnScore.className = 'px-3 py-1.5 rounded-md bg-violet-600 text-white transition';
-        btnAgree.className = 'px-3 py-1.5 rounded-md text-slate-600 hover:bg-slate-100 transition';
-        renderPerformanceAndHardwareReliability();
-      });
-      btnAgree.addEventListener('click', () => {
-        simState.relMethod = 'agree';
-        btnAgree.className = 'px-3 py-1.5 rounded-md bg-violet-600 text-white transition';
-        btnScore.className = 'px-3 py-1.5 rounded-md text-slate-600 hover:bg-slate-100 transition';
-        renderPerformanceAndHardwareReliability();
-      });
       document.getElementById('inputRs').addEventListener('input', e => {
         simState.RsTarget = Number(e.target.value);
         document.getElementById('valRs').textContent = simState.RsTarget.toFixed(3);
-        renderPerformanceAndHardwareReliability();
+        renderSensitivityAndReliability();
+      });
+      document.getElementById('inputWmin').addEventListener('input', e => {
+        simState.wMin = Number(e.target.value);
+        document.getElementById('valWmin').textContent = simState.wMin.toFixed(2);
+        renderSensitivityAndReliability();
       });
       document.getElementById('inputTimeT').addEventListener('change', e => {
         let val = parseFloat(e.target.value);
@@ -2308,7 +2414,7 @@
         val = Math.max(10, Math.min(1000, Math.round(val)));
         e.target.value = val;
         simState.missionT = val;
-        renderPerformanceAndHardwareReliability();
+        renderSensitivityAndReliability();
       });
 
       updateFbdAngle(simState.thetaDeg);
