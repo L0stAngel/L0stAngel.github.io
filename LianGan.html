@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LINKAGE·LAB Pro 7 · 轨迹复验工程版</title>
+<style>
+:root{
+  --bg:#0e1218; --panel:#151b24; --panel2:#1c2430; --line:#2a3342; --line2:#38445a;
+  --text:#e9eef6; --muted:#8b96a8; --accent:#4cc2ff; --accent2:#ffb454; --ok:#3ddc84; --danger:#ff6b6b;
+  --radius:12px; --shadow:0 8px 28px rgba(0,0,0,.45);
+  --topbar-h:52px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:
+  radial-gradient(1200px 700px at 70% -10%, #16202e 0%, transparent 60%), var(--bg);
+  color:var(--text);font:13px/1.5 -apple-system,"SF Pro Text","Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select{font:inherit}
+#cv{position:fixed;inset:0;display:block;touch-action:none;cursor:crosshair}
+
+/* ── 顶栏 ─────────────────────────── */
+.topbar{position:fixed;top:0;left:0;right:0;min-height:var(--topbar-h);display:flex;align-items:center;gap:10px;
+  padding:6px 12px;background:rgba(15,20,28,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:30;user-select:none}
+.brand{display:flex;flex-direction:column;line-height:1.15;margin-right:6px;white-space:nowrap}
+.brand b{font-size:14px;letter-spacing:.5px}
+.brand b i{color:var(--accent);font-style:normal}
+.brand .sub{font-size:10px;color:var(--muted)}
+.tgroup{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px}
+.tbtn{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:7px;color:var(--muted);transition:.15s;font-size:12px;white-space:nowrap}
+.tbtn svg{width:15px;height:15px;flex:none}
+.tbtn:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.tbtn.on{color:#081019;background:var(--accent);font-weight:600}
+.spacer{flex:1}
+.abtn{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
+  color:var(--muted);font-size:12px;transition:.15s;background:var(--panel2)}
+.abtn svg{width:14px;height:14px}
+.abtn:hover{color:var(--text);border-color:var(--line2)}
+.acts{display:flex;gap:6px;align-items:center}
+
+/* 预设弹出菜单 */
+.pop{position:fixed;z-index:60;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow);
+  padding:6px;min-width:200px;display:none}
+.pop.open{display:block}
+.pop button{display:flex;width:100%;text-align:left;padding:9px 12px;border-radius:8px;color:var(--text);font-size:13px}
+.pop button:hover{background:rgba(76,194,255,.12);color:var(--accent)}
+.pop .sep{height:1px;background:var(--line);margin:5px 4px}
+.pop button.warn{color:var(--danger)}
+
+/* ── HUD ─────────────────────────── */
+.hud{position:fixed;left:14px;bottom:14px;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:rgba(18,24,33,.9);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;
+  padding:9px 12px;box-shadow:var(--shadow);max-width:calc(100vw - 28px)}
+.hbtn{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  background:var(--panel2);border:1px solid var(--line);color:var(--text);transition:.15s}
+.hbtn:hover{border-color:var(--accent);color:var(--accent)}
+.hbtn.play{background:var(--accent);border-color:var(--accent);color:#081019}
+.hbtn.help{width:30px;height:30px;font-weight:700;font-size:14px;color:var(--accent2);border-color:rgba(255,180,84,.4)}
+.hbtn svg{width:16px;height:16px}
+.hud .grp{display:flex;align-items:center;gap:7px}
+.hud .grp label{font-size:11px;color:var(--muted);white-space:nowrap}
+.hud .val{font-size:11px;color:var(--accent2);min-width:44px;font-variant-numeric:tabular-nums}
+.chip{font-size:10px;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);
+  padding:3px 8px;border-radius:6px;white-space:nowrap;letter-spacing:.3px}
+.chip.accent{color:var(--accent2);border-color:rgba(255,180,84,.35)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;width:110px;border-radius:4px;background:var(--line2);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #0b1017}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{padding:5px 11px;font-size:11px;color:var(--muted);transition:.15s}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--accent);color:#081019;font-weight:600}
+.tgl{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);cursor:pointer;user-select:none}
+.tgl .sw{width:30px;height:16px;border-radius:16px;background:var(--line2);position:relative;transition:.2s;flex:none}
+.tgl .sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.2s}
+.tgl input{display:none}
+.tgl input:checked+.sw{background:var(--accent)}
+.tgl input:checked+.sw::after{left:16px}
+.vsep{width:1px;height:24px;background:var(--line)}
+
+/* ── 属性面板 ─────────────────────── */
+#props{position:fixed;top:calc(var(--topbar-h) + 12px);right:14px;width:280px;z-index:21;background:rgba(18,24,33,.92);
+  backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+  padding:14px;display:none;max-height:calc(100vh - var(--topbar-h) - 90px);overflow:auto}
+#props.open{display:block}
+#props h3{margin:0 0 10px;font-size:13px;display:flex;align-items:center;justify-content:space-between}
+#props h3 .x{color:var(--muted);font-size:16px;padding:0 4px}
+.frow{display:flex;align-items:center;gap:8px;margin:8px 0}
+.frow label{font-size:11px;color:var(--muted);width:64px;flex:none}
+.frow input[type=number],.frow input[type=text]{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);
+  color:var(--text);border-radius:8px;padding:6px 9px;font-size:12px}
+.frow input:focus{outline:none;border-color:var(--accent)}
+.hint{font-size:11px;color:var(--muted);line-height:1.7}
+.btnrow{display:flex;gap:8px;margin-top:10px}
+.sbtn{flex:1;padding:8px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);font-size:12px;color:var(--text)}
+.sbtn:hover{border-color:var(--accent);color:var(--accent)}
+.sbtn.danger{color:var(--danger);border-color:rgba(255,107,107,.4)}
+.sbtn.danger:hover{background:rgba(255,107,107,.12)}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;background:rgba(76,194,255,.15);color:var(--accent)}
+
+/* ── 速度曲线 ─────────────────────── */
+#chartBox{position:fixed;right:14px;bottom:14px;z-index:19;width:300px;background:rgba(18,24,33,.92);backdrop-filter:blur(10px);
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;display:none}
+#chartBox.open{display:block}
+#chartBox header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-size:12px;color:var(--muted);cursor:pointer}
+#chartBox canvas{display:block;width:100%;height:110px}
+#chartLegend{display:flex;flex-wrap:wrap;gap:6px 10px;padding:4px 12px 10px;font-size:10px;color:var(--muted)}
+#chartLegend span{display:inline-flex;align-items:center;gap:4px}
+#chartLegend i{display:inline-block;width:8px;height:8px;border-radius:2px}
+
+/* ── 弹窗 ─────────────────────────── */
+.overlay{position:fixed;inset:0;background:rgba(5,8,12,.6);backdrop-filter:blur(4px);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow);width:520px;max-width:96vw;
+  max-height:90vh;overflow:auto;padding:18px;animation:pop .18s ease;position:relative}
+@keyframes pop{from{transform:translateY(14px);opacity:0}}
+.modal h2{margin:0 0 6px;font-size:16px}
+.modal h3{margin:14px 0 4px;font-size:13px;color:var(--accent)}
+.modal .desc{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.7}
+#synCanvas{width:100%;height:300px;background:#0a0e14;border:1px dashed var(--line2);border-radius:10px;touch-action:none;cursor:crosshair;display:block}
+.mrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+kbd{background:var(--panel2);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:11px}
+table.keys{width:100%;border-collapse:collapse;font-size:12px}
+table.keys td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--muted)}
+table.keys td:first-child{width:150px;color:var(--text)}
+#synStatus{font-size:12px;color:var(--accent2);margin-top:8px;min-height:18px}
+
+/* toast */
+#toast{position:fixed;top:calc(var(--topbar-h) + 12px);left:50%;transform:translateX(-50%) translateY(-8px);z-index:80;
+  background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:9px 16px;font-size:12px;
+  box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.ok{border-color:rgba(61,220,132,.5);color:var(--ok)}
+#toast.err{border-color:rgba(255,107,107,.5);color:var(--danger)}
+
+/* ── 移动端适配 ───────────────────── */
+@media (max-width:860px){
+  :root{--topbar-h:44px}
+  .topbar{flex-wrap:wrap;row-gap:4px;padding:6px 8px}
+  .acts{margin-left:auto}
+  .brand b{font-size:12px}
+  .brand .sub{display:none}
+  .tbtn{padding:6px 8px}
+  .tbtn .lbl{display:none}
+  .abtn{height:30px;padding:0 8px}
+  .abtn .lbl{display:none}
+  .hud{left:8px;right:8px;bottom:8px;gap:7px;padding:8px 10px;border-radius:12px}
+  .hud .vsep{display:none}
+  .hud .grp{gap:5px}
+  .tgl{font-size:10px}
+  .chip{padding:2px 6px;font-size:9px}
+  .chip.accent{color:var(--accent2)}
+  .seg button{padding:6px 9px;font-size:11px;min-width:32px}
+  .hbtn{width:32px;height:32px}
+  .hbtn.help{width:28px;height:28px}
+  input[type=range]{width:84px}
+  .mHide{display:none}
+  #props{left:8px;right:8px;width:auto;top:96px;bottom:auto;max-height:38vh}
+  #chartBox{left:8px;right:8px;width:auto;bottom:110px}
+  .modal{padding:14px;border-radius:14px}
+  .overlay{align-items:flex-end;padding:0}
+  .modal{width:100vw;max-width:100vw;max-height:88vh;border-radius:16px 16px 0 0;animation:up .2s ease}
+  @keyframes up{from{transform:translateY(30px);opacity:.4}}
+  #synCanvas{height:240px}
+}
+
+/* Engineering workspace */
+.topbar{flex-wrap:wrap;gap:6px}.acts{flex-wrap:wrap;gap:4px}.abtn{height:30px;padding:0 8px}.brand .sub{font-size:10px}
+#engPanel{position:fixed;left:14px;top:calc(var(--topbar-h) + 12px);z-index:22;width:294px;max-width:calc(100vw - 28px);max-height:calc(100dvh - var(--topbar-h) - 110px);overflow:auto;background:rgba(18,24,33,.96);border:1px solid var(--line2);border-radius:12px;padding:13px;box-shadow:var(--shadow);display:none}#engPanel.open{display:block}
+#engPanel h3{margin:0 0 8px;display:flex;justify-content:space-between;font-size:13px}.enggrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.engmetric{padding:7px;background:var(--panel2);border:1px solid var(--line);border-radius:8px}.engmetric b{display:block;color:var(--accent);font-size:15px;font-variant-numeric:tabular-nums}.engmetric small{color:var(--muted)}.engtable{width:100%;border-collapse:collapse;font-size:11px}.engtable td,.engtable th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left}.engtable th{color:var(--muted);font-weight:400}
+#synOverlay .modal{width:800px}.syncontrols{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:8px 0}.frow .tgl{width:auto;flex:1;white-space:normal}.frow>label:first-child{width:64px;flex:none}.syncontrols label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}.syncontrols select,.syncontrols input[type=number],.frow select{background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:7px;padding:6px;min-width:0}.syncontrols input[type=number]{width:84px}.syncontrols button{flex:0 0 auto;padding:6px 9px}.syncontrols .on{border-color:var(--accent);color:var(--accent);background:#203447}#synCanvas{height:280px}#synStatus{overflow-wrap:anywhere}.sbtn:disabled,.abtn:disabled{opacity:.4;cursor:not-allowed}.synkey{display:flex;gap:12px;font-size:11px;color:var(--muted);margin-top:5px}.synkey b{font-weight:500}.synkey i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:4px}#synResult{font-size:11px;color:var(--muted);line-height:1.7}#chartBox{bottom:calc(var(--hud-h, 58px) + 24px)}
+@media(max-width:860px){#synOverlay .modal{width:100vw}#synCanvas{height:220px}#engPanel{left:8px;top:calc(var(--topbar-h) + 8px);max-height:40vh}#props{top:calc(var(--topbar-h) + 8px)}.topbar .spacer{display:none}.syncontrols{gap:5px}.syncontrols button{font-size:11px;padding:5px 7px}#chartBox{bottom:calc(var(--hud-h, 100px) + 16px)}.hud{max-width:calc(100vw - 16px)}}
+</style>
+</head>
+<body>
+
+<canvas id="cv"></canvas>
+
+<!-- 顶栏 -->
+<header class="topbar">
+  <div class="brand"><b>LINKAGE<i>·</i>LAB Pro</b><span class="sub">平面连杆运动学 · 轨迹复验 7.0</span></div>
+  <div class="tgroup" id="tools"></div>
+  <div class="spacer"></div>
+  <div class="acts">
+    <button class="abtn" id="btnUndo" title="撤销 Ctrl+Z" aria-label="撤销">↶ <span class="lbl">撤销</span></button><button class="abtn" id="btnRedo" title="重做 Ctrl+Shift+Z" aria-label="重做">↷ <span class="lbl">重做</span></button>
+    <button class="abtn" id="btnEng" title="工程分析、尺寸、数据导出">▤ <span class="lbl">工程分析</span></button>
+    <button class="abtn" id="btnPresets" title="预设：一键载入内置示例机构"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lbl">预设</span></button>
+    <button class="abtn" id="btnFit" title="适应视图：缩放到显示全部机构（F）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">适应视图</span></button>
+    <button class="abtn" id="btnResetView" title="复位视图：恢复默认缩放与居中"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 4l-2 2M12 4l2 2"/></svg><span class="lbl">复位视图</span></button>
+    <button class="abtn" id="btnExport" title="导出：把当前机构保存为 JSON 文件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg><span class="lbl">导出</span></button>
+    <button class="abtn" id="btnImport" title="导入：从 JSON 文件载入机构"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0L8 7m4-4l4 4M4 17v3h16v-3"/></svg><span class="lbl">导入</span></button>
+    <button class="abtn" id="btnAdd" title="精确添加：输入米制坐标添加连杆（支持铰点吸附）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M7.5 16.5L16.5 7.5"/></svg><span class="lbl">精确添加</span></button>
+    <button class="abtn" id="btnHelp" title="操作指南与控件说明"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-.9.8-.9 1.7M12 17h.01"/></svg><span class="lbl">指南</span></button>
+  </div>
+</header>
+
+<!-- 预设菜单 -->
+<div class="pop" id="presetPop">
+  <button data-p="fourbar" title="经典曲柄摇杆 + 耦合点（Grashof 条件，曲柄可整周转动）">▸ 四连杆（曲柄摇杆）</button>
+  <button data-p="slider" title="对心曲柄滑块：滑块沿水平导轨往复运动">▸ 曲柄滑块</button>
+  <button data-p="jansen" title="Jansen 仿生步行腿：足端描绘类椭圆步态轨迹">▸ Jansen 步行机构</button>
+  <button data-p="klann" title="Klann 机械脚：六连杆步态机构，足端描绘抬-落步迹">▸ Klann 连杆脚</button>
+  <div class="sep"></div>
+  <button data-p="clear" class="warn" title="删除画布上的全部对象">✕ 清空画布</button>
+</div>
+
+<!-- HUD -->
+<div class="hud">
+  <div class="grp">
+    <button class="hbtn play" id="btnPlay" title="播放 / 暂停仿真（Space）"><svg id="playIco" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+    <button class="hbtn" id="btnStep" title="单步：手动前进一小段仿真，便于观察瞬间构型"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5v14l8-7zM16 5h2v14h-2z"/></svg></button>
+    <button class="hbtn" id="btnResetPose" title="复位姿态：把所有铰点恢复到初始位置（R）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10a8 8 0 1 1 2 6M4 10V5m0 5h5"/></svg></button>
+  </div>
+  <div class="vsep mHide"></div>
+  <div class="grp" title="仿真倍速：0.1×–3.0×，改变播放时间流速，物理转速保持不变">
+    <span class="chip mHide">倍率</span>
+    <input type="range" id="ratio" min="10" max="300" value="100" title="仿真倍速：0.1×–3.0×">
+    <span class="val" id="ratioVal">×1.00</span>
+  </div>
+  <div class="vsep mHide"></div>
+  <div class="grp">
+    <label class="tgl" title="重力仅用于 PBD 近似模式；解析机构不受影响"><input type="checkbox" id="tGravity"><span class="sw"></span>重力</label>
+    <label class="tgl" title="轨迹：显示被记录铰点（耦合点/足端/滑块）的运动轨迹"><input type="checkbox" id="tTrace" checked><span class="sw"></span>轨迹</label>
+    <label class="tgl" title="速度矢量：在自由铰点上绘制瞬时速度方向箭头"><input type="checkbox" id="tVec"><span class="sw"></span>速度</label>
+  </div>
+  <div class="vsep mHide"></div>
+  <div class="grp" title="近似阻尼：PBD 近似模式的速度衰减（非真实摩擦模型） — 轻、中、重为不同速度衰减系数，不是真实摩擦">
+    <span class="chip accent">近似阻尼</span>
+    <div class="seg" id="dampSeg">
+      <button data-d="0.9985" class="on" title="轻阻尼：几乎无摩擦，摆动不易衰减，适合观察连续运动">轻</button>
+      <button data-d="0.99" title="中阻尼：关节摩擦使摆动缓慢衰减">中</button>
+      <button data-d="0.96" title="重阻尼：摩擦较大，摆动快速稳定（适合观察静态构型）">重</button>
+    </div>
+  </div>
+  <button class="hbtn help" id="btnHudHelp" title="控件说明：查看左下角每个按钮和开关的作用">?</button>
+</div>
+
+<!-- 属性面板 -->
+<aside id="props"><div id="propsBody"></div></aside>
+
+<aside id="engPanel"><h3>工程分析 <button id="engClose" title="关闭">✕</button></h3>
+<div class="enggrid"><div class="engmetric"><small>求解模式</small><b id="engMode">—</b></div><div class="engmetric"><small>最大约束残差</small><b id="engResidual">—</b></div><div class="engmetric"><small>铰点 / 约束杆</small><b id="engCount">—</b></div><div class="engmetric"><small>仿真时间 (s)</small><b id="engTime">0.00</b></div></div>
+<div class="frow"><label>显示尺寸</label><label class="tgl"><input type="checkbox" id="engDim" checked><span class="sw"></span>杆长 / 点号 (mm)</label></div>
+<div class="frow"><label>目标轨迹</label><label class="tgl"><input type="checkbox" id="engTarget" checked><span class="sw"></span>叠加目标与全周期复验</label></div>
+<div class="frow"><label>输入角度</label><input id="engAngle" type="number" step="1" value="0" style="width:90px"><span class="hint">°</span><button class="sbtn" id="engSetAngle">定位</button></div>
+<div class="frow"><label>步进角度</label><input id="engStepSize" type="number" min="0.1" max="30" step="0.1" value="1"><button class="sbtn" id="engStepAngle">+θ</button></div>
+<div class="hint" id="engNote">解析模式支持单电机、可逐点求解的机构；其他机构使用 PBD 近似。</div><div class="hint" id="engFit"></div><div class="synkey" id="engTraceLegend" style="display:none;flex-wrap:wrap"><b><i style="background:#ffb454"></i>目标</b><b><i style="background:#4cc2ff"></i>全周期复验</b><b><i style="background:#3ddc84"></i>实际记录</b></div><div class="hint" id="engLive"></div><div class="frow" id="engPeriodRow" style="display:none"><label>周期 (s)</label><input id="engPeriod" type="number" min="1" max="120" step="0.5" value="6"><button class="sbtn" id="engPeriodSet">设置</button></div>
+<table class="engtable"><thead><tr><th>杆件</th><th>设计长 mm</th><th>当前误差 mm</th></tr></thead><tbody id="engRows"></tbody></table>
+<div class="btnrow"><button class="sbtn" id="engCSV">尺寸 CSV</button><button class="sbtn" id="engPathCSV">周期 CSV</button></div><div class="btnrow"><button class="sbtn" id="engSVG">构型 SVG</button><button class="sbtn" id="engClearTrace">清除轨迹</button></div><div class="btnrow"><button class="sbtn" id="engFitPath">适应目标轨迹</button><button class="sbtn" id="engVerify">完整轨迹复验</button></div>
+<div class="hint">周期 CSV：解析机构的电机角度、时间、点位、速度；SVG 为当前构型示意图，非制造图。</div></aside>
+<!-- 速度曲线 -->
+<div id="chartBox">
+  <header id="chartHead" title="各连杆质心速度曲线（点击折叠/展开）"><span>各连杆质心速度 |v| · m/s</span><span id="chartToggle">▾</span></header>
+  <div id="chartInner"><canvas id="chartCv"></canvas><div id="chartLegend"></div></div>
+</div>
+
+<!-- 轨迹合成 -->
+<div class="overlay" id="synOverlay">
+  <div class="modal">
+    <h2>轨迹生成机构 <span class="badge">Synthesis 7</span></h2>
+    <p class="desc">目标轨迹 → 机构求解 → 全周期正运动学复验。直线、圆弧、椭圆优先用专用单电机机构；复杂曲线可选双电机五杆协同。默认禁止超差应用。双电机方案需要独立控制器，并非单电机被动连杆。</p>
+    <div class="syncontrols" id="synTools"><button class="sbtn on" data-shape="free">✎ 自由绘制</button><button class="sbtn" data-shape="line">╱ 直线</button><button class="sbtn" data-shape="poly">⌁ 折线</button><button class="sbtn" data-shape="arc">◠ 三点圆弧</button><button class="sbtn" data-shape="bezier">∿ 贝塞尔</button><button class="sbtn" data-shape="circle">○ 圆</button><button class="sbtn" data-shape="ellipse">⬭ 椭圆</button><button class="sbtn" data-shape="rect">□ 矩形</button></div>
+    <div class="syncontrols"><label><input type="checkbox" id="synSnap">网格吸附</label><label><input type="checkbox" id="synOrtho">水平/垂直</label><label>路径<select id="synClosure"><option value="auto">自动</option><option value="open">开放</option><option value="closed">闭合</option></select></label><label><span id="synSizeLabel">包络长边</span> <input type="number" id="synSize" min="1" max="100000" step="1" value="300"> mm</label><label>搜索精度<select id="synQuality"><option value="fast">快速</option><option value="normal" selected>标准</option><option value="high">精细</option></select></label></div>
+    <div class="syncontrols"><label>机构方案 <select id="synStrategy"><option value="auto">自动（单电机优先，超差时双电机）</option><option value="single">仅单电机</option><option value="dual">双电机五杆</option></select></label></div><div class="syncontrols"><label>最大杆长 <input type="number" id="synMaxRod" min="0" max="1000000" step="1" value="0"> mm</label><label>最小传动角 / 裕度 <input type="number" id="synMinMu" min="0" max="90" step="1" value="0"> °</label><span class="hint">0 = 不限制；四连杆为传动角，五杆为奇异夹角裕度；专用机构不适用</span></div>
+    <canvas id="synCanvas"></canvas><div class="synkey"><b><i style="background:#ffb454"></i>目标</b><b><i style="background:#4cc2ff"></i>复验轨迹</b><span id="synHint">按住拖动绘制一条连续轨迹</span></div>
+    <div class="syncontrols" id="synNumeric" hidden style="display:none"><label>方向角（Y 向下） <input type="number" id="synLineAngle" value="0" step="1"> °</label><button class="sbtn" id="synNumericLine">生成数值直线</button><span class="hint">行程使用上方尺寸</span></div>
+    <div class="syncontrols"><button class="sbtn" id="synEllipse">示例：椭圆</button><button class="sbtn" id="synEight">示例：8字</button><button class="sbtn" id="synUndo">撤销一步</button><button class="sbtn" id="synFinish">结束折线</button><button class="sbtn" id="synClear">清空</button><button class="sbtn" id="synClose">关闭</button></div>
+    <div class="syncontrols"><label>容许最大偏差 <input type="number" id="synTol" min="0" max="100000" step="0.1" value="5"> mm</label><button class="sbtn" id="synRun" style="background:var(--accent);color:#081019;font-weight:600">逆向求解</button><button class="sbtn" id="synApply" disabled>应用已复验机构</button><label><input id="synAllowApprox" type="checkbox">明确允许超差近似</label></div>
+    <div id="synStatus" role="status">等待绘制目标轨迹…</div><div id="synResult"></div>
+  </div>
+</div>
+
+<!-- 精确添加 -->
+<div class="overlay" id="addOverlay">
+  <div class="modal" style="width:360px">
+    <h2>精确添加连杆 <span class="badge">UNIT: m</span></h2>
+    <p class="desc">输入两个端点的世界坐标（米），1 m = 100 px。若开启吸附，端点将在设置的吸附距离内对齐已有铰点。</p>
+    <div class="frow"><label>A 点 X</label><input type="number" id="ax" value="-0.50" step="0.05"></div>
+    <div class="frow"><label>A 点 Y</label><input type="number" id="ay" value="0.50" step="0.05"></div>
+    <div class="frow"><label>B 点 X</label><input type="number" id="bx" value="0.50" step="0.05"></div>
+    <div class="frow"><label>B 点 Y</label><input type="number" id="by" value="0.50" step="0.05"></div>
+    <div class="frow"><label>吸附铰点</label><label class="tgl"><input type="checkbox" id="snapChk" checked><span class="sw"></span>自动吸附</label></div><div class="frow"><label>吸附距离</label><input type="number" id="addSnapMm" value="180" min="0" max="100000" step="1"><span class="hint">mm</span></div>
+    <div class="btnrow"><button class="sbtn" id="addCancel" title="关闭对话框">取消</button><button class="sbtn" id="addOk" title="按输入坐标创建连杆" style="background:var(--accent);border-color:var(--accent);color:#081019;font-weight:600">添加到画布</button></div>
+  </div>
+</div>
+
+<!-- 帮助 -->
+<div class="overlay" id="helpOverlay">
+  <div class="modal">
+    <h2>操作指南</h2>
+    <p class="desc"><b>轨迹逆向生成：</b>选择「轨迹合成」→ 选择线型、尺寸、公差及驱动方案 → 求解并全周期复验 → 应用。橙色为目标、蓝色为复验、绿色为实际记录。双电机五杆需要协同控制，非单电机被动机构。<br>
+    <b>驱动：</b>用「电机」点击一个<b>固定铰点</b>，将自动驱动其引出的最短连杆（曲柄）；属性面板可实时调速。<br>
+    <b>交互：</b>选择工具下拖拽铰点可实时调整姿态（滑块铰点拖动会移动导轨（编辑时暂停））。</p>
+    <h3>控件说明</h3>
+    <table class="keys">
+      <tr><td>播放 / 暂停</td><td>运行或暂停仿真（Space）</td></tr>
+      <tr><td>单步</td><td>手动前进 4 个物理子步，便于观察瞬间构型</td></tr>
+      <tr><td>复位姿态</td><td>把所有铰点恢复到最近一次结构编辑时的位置（R）</td></tr>
+      <tr><td>倍率 ×1.00</td><td>仿真时间倍速（0.1×–3.0×），仅改变播放时间流速，物理转速、周期数据不变</td></tr>
+      <tr><td>重力</td><td>仅 PBD 近似模式受重力影响；解析模式忽略重力与阻尼</td></tr>
+      <tr><td>轨迹</td><td>显示被记录铰点（耦合点/足端/滑块）的运动轨迹</td></tr>
+      <tr><td>速度</td><td>在自由铰点上绘制瞬时速度箭头（绿色）</td></tr>
+      <tr><td>近似阻尼 · 轻中重</td><td>PBD 近似模式的速度衰减（非真实摩擦模型）：轻、中、重控制 PBD 速度衰减；不是经过标定的真实关节摩擦</td></tr>
+      <tr><td>预设</td><td>一键载入四连杆 / 曲柄滑块 / Jansen / Klann 示例机构</td></tr>
+      <tr><td>适应 / 复位视图</td><td>F 键自适应缩放；复位恢复默认视角</td></tr>
+      <tr><td>导出 / 导入</td><td>JSON 存档，可分享与继续编辑</td></tr>
+      <tr><td>精确添加</td><td>输入米制坐标添加连杆，支持铰点吸附</td></tr><tr><td>工程分析</td><td>查看毫米杆长、约束误差、输入角定位，导出尺寸与周期 CSV / 构型 SVG</td></tr><tr><td>撤销 / 重做</td><td>Ctrl+Z / Ctrl+Shift+Z，记录结构编辑，不逐帧记录仿真</td></tr>
+    </table>
+    <h3>快捷键</h3>
+    <table class="keys">
+      <tr><td><kbd>1</kbd>–<kbd>7</kbd></td><td>切换工具（选择/连杆/支座/电机/滑块/轨迹合成/删除）</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>播放 / 暂停</td></tr>
+      <tr><td><kbd>R</kbd></td><td>复位姿态</td></tr>
+      <tr><td><kbd>F</kbd></td><td>适应视图</td></tr>
+      <tr><td><kbd>Del</kbd></td><td>删除选中对象</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>关闭弹窗 / 菜单</td></tr>
+      <tr><td>滚轮 / 双指</td><td>缩放 · 右键/双指拖动平移</td></tr>
+    </table>
+    <div class="btnrow"><button class="sbtn" id="helpClose" title="关闭并开始使用" style="background:var(--accent);border-color:var(--accent);color:#081019;font-weight:600">立即体验</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<input type="file" id="fileIn" accept=".json,application/json" style="display:none">
+
+<script>
+"use strict";
+/* ================= 工具函数 ================= */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function circleInt(c1,r1,c2,r2,sign){
+  const dx=c2.x-c1.x,dy=c2.y-c1.y,d=Math.hypot(dx,dy),eps=1e-10*Math.max(1e-6,r1,r2,d);
+  if(d<eps||d>r1+r2+eps||d<Math.abs(r1-r2)-eps)return null;
+  const A=(r1*r1-r2*r2+d*d)/(2*d),h2=r1*r1-A*A;
+  if(h2 < -eps*Math.max(1e-6,r1,r2))return null;
+  const h=Math.sqrt(Math.max(0,h2)),px=c1.x+dx*A/d,py=c1.y+dy*A/d;
+  return {x:px-(sign>=0?1:-1)*dy/d*h,y:py+(sign>=0?1:-1)*dx/d*h};
+}
+function toast(msg,type){const t=$("#toast");t.textContent=msg;t.className="show "+(type||"");
+  clearTimeout(t._tm);t._tm=setTimeout(()=>t.className="",2600);}
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function normalizeCurve(pts){
+  let cx=0,cy=0;pts.forEach(p=>{cx+=p.x;cy+=p.y});cx/=pts.length;cy/=pts.length;
+  let r2=0;pts.forEach(p=>{r2+=(p.x-cx)**2+(p.y-cy)**2});
+  const r=Math.sqrt(r2/pts.length)||1;
+  return{pts:pts.map(p=>({x:(p.x-cx)/r,y:(p.y-cy)/r})),c:{x:cx,y:cy},r};
+}
+/* ---- 曲线主轴与闭合识别 ---- */
+function pcaAngle(pts){
+  let sxx=0,sxy=0,syy=0;
+  for(const p of pts){sxx+=p.x*p.x;sxy+=p.x*p.y;syy+=p.y*p.y;}
+  return 0.5*Math.atan2(2*sxy,sxx-syy);
+}
+function isClosedCurve(pts){
+  if(pts.length<4)return false;let per=0;for(let i=1;i<pts.length;i++)per+=dist(pts[i-1],pts[i]);
+  const b=pathBounds(pts);return per>1e-6&&dist(pts[0],pts.at(-1))<=Math.min(per*.055,b.span*.065);
+}
+/* ================= 状态 ================= */
+const PALETTE=["#4cc2ff","#ffb454","#3ddc84","#ff6b9d","#b18cff","#54e0c7","#f97583","#ffd166","#7bd0ff","#ffa3a3"];
+const state={
+  joints:[],links:[],motors:[],traces:new Map(),
+  running:true,tool:"select",speedScale:1,gravity:false,showTrace:true,showVec:false,damping:0.9985,
+  sel:null,drag:null,pinch:null,snapInitial:null,jamFrames:0,linkPending:null,preview:null,
+  view:{zoom:100,ox:0,oy:0}
+};
+function J(x,y,fixed=false){return{x,y,fx:!!fixed,px:x,py:y,vx:0,vy:0,sl:null,uid:Math.random().toString(36).slice(2)};}
+function L(a,b,ghost=false){const len=dist(a,b);return{a,b,len,ghost};}
+function linkColor(i){return PALETTE[i%PALETTE.length];}
+
+/* ================= 画布 ================= */
+const cv=$("#cv"),ctx=cv.getContext("2d");
+let W=0,H=0,DPR=1;
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2.5);
+  W=innerWidth;H=innerHeight;
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  cv.style.width=W+"px";cv.style.height=H+"px";
+  sizeChart();if($("#synOverlay").classList.contains("open"))sizeSyn();
+}
+addEventListener("resize",resize);
+const w2sX=x=>x*state.view.zoom+state.view.ox, w2sY=y=>y*state.view.zoom+state.view.oy;
+const s2wX=x=>(x-state.view.ox)/state.view.zoom, s2wY=y=>(y-state.view.oy)/state.view.zoom;
+
+function fitView(pathOnly=false){
+  if(!state.joints.length)return;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  if(pathOnly!==true||!state.target)state.joints.forEach(j=>{x0=Math.min(x0,j.x);y0=Math.min(y0,j.y);x1=Math.max(x1,j.x);y1=Math.max(y1,j.y)});
+  if(state.target){if(pathOnly!==true&&state.target.motionBounds){const b=state.target.motionBounds;x0=Math.min(x0,b.x0);x1=Math.max(x1,b.x1);y0=Math.min(y0,b.y0);y1=Math.max(y1,b.y1);}for(const p of [...state.target.target,...state.target.predicted]){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}}
+  const pad=Math.max(.0001,Math.max(x1-x0,y1-y0)*.14),bw=Math.max((x1-x0)+pad*2,.0005),bh=Math.max((y1-y0)+pad*2,.0005);let left=16,right=W-16,top=$(".topbar").getBoundingClientRect().bottom+14,bottom=$(".hud").getBoundingClientRect().top-14;
+  if(W>860){if($("#engPanel").classList.contains("open"))left=$("#engPanel").getBoundingClientRect().right+14;if($("#props").classList.contains("open"))right=$("#props").getBoundingClientRect().left-14;}
+  if(bottom-top<100){top=60;bottom=H-80;}const usableW=Math.max(100,right-left),usableH=Math.max(100,bottom-top);state.view.zoom=clamp(Math.min(usableW/bw,usableH/bh),2,12000);state.view.ox=(left+right)/2-(x0+x1)/2*state.view.zoom;state.view.oy=(top+bottom)/2-(y0+y1)/2*state.view.zoom;
+}
+
+/* ================= 预设 ================= */
+function clearAll(){
+  state.joints=[];state.links=[];state.motors=[];state.traces.clear();
+  state.sel=null;state.drag=null;state.jamFrames=0;state.linkPending=null;state.preview=null;state.target=null;state.simTime=0;state.solveMode="—";state.residual=0;
+  chartBuf.length=0;legendCount=-1;
+}
+
+
+function shiftAll(dx,dy){
+  state.joints.forEach(j=>{
+    j.x+=dx;j.y+=dy;j.px+=dx;j.py+=dy;
+    if(j.sl){j.sl.ox+=dx;j.sl.oy+=dy;}
+  });
+}
+function centerMechanism(){
+  if(!state.joints.length)return;
+  let cx=0,cy=0;state.joints.forEach(j=>{cx+=j.x;cy+=j.y});cx/=state.joints.length;cy/=state.joints.length;
+  shiftAll(-cx,-cy-0.2);
+}
+function addMotor(hub,tgt,speed=2.4){
+  const hi=Number.isInteger(hub)?hub:state.joints.indexOf(hub);
+  const ti=Number.isInteger(tgt)?tgt:state.joints.indexOf(tgt);
+  if(hi<0||ti<0||hi===ti)return null;
+  const m={hub:hi,tgt:ti,speed,ang:Math.atan2(state.joints[ti].y-state.joints[hi].y,state.joints[ti].x-state.joints[hi].x)};
+  state.motors.push(m);
+  return m;
+}
+function traceJoint(j){state.traces.set(j,[]);return j;}
+
+const presets={
+  fourbar(){
+    const O1=J(0,0,true),O3=J(0.95,0,true);
+    const A=J(0.1026,-0.2819),B=J(0.5401,0.5046),C=J(0.10,0.10);
+    state.joints.push(O1,O3,A,B,C);
+    state.links.push(L(O1,A),L(A,B),L(O3,B),L(A,C,true),L(B,C,true));
+    addMotor(O1,A,2.6);traceJoint(C);
+  },
+  slider(){
+    const O1=J(0,0,true);
+    const A=J(0.15,-0.2598),B=J(1.0,0);
+    B.sl={dx:1,dy:0,ox:0,oy:0};
+    state.joints.push(O1,A,B);
+    state.links.push(L(O1,A),L(A,B));
+    addMotor(O1,A,2.6);traceJoint(B);
+  },
+  jansen(){
+    // Standard holy-number geometry; y is positive downward on this canvas.
+    const O=J(0,0,true),Y=J(-.38,.078,true),Z=J(.15,0);
+    const pick=(a,r,b,t,axis,sign)=>{const p=circleInt(a,r,b,t,1),q=circleInt(a,r,b,t,-1);return J(...(()=>{const v=sign*p[axis]>sign*q[axis]?p:q;return [v.x,v.y]})());};
+    const X=pick(Z,.50,Y,.415,"y",-1),W=pick(Z,.619,Y,.393,"y",1),V=pick(Y,.401,X,.558,"x",-1),U=pick(V,.394,W,.367,"x",-1),T=pick(W,.49,U,.657,"y",1);
+    state.joints.push(O,Y,Z,X,W,V,U,T);state.links.push(L(O,Y),L(O,Z),L(Z,X),L(Y,X),L(Z,W),L(Y,W),L(Y,V,true),L(X,V),L(V,U),L(W,U),L(U,T),L(W,T,true));
+    addMotor(O,Z,2);traceJoint(T);
+  },
+  klann(){
+    const O1=J(0,0,true),O2=J(0.385,-0.14,true),O3=J(0.14,0.28,true);
+    const D=J(-0.105,0),Hp=J(0.3773,0.0875),K=J(0.3037,0.5316),T=J(0.55,1.1869);
+    state.joints.push(O1,O2,O3,D,Hp,K,T);
+    state.links.push(
+      L(O1,D),L(D,Hp),L(O2,Hp),L(O3,K),
+      L(Hp,K),L(K,T),L(Hp,T,true)
+    );
+    addMotor(O1,D,2.2);traceJoint(T);
+  },
+  clear(){clearAll();}
+};
+function loadPreset(name){
+  clearAll();presets[name]&&presets[name]();
+  centerMechanism();fitView();snapshot();
+  renderProps();
+  toast(name==="clear"?"画布已清空":"已加载预设："+({fourbar:"四连杆",slider:"曲柄滑块",jansen:"Jansen 步行机构",klann:"Klann 连杆脚"})[name],"ok");
+}
+
+/* ================= 物理求解（PBD） ================= */
+const SIM_DT=1/240,GRAV=4.0;
+function simStep(dt=SIM_DT){
+  const before=state.joints.map(j=>({x:j.x,y:j.y})), oldAngles=state.motors.map(m=>m.ang), oldDir=state.motors.map(m=>m.dir);
+  let exact;const control=state.target?.control;
+  if(control){const oldPhase=control.phase,next=oldPhase+dt/control.period,f=controlledPose(state,next);if(f){sampleCrossedVertices(oldPhase,next);control.phase=((next%1)+1)%1;state.motors.forEach((m,i)=>m.ang=f.angles[i]);exact={kind:"exact",points:f.points};}else exact={kind:"blocked"};}
+  else{for(const m of state.motors)advanceMotor(m,dt);exact=solveExact(state.joints,state.links,state.motors);
+    if(exact.kind==="exact"&&state.target&&state.motors.length===1)sampleMotorEvents(state.motors[0],oldAngles[0],oldDir[0],dt);}
+
+  if(exact.kind==="exact"){
+    exact.points.forEach((p,i)=>{state.joints[i].x=p.x;state.joints[i].y=p.y;});state.solveMode=control?"双电机协同解析":"解析运动学";
+  }else if(exact.kind==="blocked"){
+    state.motors.forEach((m,i)=>{m.ang=oldAngles[i];m.dir=oldDir[i]});state.solveMode="装配受阻";state.running=false;updatePlayIcon();toast("当前输入角无法装配；已暂停并保留上一构型","err");return Infinity;
+  }else{
+    state.solveMode="PBD 近似";
+    const locked=new Set(state.joints.filter(j=>j.fx));
+    for(const j of state.joints){if(j.fx)continue;const vx=(j.x-j.px)*state.damping,vy=(j.y-j.py)*state.damping;j.x+=vx;j.y+=vy+(state.gravity?GRAV*dt*dt:0);}
+    for(const m of state.motors){const h=state.joints[m.hub],t=state.joints[m.tgt],l=findRod(state.links,h,t);if(!h||!t||!l||!h.fx||t.fx||t.sl)continue;t.x=h.x+l.len*Math.cos(m.ang);t.y=h.y+l.len*Math.sin(m.ang);locked.add(t);}
+    for(let it=0;it<32;it++){
+      for(const lk of state.links){const p=lk.a,q=lk.b,wp=locked.has(p)?0:1,wq=locked.has(q)?0:1,sw=wp+wq;if(!sw)continue;let dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d<1e-12){dx=1;dy=0;d=1;const f=-lk.len/sw;p.x+=dx*f*wp;q.x-=dx*f*wq;continue;}const f=(d-lk.len)/d/sw;p.x+=dx*f*wp;p.y+=dy*f*wp;q.x-=dx*f*wq;q.y-=dy*f*wq;}
+      for(const j of state.joints)if(j.sl&&!locked.has(j)){const t=(j.x-j.sl.ox)*j.sl.dx+(j.y-j.sl.oy)*j.sl.dy;j.x=j.sl.ox+j.sl.dx*t;j.y=j.sl.oy+j.sl.dy*t;}
+    }
+  }
+  if(state.joints.some(j=>!Number.isFinite(j.x)||!Number.isFinite(j.y))){before.forEach((p,i)=>Object.assign(state.joints[i],p));state.motors.forEach((m,i)=>{m.ang=oldAngles[i];m.dir=oldDir[i]});state.running=false;updatePlayIcon();toast("数值异常，已恢复上一构型","err");return Infinity;}
+  state.joints.forEach((j,i)=>{j.px=before[i].x;j.py=before[i].y;j.vx=j.fx?0:(j.x-j.px)/dt;j.vy=j.fx?0:(j.y-j.py)/dt;});
+  state.simTime=(state.simTime||0)+dt;state.residual=constraintResidual(state.joints,state.links);sampleTrace();return state.residual;
+}
+function resetPose(){
+  if(!state.snapInitial)return;const byUid=new Map(state.snapInitial.joints.map(j=>[j.uid,j]));
+  for(const j of state.joints){const s=byUid.get(j.uid);if(s){j.x=j.px=s.x;j.y=j.py=s.y;j.vx=j.vy=0;}}
+  state.motors.forEach((m,i)=>{const sm=state.snapInitial.motors[i];if(sm){m.ang=sm.ang;m.dir=sm.dir||1;}});if(state.target?.control&&state.snapInitial.target?.control)state.target.control.phase=state.snapInitial.target.control.phase;clearSamples();sampleTrace();state.simTime=0;state.residual=constraintResidual(state.joints,state.links);state.jamFrames=0;acc=0;state.running=false;updatePlayIcon();renderProps();toast("已复位到最近编辑构型并暂停","ok");
+}
+
+/* ================= 渲染 ================= */
+function draw(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,W,H);
+  const desired=55/state.view.zoom,power=10**Math.floor(Math.log10(desired)),grid=[1,2,5,10].map(v=>v*power).find(v=>v>=desired)||power*10;
+  const x0=Math.floor(s2wX(0)/grid)*grid,x1=s2wX(W),y0=Math.floor(s2wY(0)/grid)*grid,y1=s2wY(H);
+  ctx.lineWidth=1;
+  for(let x=x0;x<=x1;x+=grid){const sx=w2sX(x);ctx.strokeStyle="rgba(255,255,255,.045)";ctx.beginPath();ctx.moveTo(sx,0);ctx.lineTo(sx,H);ctx.stroke();}
+  for(let y=y0;y<=y1;y+=grid){const sy=w2sY(y);ctx.strokeStyle="rgba(255,255,255,.045)";ctx.beginPath();ctx.moveTo(0,sy);ctx.lineTo(W,sy);ctx.stroke();}
+
+  if(state.target&&state.showTarget){for(const [points,color] of [[state.target.target,"#ffb454"],[state.target.predicted,"#4cc2ff"]]){ctx.strokeStyle=color;ctx.globalAlpha=.8;ctx.lineWidth=1.7;ctx.setLineDash(color==="#ffb454"?[7,4]:[2,4]);ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(w2sX(p.x),w2sY(p.y)):ctx.moveTo(w2sX(p.x),w2sY(p.y)));ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}}
+  if(state.showTrace){
+    ctx.globalAlpha=.92;ctx.lineWidth=2.2;
+    for(const[j,path]of state.traces){
+      if(path.length<2)continue;
+      const lk=state.links.find(l=>l.a===j||l.b===j);
+      ctx.strokeStyle=state.target&&state.joints[state.target.traceIndex]===j?"#3ddc84":(lk?linkColor(state.links.indexOf(lk)):"#888");
+      ctx.beginPath();
+      path.forEach((p,i)=>{const sx=w2sX(p.x),sy=w2sY(p.y);i?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy)});
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+  for(const j of state.joints){
+    if(!j.sl)continue;
+    ctx.strokeStyle="rgba(139,150,168,.5)";ctx.lineWidth=2;ctx.setLineDash([6,5]);
+    ctx.beginPath();
+    ctx.moveTo(w2sX(j.sl.ox-j.sl.dx*1.3),w2sY(j.sl.oy-j.sl.dy*1.3));
+    ctx.lineTo(w2sX(j.sl.ox+j.sl.dx*1.3),w2sY(j.sl.oy+j.sl.dy*1.3));
+    ctx.stroke();ctx.setLineDash([]);
+  }
+  state.links.forEach((lk,i)=>{
+    const isSel=state.sel&&state.sel.type==="link"&&state.sel.obj===lk;
+    ctx.strokeStyle=isSel?"#ffffff":(lk.ghost?"rgba(255,180,84,.35)":linkColor(i));
+    ctx.lineWidth=lk.ghost?2:4.5;
+    ctx.beginPath();ctx.moveTo(w2sX(lk.a.x),w2sY(lk.a.y));ctx.lineTo(w2sX(lk.b.x),w2sY(lk.b.y));ctx.stroke();
+  });
+  if(state.preview){
+    ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=1.5;ctx.setLineDash([6,6]);
+    ctx.beginPath();
+    ctx.moveTo(w2sX(state.preview.a.x),w2sY(state.preview.a.y));
+    ctx.lineTo(w2sX(state.preview.b.x),w2sY(state.preview.b.y));
+    ctx.stroke();ctx.setLineDash([]);
+  }
+  if(state.showVec){
+    for(const j of state.joints){
+      if(j.fx)continue;
+      const sp=Math.hypot(j.vx,j.vy);
+      if(sp<1e-4)continue;
+      const k=0.12,sx=w2sX(j.x),sy=w2sY(j.y);
+      const ex=w2sX(j.x+j.vx*k),ey=w2sY(j.y+j.vy*k);
+      ctx.strokeStyle="#3ddc84";ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();
+      const a=Math.atan2(ey-sy,ex-sx);
+      ctx.beginPath();ctx.moveTo(ex,ey);
+      ctx.lineTo(ex-8*Math.cos(a-0.4),ey-8*Math.sin(a-0.4));
+      ctx.lineTo(ex-8*Math.cos(a+0.4),ey-8*Math.sin(a+0.4));
+      ctx.closePath();ctx.fillStyle="#3ddc84";ctx.fill();
+    }
+  }
+  for(const j of state.joints){
+    const sx=w2sX(j.x),sy=w2sY(j.y);
+    const isSel=state.sel&&state.sel.type==="joint"&&state.sel.obj===j;
+    if(j.fx){
+      ctx.fillStyle="#ffb454";ctx.beginPath();ctx.arc(sx,sy,6,0,7);ctx.fill();
+      ctx.strokeStyle="rgba(255,180,84,.5)";ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(sx-9,sy+10);ctx.lineTo(sx,sy);ctx.lineTo(sx+9,sy+10);ctx.stroke();
+    }else{
+      ctx.fillStyle="#0d1117";ctx.beginPath();ctx.arc(sx,sy,5.5,0,7);ctx.fill();
+      ctx.strokeStyle=j.sl?"#54e0c7":"#cfd8e6";ctx.lineWidth=2;ctx.stroke();
+      if(j.sl){ctx.fillStyle="#54e0c7";ctx.fillRect(sx-4,sy-4,8,8);}
+    }
+    if(state.target&&state.joints[state.target.traceIndex]===j){ctx.strokeStyle="#3ddc84";ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(sx,sy,9,0,TAU6);ctx.stroke();}
+    if(isSel){ctx.strokeStyle="#fff";ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(sx,sy,11,0,7);ctx.stroke();}
+  }
+  for(const m of state.motors){
+    const hub=state.joints[m.hub];if(!hub)continue;
+    const sx=w2sX(hub.x),sy=w2sY(hub.y);
+    const a=m.ang%(Math.PI*2);
+    ctx.strokeStyle="#ff6b6b";ctx.lineWidth=2.4;
+    const direction=m.range?(m.dir||1):(m.speed<0?-1:1),ea=a+direction*Math.PI*1.7;ctx.beginPath();ctx.arc(sx,sy,13,a+direction*.5,ea,direction<0);ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(sx+13*Math.cos(ea),sy+13*Math.sin(ea));
+    ctx.lineTo(sx+9*Math.cos(ea-0.5),sy+9*Math.sin(ea-0.5));
+    ctx.lineTo(sx+9*Math.cos(ea+0.5),sy+9*Math.sin(ea+0.5));
+    ctx.closePath();ctx.fillStyle="#ff6b6b";ctx.fill();
+    ctx.fillStyle="#ff6b6b";ctx.beginPath();ctx.arc(sx,sy,3,0,7);ctx.fill();
+  }
+  if(state.showDimensions){ctx.font="11px sans-serif";ctx.textAlign="center";state.links.forEach((l,i)=>{const x=w2sX((l.a.x+l.b.x)/2),y=w2sY((l.a.y+l.b.y)/2)-9;const label="L"+(i+1)+" · "+(l.len*1000).toFixed(1);ctx.fillStyle="#101720d9";ctx.fillRect(x-ctx.measureText(label).width/2-3,y-11,ctx.measureText(label).width+6,14);ctx.fillStyle="#d6e0ef";ctx.fillText(label,x,y);});ctx.textAlign="left";state.joints.forEach((j,i)=>{ctx.fillStyle="#9db0c8";ctx.fillText("J"+(i+1),w2sX(j.x)+9,w2sY(j.y)+13);});}
+  if(!state.joints.length){
+    ctx.fillStyle="rgba(139,150,168,.8)";ctx.font="14px sans-serif";ctx.textAlign="center";
+    ctx.fillText("画布为空 — 选择「连杆」工具，或使用「轨迹合成」自动生成连杆机构",W/2,H/2);
+    ctx.textAlign="left";
+  }
+  drawChart();
+}
+
+/* ================= 速度曲线 ================= */
+const chartCv=$("#chartCv"),chartCtx=chartCv.getContext("2d");
+const chartBuf=[];const CH_N=280;
+let legendCount=-1;
+function sizeChart(){
+  if(!chartCv.clientWidth)return;
+  chartCv.width=Math.round(chartCv.clientWidth*DPR);chartCv.height=Math.round(110*DPR);
+}
+function updateLegend(){
+  $("#chartLegend").innerHTML=state.links.length?
+    state.links.map((lk,i)=>'<span><i style="background:'+linkColor(i)+'"></i>L'+(i+1)+(lk.ghost?" 锁边":"")+'</span>').join("")
+    :'<span>暂无连杆</span>';
+}
+function pushChart(){
+  const row=state.links.map(lk=>0.5*Math.hypot(lk.a.vx+lk.b.vx,lk.a.vy+lk.b.vy));
+  row.t=state.simTime||0;chartBuf.push(row);if(chartBuf.length>CH_N)chartBuf.shift();
+}
+function drawChart(){
+  if(!$("#chartBox").classList.contains("open"))return;
+  if(chartCv.clientWidth&&chartCv.width!==Math.round(chartCv.clientWidth*DPR))sizeChart();
+  if(state.links.length!==legendCount){legendCount=state.links.length;updateLegend();}
+  const c=chartCtx;c.setTransform(DPR,0,0,DPR,0,0);
+  const w=chartCv.clientWidth,h=110;
+  c.clearRect(0,0,w,h);
+  let mx=0.01;chartBuf.forEach(r=>r.forEach(v=>mx=Math.max(mx,v)));
+  c.strokeStyle="rgba(255,255,255,.07)";c.lineWidth=1;
+  for(let i=1;i<4;i++){c.beginPath();c.moveTo(0,h*i/4);c.lineTo(w,h*i/4);c.stroke();}
+  const L=chartBuf.length,t0=L?chartBuf[0].t:0,t1=L?chartBuf[L-1].t:0;
+  state.links.forEach((lk,i)=>{
+    c.strokeStyle=linkColor(i);c.lineWidth=1.5;c.beginPath();
+    chartBuf.forEach((r,k)=>{
+      const x=t1>t0?(r.t-t0)/(t1-t0)*w:w;
+      const y=h-16-(r[i]||0)/mx*(h-25);
+      k?c.lineTo(x,y):c.moveTo(x,y);
+    });
+    c.stroke();
+  });
+  c.fillStyle="rgba(139,150,168,.9)";c.font="10px sans-serif";
+  c.fillText(mx.toFixed(2)+" m/s",6,12);if(L){c.fillText(t0.toFixed(2)+" s",6,h-3);const label=t1.toFixed(2)+" s";c.fillText(label,w-c.measureText(label).width-6,h-3);}
+}
+
+/* ================= 命中测试 ================= */
+function hitJoint(sx,sy){
+  let best=null,bd=13;
+  for(const j of state.joints){
+    const d=Math.hypot(w2sX(j.x)-sx,w2sY(j.y)-sy);
+    if(d<bd){bd=d;best=j;}
+  }
+  return best;
+}
+function hitLink(sx,sy){
+  let best=null,bd=9;
+  state.links.forEach(lk=>{
+    const ax=w2sX(lk.a.x),ay=w2sY(lk.a.y),bx=w2sX(lk.b.x),by=w2sY(lk.b.y);
+    const L2=(bx-ax)**2+(by-ay)**2;
+    let t=L2?((sx-ax)*(bx-ax)+(sy-ay)*(by-ay))/L2:0;t=clamp(t,0,1);
+    const d=Math.hypot(sx-(ax+(bx-ax)*t),sy-(ay+(by-ay)*t));
+    if(d<bd){bd=d;best=lk;}
+  });
+  return best;
+}
+function snapJoint(wx,wy,exclude){
+  const R=Math.min(0.18,14/state.view.zoom);let best=null,bd=R;
+  for(const j of state.joints){
+    if(j===exclude)continue;
+    const d=Math.hypot(j.x-wx,j.y-wy);
+    if(d<bd){bd=d;best=j;}
+  }
+  return best;
+}
+function deleteJoint(j){
+  state.links=state.links.filter(l=>l.a!==j&&l.b!==j);
+  state.motors=state.motors.filter(m=>state.joints[m.hub]!==j&&state.joints[m.tgt]!==j);
+  const ri=state.joints.indexOf(j);if(ri<0)return;
+  state.joints.splice(ri,1);
+  state.motors.forEach(m=>{if(m.hub>ri)m.hub--;if(m.tgt>ri)m.tgt--;});
+  state.traces.delete(j);
+  if(state.linkPending===j)state.linkPending=null;
+  if(state.sel&&state.sel.obj===j)state.sel=null;
+}
+function deleteLink(lk){
+  state.links=state.links.filter(l=>l!==lk);
+  state.motors=state.motors.filter(m=>findRod(state.links,state.joints[m.hub],state.joints[m.tgt]));
+  if(state.sel&&state.sel.obj===lk)state.sel=null;
+}
+
+/* ================= 指针交互 ================= */
+const pointers=new Map();
+let panStart=null,pinchStart=null;
+cv.addEventListener("pointerdown",e=>{
+  if(e.button!==0&&e.button!==2)return;
+  cv.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){
+    const pts=[...pointers.values()];
+    pinchStart={d:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),zoom:state.view.zoom,
+      cx:(pts[0].x+pts[1].x)/2,cy:(pts[0].y+pts[1].y)/2,ox:state.view.ox,oy:state.view.oy};
+    if(state.drag&&state.drag.changed)snapshot();state.drag=null;panStart=null;return;
+  }
+  const sx=e.clientX,sy=e.clientY;
+  if(e.button===2){panStart={x:sx,y:sy,ox:state.view.ox,oy:state.view.oy};return;}
+  const tool=state.tool;
+  if(tool!=="select"&&tool!=="synth")pauseEdit();
+  if(tool==="select"){
+    const j=hitJoint(sx,sy);
+    if(j){state.sel={type:"joint",obj:j};state.drag={type:"joint",obj:j,sx,sy};renderProps();return;}
+    const lk=hitLink(sx,sy);
+    if(lk){
+      state.sel={type:"link",obj:lk};
+      state.drag={type:"link",obj:lk,lx:sx,ly:sy,ax:lk.a.x,ay:lk.a.y,bx:lk.b.x,by:lk.b.y,
+        sa:lk.a.sl?{x:lk.a.sl.ox,y:lk.a.sl.oy}:null,
+        sb:lk.b.sl?{x:lk.b.sl.ox,y:lk.b.sl.oy}:null};
+      renderProps();return;
+    }
+    state.sel=null;renderProps();panStart={x:sx,y:sy,ox:state.view.ox,oy:state.view.oy};
+  }else if(tool==="link"){
+    const snap=snapJoint(s2wX(sx),s2wY(sy),state.linkPending);
+    if(!state.linkPending){
+      state.linkPending=snap||J(s2wX(sx),s2wY(sy));
+      toast("已设 A 点，点击另一位置完成连杆（点回 A 附近可取消）");
+    }else{
+      const wx=s2wX(sx),wy=s2wY(sy);
+      if(!snap&&dist({x:wx,y:wy},state.linkPending)<=0.05){state.linkPending=null;state.preview=null;toast("已取消连杆绘制");}
+      else{const B=snap||J(wx,wy),A=state.linkPending;if(dist(A,B)<=0.000001||findRod(state.links,A,B)){toast("端点重合或连杆已存在","err");return;}if(!state.joints.includes(A))state.joints.push(A);if(!state.joints.includes(B))state.joints.push(B);state.links.push(L(A,B));state.linkPending=null;state.preview=null;snapshot();toast("连杆已添加","ok");}
+    }
+    renderProps();
+  }else if(tool==="ground"){
+    const j=hitJoint(sx,sy);
+    if(j){
+      j.fx=!j.fx;
+      if(j.fx&&j.sl)j.sl=null;
+      snapshot();renderProps();
+    }else{
+      const nj=J(s2wX(sx),s2wY(sy),true);state.joints.push(nj);snapshot();toast("已添加固定支座","ok");
+    }
+  }else if(tool==="motor"){
+    const j=state.joints.find(p=>p.fx&&Math.hypot(w2sX(p.x)-sx,w2sY(p.y)-sy)<13)||hitJoint(sx,sy);
+    if(!j){toast("请点击一个铰点安装电机","err");return;}
+    const existing=state.motors.find(m=>state.joints[m.hub]===j);
+    if(existing){
+      state.motors=state.motors.filter(m=>m!==existing);
+      snapshot();toast("已移除电机");renderProps();return;
+    }
+    if(!j.fx){toast("电机需安装在固定铰点上（先用「支座」固定）","err");return;}
+    const cands=state.links.filter(l=>!l.ghost&&((l.a===j&&!l.b.fx)||(l.b===j&&!l.a.fx)))
+      .map(l=>({l,other:l.a===j?l.b:l.a})).filter(c=>!c.other.sl&&!state.motors.some(m=>state.joints[m.tgt]===c.other)).sort((p,q)=>dist(p.l.a,p.l.b)-dist(q.l.a,q.l.b));
+    if(!cands.length){toast("该固定点没有连杆 — 先用「连杆」工具绘制曲柄","err");return;}
+    const c=cands[0];
+    addMotor(j,c.other,2.4);snapshot();
+    toast("电机已安装，驱动连杆长度 "+c.l.len.toFixed(2)+" m","ok");
+    renderProps();
+  }else if(tool==="slider"){
+    const j=hitJoint(sx,sy);
+    if(j){
+      if(j.fx||state.motors.some(m=>state.joints[m.tgt]===j)){toast("固定点或电机驱动点不能添加滑块约束","err");return;}
+      if(j.sl){
+        j.sl=null;snapshot();
+        toast("已取消滑块约束");
+      }else{
+        j.sl={dx:1,dy:0,ox:j.x,oy:j.y};
+        state.drag={type:"sliderAxis",obj:j,changed:true};toast("滑块已创建 — 拖拽设置导轨方向");
+      }
+      renderProps();
+    }
+  }else if(tool==="delete"){
+    const j=hitJoint(sx,sy);
+    if(j){deleteJoint(j);snapshot();toast("已删除铰点及其连杆");renderProps();return;}
+    const lk=hitLink(sx,sy);
+    if(lk){deleteLink(lk);snapshot();toast("已删除连杆");renderProps();}
+  }
+});
+cv.addEventListener("pointermove",e=>{
+  if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinchStart&&pointers.size===2){
+    const pts=[...pointers.values()];
+    const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+    const k=clamp(d/Math.max(1,pinchStart.d),0.05,20);
+    const nz=clamp(pinchStart.zoom*k,2,12000);
+    const rk=nz/pinchStart.zoom;
+    state.view.zoom=nz;
+    state.view.ox=(pts[0].x+pts[1].x)/2-(pinchStart.cx-pinchStart.ox)*rk;
+    state.view.oy=(pts[0].y+pts[1].y)/2-(pinchStart.cy-pinchStart.oy)*rk;
+    return;
+  }
+  const sx=e.clientX,sy=e.clientY;
+  if(panStart){state.view.ox=panStart.ox+sx-panStart.x;state.view.oy=panStart.oy+sy-panStart.y;return;}
+  if(state.tool==="link"&&state.linkPending&&!pinchStart){
+    state.preview={a:state.linkPending,b:{x:s2wX(sx),y:s2wY(sy)}};
+  }
+  const dg=state.drag;
+  if(!dg||!pointers.has(e.pointerId))return;
+  if(!dg.changed&&dg.type!=="sliderAxis"&&Math.hypot(sx-(dg.sx??dg.lx),sy-(dg.sy??dg.ly))<3)return;
+  pauseEdit();dg.changed=true;
+  if(dg.type==="joint"){
+    const wx=s2wX(sx),wy=s2wY(sy);
+    dg.obj.x=wx;dg.obj.y=wy;
+    dg.obj.px=dg.obj.x;dg.obj.py=dg.obj.y;dg.obj.vx=0;dg.obj.vy=0;
+    if(dg.obj.sl){dg.obj.sl.ox=dg.obj.x;dg.obj.sl.oy=dg.obj.y;}
+  }else if(dg.type==="link"){
+    const dx=s2wX(sx)-s2wX(dg.lx),dy=s2wY(sy)-s2wY(dg.ly);
+    dg.obj.a.x=dg.ax+dx;dg.obj.a.y=dg.ay+dy;
+    dg.obj.b.x=dg.bx+dx;dg.obj.b.y=dg.by+dy;
+    dg.obj.a.px=dg.obj.a.x;dg.obj.a.py=dg.obj.a.y;
+    dg.obj.b.px=dg.obj.b.x;dg.obj.b.py=dg.obj.b.y;
+    if(dg.obj.a.sl&&dg.sa){dg.obj.a.sl.ox=dg.sa.x+dx;dg.obj.a.sl.oy=dg.sa.y+dy;}
+    if(dg.obj.b.sl&&dg.sb){dg.obj.b.sl.ox=dg.sb.x+dx;dg.obj.b.sl.oy=dg.sb.y+dy;}
+  }else if(dg.type==="sliderAxis"){
+    const dx=s2wX(sx)-dg.obj.x,dy=s2wY(sy)-dg.obj.y,L2=Math.hypot(dx,dy);
+    if(L2>0.05){dg.obj.sl.dx=dx/L2;dg.obj.sl.dy=dy/L2;}
+  }
+});
+function endPointer(e){
+  pointers.delete(e.pointerId);
+  if(pointers.size<2)pinchStart=null;
+  if(pointers.size===0){
+    if(state.drag&&state.drag.changed){snapshot();renderProps();}panStart=null;state.drag=null;
+  }
+}
+cv.addEventListener("pointerup",endPointer);
+cv.addEventListener("pointercancel",endPointer);cv.addEventListener("lostpointercapture",endPointer);
+cv.addEventListener("contextmenu",e=>e.preventDefault());
+cv.addEventListener("wheel",e=>{
+  e.preventDefault();
+  const k=Math.exp(-e.deltaY*0.0012);
+  const nz=clamp(state.view.zoom*k,2,12000),rk=nz/state.view.zoom;
+  state.view.ox=e.clientX-(e.clientX-state.view.ox)*rk;
+  state.view.oy=e.clientY-(e.clientY-state.view.oy)*rk;
+  state.view.zoom=nz;
+},{passive:false});
+
+/* ================= 键盘 ================= */
+addEventListener("keydown",e=>{
+  if(e.key==="Escape"){if(state.linkPending){state.linkPending=null;state.preview=null;}closeAllOverlays();return;}
+  const tag=(e.target.tagName||"").toLowerCase();
+  if(tag==="input"||tag==="textarea"||tag==="select"||e.target.isContentEditable)return;
+  if(document.querySelector(".overlay.open"))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redoEdit():undoEdit();return;}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();redoEdit();return;}
+  if(e.code==="Space"){e.preventDefault();togglePlay();}
+  else if(e.key==="r"||e.key==="R")resetPose();
+  else if(e.key==="f"||e.key==="F")fitView();
+  else if(e.key==="Delete"||e.key==="Backspace"){
+    e.preventDefault();
+    if(state.sel){state.sel.type==="joint"?deleteJoint(state.sel.obj):deleteLink(state.sel.obj);snapshot();renderProps();}
+  }
+  else if(e.key==="Escape"){closeAllOverlays();}
+  else if(e.key>="1"&&e.key<="7"){setTool(TOOLS[+e.key-1].id);}
+});
+
+/* ================= 工具栏 ================= */
+const TOOLS=[
+  {id:"select",n:"选择",ic:'<path d="M5 3l14 8-6 1.5L16 19l-3 1.5-3-6.5L5 17z"/>'},
+  {id:"link",n:"连杆",ic:'<circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><path d="M7.8 16.2L16.2 7.8"/>'},
+  {id:"ground",n:"支座",ic:'<path d="M12 4v7M8 18h8M12 11l-4 7M12 11l4 7M6 18l-2 2M10 18l-2 2M14 18l-2 2M18 18l-2 2"/>'},
+  {id:"motor",n:"电机",ic:'<circle cx="12" cy="12" r="8"/><path d="M12 12l6-4M12 3v2"/>'},
+  {id:"slider",n:"滑块",ic:'<path d="M3 12h18M8 8h8v8H8z"/>'},
+  {id:"synth",n:"轨迹合成",ic:'<path d="M4 18c3-9 6 3 8-4s5 5 8-6"/>'},
+  {id:"delete",n:"删除",ic:'<path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/>'},
+];
+function setTool(id){
+
+  state.linkPending=null;state.preview=null;
+  state.tool=id;
+  document.querySelectorAll("#tools .tbtn").forEach(b=>b.classList.toggle("on",b.dataset.t===id));
+  cv.style.cursor=id==="select"?"default":id==="synth"?"pointer":"crosshair";
+  if(id==="synth")openSynth();
+}
+TOOLS.forEach((t,i)=>{
+  const b=document.createElement("button");
+  b.className="tbtn"+(t.id===state.tool?" on":"");
+  b.dataset.t=t.id;b.title=t.n+"工具（快捷键 "+(i+1)+"）";
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+t.ic+'</svg><span class="lbl">'+t.n+'</span>';
+  b.onclick=()=>setTool(t.id);
+  $("#tools").appendChild(b);
+});
+
+/* ================= 属性面板 ================= */
+function renderProps(){
+  const box=$("#props"),body=$("#propsBody");
+  if(!state.sel){box.classList.remove("open");return;}
+  box.classList.add("open");
+  const s=state.sel;
+  if(s.type==="joint"){
+    const j=s.obj;
+    const m=state.motors.find(mm=>state.joints[mm.hub]===j);
+    body.innerHTML=
+      '<h3>铰点 J'+(state.joints.indexOf(j)+1)+' 属性 <button class="x" id="pClose" title="关闭面板">✕</button></h3>'+
+      '<div class="frow"><label>X (m)</label><input type="number" step="0.02" id="pX" value="'+j.x.toFixed(3)+'"></div>'+
+      '<div class="frow"><label>Y (m)</label><input type="number" step="0.02" id="pY" value="'+j.y.toFixed(3)+'"></div>'+
+      '<div class="frow" title="固定铰点作为机架，不参与运动"><label>固定支座</label><label class="tgl"><input type="checkbox" id="pFx" '+(j.fx?"checked":"")+'><span class="sw"></span>'+(j.fx?"已固定":"自由")+'</label></div>'+
+      (j.fx||state.motors.some(mm=>state.joints[mm.tgt]===j)?'':'<div class="frow" title="滑块约束：限制铰点沿导轨直线运动"><label>滑块约束</label><label class="tgl"><input type="checkbox" id="pSl" '+(j.sl?"checked":"")+'><span class="sw"></span>启用导轨</label></div>'+
+      (j.sl?'<div class="frow" title="导轨方向角（0–180°）"><label>导轨角度</label><input type="range" id="pSlAng" min="0" max="180" value="'+Math.round(((Math.atan2(j.sl.dy,j.sl.dx)*180/Math.PI)%180+180)%180)+'" style="flex:1"></div>':""))+
+      (m?'<div class="frow" title="电机转速（rad/s）：整周驱动可用负值反转；往复为速度幅值"><label>电机转速</label><input type="number" id="pSpd" min="'+(m.range?0:-20)+'" max="20" step="0.1" value="'+m.speed+'" style="flex:1"><span class="val" id="pSpdV">'+m.speed.toFixed(1)+' rad/s</span></div>':"")+
+      '<div class="frow"><label>记录轨迹</label><label class="tgl"><input type="checkbox" id="pTrace" '+(state.traces.has(j)?'checked':'')+'><span class="sw"></span>跟踪此铰点</label></div><div class="hint">坐标为屏幕工程坐标（Y 向下）；修改坐标不会修改设计杆长。</div>'+
+      '<div class="btnrow"><button class="sbtn danger" id="pDel" title="删除该铰点及其所有连杆">删除</button></div>';
+    $("#pClose").onclick=()=>{state.sel=null;renderProps();};
+    const editCoord=(id,key,prev,origin)=>{$(id).onchange=e=>{const v=Number(e.target.value);if(e.target.value.trim()===""||!Number.isFinite(v)||Math.abs(v)>1e5){e.target.value=j[key].toFixed(3);toast("坐标无效","err");return;}pauseEdit();const d=v-j[key];j[key]=j[prev]=v;if(j.sl)j.sl[origin]+=d;snapshot();};};
+    editCoord("#pX","x","px","ox");editCoord("#pY","y","py","oy");
+    $("#pFx").onchange=e=>{pauseEdit();j.fx=e.target.checked;if(j.fx&&j.sl)j.sl=null;snapshot();renderProps();};
+    const pSl=$("#pSl");if(pSl)pSl.onchange=e=>{pauseEdit();j.sl=e.target.checked?{dx:1,dy:0,ox:j.x,oy:j.y}:null;snapshot();renderProps();};
+    const sa=$("#pSlAng");if(sa)sa.onchange=e=>{pauseEdit();const a=+e.target.value*Math.PI/180;j.sl.dx=Math.cos(a);j.sl.dy=Math.sin(a);snapshot();};
+    if(m&&state.target?.control)$("#pSpd").disabled=true;
+    if(m)$("#pSpd").onchange=e=>{if(state.target?.control){e.target.value=m.speed;return;}const v=Number(e.target.value);if(e.target.value.trim()===""||!Number.isFinite(v)||Math.abs(v)>20||(m.range&&v<0)){e.target.value=m.speed;return;}pauseEdit();m.speed=v;$("#pSpdV").textContent=v.toFixed(1)+" rad/s";snapshot(true,true);};
+    $("#pTrace").onchange=e=>{if(e.target.checked)traceJoint(j);else state.traces.delete(j);snapshot(true,true);};
+    $("#pDel").onclick=()=>{deleteJoint(j);snapshot();renderProps();};
+  }else{
+    const lk=s.obj;
+    const li=state.links.indexOf(lk);
+    body.innerHTML=
+      '<h3>连杆属性 <button class="x" id="pClose" title="关闭面板">✕</button></h3>'+
+      '<div class="hint"><span class="badge" style="background:'+linkColor(li)+'22;color:'+linkColor(li)+'">L'+(li+1)+(lk.ghost?" · 三角锁边":"")+'</span>&nbsp; 长度 <b id="pLenV">'+lk.len.toFixed(3)+'</b> m</div>'+
+      '<div class="frow" title="修改设计杆长：保持固定端，移动自由端；其他约束保持原设计长度"><label>长度 (m)</label><input type="number" step="0.02" id="pLen" value="'+lk.len.toFixed(3)+'"></div>'+
+      '<div class="btnrow"><button class="sbtn danger" id="pDel" title="删除该连杆（保留铰点）">删除</button></div>';
+    $("#pClose").onclick=()=>{state.sel=null;renderProps();};
+    $("#pLen").onchange=e=>{const v=Number(e.target.value);if(e.target.value.trim()===""||!Number.isFinite(v)||v<1e-6||v>1e5){e.target.value=lk.len;toast("杆长无效","err");return;}if(lk.a.fx&&lk.b.fx){e.target.value=lk.len;toast("机架长度由两固定点决定，请编辑支座坐标","err");return;}pauseEdit();const a=lk.b.fx?lk.b:lk.a,b=lk.b.fx?lk.a:lk.b,ang=Math.atan2(b.y-a.y,b.x-a.x);b.x=b.px=a.x+v*Math.cos(ang);b.y=b.py=a.y+v*Math.sin(ang);lk.len=v;snapshot();$("#pLenV").textContent=v.toFixed(3);};
+    $("#pDel").onclick=()=>{deleteLink(lk);snapshot();renderProps();};
+  }
+}
+
+/* ================= 播放控制 ================= */
+const ICO_PAUSE='<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>';
+const ICO_PLAY='<path d="M8 5v14l11-7z"/>';
+function updatePlayIcon(){$("#playIco").innerHTML=state.running?ICO_PAUSE:ICO_PLAY;}
+function togglePlay(){state.running=!state.running;updatePlayIcon();}
+$("#btnPlay").onclick=togglePlay;
+$("#btnStep").onclick=()=>{pauseEdit();for(let i=0;i<4;i++)if(!Number.isFinite(stepAccurate()))break;sampleFrame();};
+$("#btnResetPose").onclick=resetPose;
+$("#ratio").oninput=e=>{state.speedScale=+e.target.value/100;$("#ratioVal").textContent="×"+state.speedScale.toFixed(2);};
+$("#tGravity").onchange=e=>state.gravity=e.target.checked;
+$("#tTrace").onchange=e=>state.showTrace=e.target.checked;
+$("#tVec").onchange=e=>state.showVec=e.target.checked;
+
+document.querySelectorAll("#dampSeg button").forEach(b=>b.onclick=()=>{
+  state.damping=+b.dataset.d;
+  document.querySelectorAll("#dampSeg button").forEach(x=>x.classList.toggle("on",x===b));
+});
+$("#btnHudHelp").onclick=()=>$("#helpOverlay").classList.add("open");
+
+/* ================= 顶栏按钮 ================= */
+$("#btnFit").onclick=()=>fitView();
+$("#btnResetView").onclick=()=>{state.view.zoom=100;state.view.ox=W/2;state.view.oy=H/2-40;};
+$("#btnPresets").onclick=e=>{e.stopPropagation();openPop($("#presetPop"),e.currentTarget);};
+document.querySelectorAll("#presetPop button").forEach(b=>b.onclick=()=>{loadPreset(b.dataset.p);$("#presetPop").classList.remove("open");});
+function openPop(pop,anchor){
+  const r=anchor.getBoundingClientRect();
+  pop.style.top=(r.bottom+6)+"px";
+  pop.style.right=Math.max(8,innerWidth-r.right)+"px";pop.style.left="auto";
+  document.querySelectorAll(".pop").forEach(p=>p.classList.remove("open"));
+  pop.classList.add("open");
+}
+addEventListener("click",e=>{if(!e.target.closest(".pop"))document.querySelectorAll(".pop").forEach(p=>p.classList.remove("open"));});
+
+/* 导出 / 导入 */
+function exportData(){return {v:7,joints:state.joints.map(j=>({uid:j.uid,x:j.x,y:j.y,fx:j.fx,sl:j.sl?{...j.sl}:null})),links:state.links.map(l=>({a:state.joints.indexOf(l.a),b:state.joints.indexOf(l.b),len:l.len,ghost:!!l.ghost})),motors:state.motors.map(m=>({...m})),traces:[...state.traces.keys()].map(j=>state.joints.indexOf(j)),target:state.target?JSON.parse(JSON.stringify(state.target)):null,settings:{speedScale:state.speedScale,gravity:state.gravity,damping:state.damping}};}
+$("#btnExport").onclick=()=>{
+  const data=JSON.stringify(exportData(),null,1);
+  const blob=new Blob([data],{type:"application/json"});
+  const a=document.createElement("a");
+  const url=URL.createObjectURL(blob);a.href=url;a.download="linkage-lab.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast("机构已导出 JSON","ok");
+};
+$("#btnImport").onclick=()=>$("#fileIn").click();
+$("#fileIn").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      importData(JSON.parse(rd.result));
+      toast("导入成功","ok");
+    }
+    catch(err){toast("导入失败："+err.message,"err");}
+  };
+  rd.readAsText(f);e.target.value="";
+};
+function importData(data,keepView=false,fromHistory=false){
+  const parsed=validateData(data); // Validate before changing the current project.
+  pauseEdit();clearAll();state.joints=parsed.joints;state.links=parsed.links;state.motors=parsed.motors;state.target=parsed.target;for(const i of parsed.traces)traceJoint(state.joints[i]);
+  Object.assign(state,parsed.settings);syncSettings();state.residual=constraintResidual(state.joints,state.links);if(!keepView)fitView();if(fromHistory){state.snapInitial=exportData();}else snapshot(true,true);renderProps();
+}
+/* 精确添加 */
+$("#btnAdd").onclick=()=>$("#addOverlay").classList.add("open");
+$("#addCancel").onclick=()=>$("#addOverlay").classList.remove("open");
+$("#addOk").onclick=()=>{const ids=["#ax","#ay","#bx","#by"],v=ids.map(id=>$(id).value.trim());if(v.some(x=>x===""||!Number.isFinite(Number(x))||Math.abs(Number(x))>1e5)){toast("坐标无效","err");return;}let A={x:+v[0],y:+v[1]},B={x:+v[2],y:+v[3]};if($("#snapChk").checked){const v=$("#addSnapMm").value,rad=Number(v)/1000;if(v.trim()===""||!Number.isFinite(rad)||rad<0||rad>100){toast("吸附距离无效","err");return;}const near=p=>state.joints.reduce((b,j)=>dist(p,j)<=rad&&(!b||dist(p,j)<dist(p,b))?j:b,null);A=near(A)||A;B=near(B)||B;}if(dist(A,B)<1e-6||findRod(state.links,A,B)){toast("两端点重合、过近或已有连杆","err");return;}pauseEdit();const ja=state.joints.includes(A)?A:J(A.x,A.y),jb=state.joints.includes(B)?B:J(B.x,B.y);if(!state.joints.includes(ja))state.joints.push(ja);if(!state.joints.includes(jb))state.joints.push(jb);state.links.push(L(ja,jb));snapshot();fitView();toast("连杆已添加","ok");$("#addOverlay").classList.remove("open");};
+/* 帮助 */
+$("#btnHelp").onclick=()=>$("#helpOverlay").classList.add("open");
+$("#helpClose").onclick=()=>$("#helpOverlay").classList.remove("open");
+function closeAllOverlays(){
+  const wasSynth=$("#synOverlay").classList.contains("open");
+  document.querySelectorAll(".overlay").forEach(o=>o.classList.remove("open"));
+  document.querySelectorAll(".pop").forEach(p=>p.classList.remove("open"));
+  if(wasSynth){if(synDrawing){synDrawing=null;synPreview=[];}cancelSynth();setTool("select");}
+}
+document.querySelectorAll(".overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)closeAllOverlays();}));
+
+/* ================= 轨迹绘图与逆向合成 ================= */
+const synCv=$("#synCanvas"),synCtx=synCv.getContext("2d"),SW=640,SH=280;
+let synPts=[],synControls=[],synPreview=[],synHistory=[],synShape="free",synDrawing=null,synFinished=false,synResult=null,synWorker=null,synURL=null,synJob=0,synFallbackTimer=null;
+const SHAPE_HINT={free:"按住拖动绘制连续轨迹",line:"拖动设置直线的两个端点",poly:"逐点点击添加折点，点击「结束折线」",arc:"依次点击起点、弧上点、终点",bezier:"依次点击起点、控制点1、控制点2、终点",circle:"从圆心拖至圆周",ellipse:"拖动矩形对角，生成内切椭圆",rect:"拖动矩形的两个对角"};
+function sizeSyn(){if(!synCv.clientWidth||!synCv.clientHeight)return;synCv.width=Math.round(synCv.clientWidth*DPR);synCv.height=Math.round(synCv.clientHeight*DPR);drawSyn();}
+function synTransform(){const w=synCv.clientWidth,h=synCv.clientHeight,k=Math.min(w/SW,h/SH)||1;return {w,h,k,ox:(w-SW*k)/2,oy:(h-SH*k)/2};}
+function drawSyn(){const c=synCtx,{w,h,k,ox,oy}=synTransform();c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,w,h);c.save();c.translate(ox,oy);c.scale(k,k);c.beginPath();c.rect(0,0,SW,SH);c.clip();c.strokeStyle="rgba(76,194,255,.12)";c.lineWidth=.8/k;for(let x=0;x<=SW;x+=20){c.beginPath();c.moveTo(x,0);c.lineTo(x,SH);c.stroke();}for(let y=0;y<=SH;y+=20){c.beginPath();c.moveTo(0,y);c.lineTo(SW,y);c.stroke();}
+  const path=(pts,color,dash=[])=>{if(!pts.length)return;c.strokeStyle=color;c.lineWidth=2.2/k;c.setLineDash(dash);c.lineJoin="round";c.lineCap="round";c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();c.setLineDash([]);};
+  const pts=synPreview.length?synPreview:synPts;if(pts.length){path(pts,"#ffb454");if($("#synClosure").value==="closed"&&pts.length>2)path([pts[pts.length-1],pts[0]],"#ffb454",[4/k,4/k]);c.fillStyle="#ffb454";c.beginPath();c.arc(pts[0].x,pts[0].y,3.6/k,0,TAU6);c.fill();}
+  if(synResult)path(synResult.predicted,"#4cc2ff",[4/k,3/k]);
+  if(synControls.length&&["arc","bezier","poly"].includes(synShape)){if(synShape==="bezier")path(synControls,"#8b96a8",[3/k,3/k]);for(const [i,p] of synControls.entries()){c.strokeStyle="#e9eef6";c.lineWidth=1/k;c.beginPath();c.arc(p.x,p.y,3.5/k,0,TAU6);c.stroke();c.fillStyle="#e9eef6";c.font=`${10/k}px sans-serif`;c.fillText(String(i+1),p.x+5/k,p.y-5/k);}}
+  c.restore();}
+function synPos(e,anchor){const r=synCv.getBoundingClientRect(),{k,ox,oy}=synTransform();let x=clamp((e.clientX-r.left-synCv.clientLeft-ox)/k,0,SW),y=clamp((e.clientY-r.top-synCv.clientTop-oy)/k,0,SH);if($("#synSnap").checked){x=Math.round(x/20)*20;y=Math.round(y/20)*20;}if(anchor&&$("#synOrtho").checked){if(Math.abs(x-anchor.x)>=Math.abs(y-anchor.y))y=anchor.y;else x=anchor.x;}return{x,y};}
+function curveShape(type,cs){const a=cs[0],b=cs[1];if(!a)return [];if(type==="poly")return cs.slice();if(!b)return [a];const N=["circle","arc","ellipse"].includes(type)?1440:360;
+ if(type==="line")return [a,b];if(type==="rect")return [a,{x:b.x,y:a.y},b,{x:a.x,y:b.y},a];
+ if(type==="circle"||type==="ellipse"){const cx=type==="circle"?a.x:(a.x+b.x)/2,cy=type==="circle"?a.y:(a.y+b.y)/2,rx=type==="circle"?Math.min(dist(a,b),a.x,SW-a.x,a.y,SH-a.y):Math.abs(b.x-a.x)/2,ry=type==="circle"?rx:Math.abs(b.y-a.y)/2;if(rx<.01||ry<.01)return [];return Array.from({length:N+1},(_,i)=>{const t=i/N*2*Math.PI;return{x:cx+rx*Math.cos(t),y:cy+ry*Math.sin(t)};});}
+ if(type==="bezier"){if(cs.length<4)return cs.slice();const [p0,p1,p2,p3]=cs;return Array.from({length:N+1},(_,i)=>{const t=i/N,u=1-t;return{x:u**3*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t**3*p3.x,y:u**3*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t**3*p3.y};});}
+ if(type==="arc"){if(cs.length<3)return cs.slice();const [p,q,r]=cs,d=2*(p.x*(q.y-r.y)+q.x*(r.y-p.y)+r.x*(p.y-q.y));if(Math.abs(d)<1e-6)return [];const pp=p.x*p.x+p.y*p.y,qq=q.x*q.x+q.y*q.y,rr=r.x*r.x+r.y*r.y,cx=(pp*(q.y-r.y)+qq*(r.y-p.y)+rr*(p.y-q.y))/d,cy=(pp*(r.x-q.x)+qq*(p.x-r.x)+rr*(q.x-p.x))/d,rad=Math.hypot(p.x-cx,p.y-cy),start=Math.atan2(p.y-cy,p.x-cx),mid=Math.atan2(q.y-cy,q.x-cx),end=Math.atan2(r.y-cy,r.x-cx),mod=t=>((t%(2*Math.PI))+2*Math.PI)%(2*Math.PI),sweep=mod(mid-start)<=mod(end-start)?mod(end-start):mod(end-start)-2*Math.PI;return Array.from({length:N+1},(_,i)=>{const t=start+sweep*i/N;return{x:cx+rad*Math.cos(t),y:cy+rad*Math.sin(t)};});}return cs.slice();}
+function synSave(){synHistory.push({pts:synPts.map(p=>({...p})),controls:synControls.map(p=>({...p})),shape:synShape,finished:synFinished,closure:$("#synClosure").value});if(synHistory.length>60)synHistory.shift();}
+function cancelSynth(){synJob++;if(synFallbackTimer!==null){clearTimeout(synFallbackTimer);synFallbackTimer=null;}if(synWorker)synWorker.terminate();synWorker=null;if(synURL)URL.revokeObjectURL(synURL);synURL=null;$("#synRun").textContent="逆向求解";}
+function invalidateSynth(msg){cancelSynth();synResult=null;$("#synAllowApprox").checked=false;$("#synApply").disabled=true;$("#synResult").textContent="";if(msg)$("#synStatus").textContent=msg;}
+function selectSynShape(type,reset=true){if(reset){synSave();invalidateSynth("已切换绘图工具");synPts=[];synControls=[];synPreview=[];synFinished=false;$("#synClosure").value="auto";}synShape=type;document.querySelectorAll("#synTools button").forEach(b=>b.classList.toggle("on",b.dataset.shape===type));$("#synHint").textContent=SHAPE_HINT[type];$("#synSizeLabel").textContent=type==="line"?"直线行程":type==="circle"?"圆直径":"包络长边";$("#synNumeric").hidden=type!=="line";$("#synNumeric").style.display=type==="line"?"flex":"none";$("#synFinish").disabled=type!=="poly"||synFinished;drawSyn();}
+function synReady(){const l=synPts.reduce((sum,p,i)=>sum+(i?dist(p,synPts[i-1]):0),0);$("#synStatus").textContent=l>3?"轨迹就绪 · 可设置尺寸、公差并求解":"轨迹太短或几何退化，请重新绘制";drawSyn();}
+function synMulti(){return ["poly","arc","bezier"].includes(synShape);}
+synCv.addEventListener("pointerdown",e=>{if(e.button!==0||synDrawing)return;invalidateSynth();if(synMulti()){
+ synPreview=[];if(synFinished){synSave();synControls=[];synPts=[];synFinished=false;}else synSave();const p=synPos(e,synShape==="poly"?synControls.at(-1):null);if(synControls.length&&dist(p,synControls.at(-1))<.1)return;synControls.push(p);const n=synShape==="arc"?3:synShape==="bezier"?4:Infinity;synPts=curveShape(synShape,synControls);synFinished=synControls.length>=n;$("#synFinish").disabled=synShape!=="poly"||synFinished;$("#synStatus").textContent=synFinished?(synPts.length?(synPts.some(p=>p.x<0||p.x>SW||p.y<0||p.y>SH)?"轨迹部分超出绘图区，求解仍使用完整曲线":"轨迹就绪"):"三点共线，无法构造圆弧"):"已添加第 "+synControls.length+" 点 · "+SHAPE_HINT[synShape];drawSyn();return;}
+ synSave();const p=synPos(e);synDrawing={id:e.pointerId,a:p,pts:[p]};synCv.setPointerCapture(e.pointerId);synPts=[p];synControls=[];synPreview=[];synFinished=false;$("#synStatus").textContent="绘制中…";drawSyn();});
+synCv.addEventListener("pointermove",e=>{if(synDrawing&&synDrawing.id===e.pointerId){const p=synPos(e,["line"].includes(synShape)?synDrawing.a:null);if(synShape==="free"){if(dist(p,synDrawing.pts.at(-1))>1.5&&synDrawing.pts.length<3990)synDrawing.pts.push(p);synPts=synDrawing.pts;}else synPts=curveShape(synShape,[synDrawing.a,p]);drawSyn();}else if(synMulti()&&!synFinished&&synControls.length){const p=synPos(e,synShape==="poly"?synControls.at(-1):null);synPreview=curveShape(synShape,[...synControls,p]);drawSyn();}});
+function endSyn(e,cancel=false){if(!synDrawing||synDrawing.id!==e.pointerId)return;const d=synDrawing;synDrawing=null;if(cancel){const h=synHistory.pop();if(h){synPts=h.pts;synControls=h.controls;synFinished=h.finished;}else synPts=[];}else{const p=synPos(e,synShape==="line"?d.a:null);if(synShape==="free"){if(dist(p,d.pts.at(-1))>.01)d.pts.push(p);synPts=d.pts;}else synPts=curveShape(synShape,[d.a,p]);synFinished=true;}synPreview=[];synReady();}
+synCv.addEventListener("pointerup",e=>endSyn(e));synCv.addEventListener("pointercancel",e=>endSyn(e,true));synCv.addEventListener("lostpointercapture",e=>endSyn(e,true));synCv.addEventListener("pointerleave",()=>{if(!synDrawing){synPreview=[];drawSyn();}});
+document.querySelectorAll("#synTools button").forEach(b=>b.onclick=()=>{if(b.dataset.shape!==synShape)selectSynShape(b.dataset.shape);});
+$("#synNumericLine").onclick=()=>{const v=$("#synLineAngle").value;if(v.trim()===""||!Number.isFinite(Number(v))||Math.abs(Number(v))>1e7){toast("方向角无效","err");return;}synSave();invalidateSynth();const a=Number(v)*Math.PI/180,dx=Math.cos(a),dy=Math.sin(a),r=Math.min(260/Math.max(.001,Math.abs(dx)),110/Math.max(.001,Math.abs(dy)));synPts=[{x:SW/2-r*dx,y:SH/2-r*dy},{x:SW/2+r*dx,y:SH/2+r*dy}];synControls=[];synPreview=[];synFinished=true;$("#synClosure").value="open";synReady();};
+$("#synFinish").onclick=()=>{if(synShape!=="poly"||synControls.length<2){toast("折线至少需要两个点","err");return;}synSave();synFinished=true;synPreview=[];$("#synFinish").disabled=true;synReady();};
+$("#synUndo").onclick=()=>{const h=synHistory.pop();if(!h)return;invalidateSynth("已撤销绘制");synPts=h.pts;synControls=h.controls;synFinished=h.finished;synPreview=[];$("#synClosure").value=h.closure;selectSynShape(h.shape,false);synReady();};
+$("#synClear").onclick=()=>{synSave();invalidateSynth("等待绘制目标轨迹…");synPts=[];synControls=[];synPreview=[];synFinished=false;$("#synFinish").disabled=synShape!=="poly";drawSyn();};
+function exampleSyn(eight){synSave();invalidateSynth("已载入示例，可直接求解");synControls=[];synPreview=[];synFinished=true;$("#synClosure").value="closed";selectSynShape(eight?"free":"ellipse",false);synPts=eight?Array.from({length:721},(_,i)=>{const a=i/720*TAU6;return{x:SW/2+210*Math.sin(a),y:SH/2+105*Math.sin(2*a)};}):curveShape("ellipse",[{x:SW/2-210,y:SH/2-96},{x:SW/2+210,y:SH/2+96}]);drawSyn();}
+$("#synEllipse").onclick=()=>exampleSyn(false);$("#synEight").onclick=()=>exampleSyn(true);
+for(const id of ["#synClosure","#synSize","#synQuality","#synMaxRod","#synMinMu","#synStrategy"])$(id).onchange=()=>{invalidateSynth("参数已修改，请重新求解");drawSyn();};
+for(const id of ["#synSize","#synMaxRod","#synMinMu"])$(id).oninput=()=>{invalidateSynth("参数已修改，请重新求解");drawSyn();};$("#synTol").oninput=()=>updateSynResult();$("#synAllowApprox").onchange=updateSynResult;$("#synFinish").disabled=true;$("#synClose").onclick=closeAllOverlays;
+function openSynth(){pauseEdit();$("#synAllowApprox").checked=false;updateSynResult();$("#synOverlay").classList.add("open");requestAnimationFrame(sizeSyn);state.tool="synth";document.querySelectorAll("#tools .tbtn").forEach(b=>b.classList.toggle("on",b.dataset.t==="synth"));}
+/* Pure numerical synthesis functions, also used inside a dedicated worker. */
+function pathBounds(pts){let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const p of pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}return{x0,x1,y0,y1,span:Math.max(x1-x0,y1-y0)};}
+function uniformPath(pts,n,closed){const src=[];for(const p of pts)if(!src.length||dist(p,src.at(-1))>1e-10)src.push(p);if(src.length<2)return null;if(closed&&dist(src[0],src.at(-1))>1e-10)src.push(src[0]);const ds=[0];for(let i=1;i<src.length;i++)ds.push(ds.at(-1)+dist(src[i],src[i-1]));const len=ds.at(-1);if(len<1e-9)return null;let j=1;const out=[];for(let k=0;k<n;k++){const t=k*len/(closed?n:n-1);while(j<ds.length-1&&ds[j]<t)j++;const u=(t-ds[j-1])/(ds[j]-ds[j-1]);out.push({x:src[j-1].x+(src[j].x-src[j-1].x)*u,y:src[j-1].y+(src[j].y-src[j-1].y)*u});}return out;}
+function nearSegment2(p,a,b){const x=b.x-a.x,y=b.y-a.y,d=x*x+y*y,t=d?Math.max(0,Math.min(1,((p.x-a.x)*x+(p.y-a.y)*y)/d)):0;return (p.x-a.x-t*x)**2+(p.y-a.y-t*y)**2;}
+function pathErrors(a,b){let sum=0,max=0,n=0;for(const [src,dst] of [[a,b],[b,a]]){const nearest=p=>{let d=Infinity;for(let i=1;i<dst.length;i++)d=Math.min(d,nearSegment2(p,dst[i-1],dst[i]));return d;};for(const p of uniformPath(src,721,false)||src){const d=nearest(p);sum+=d;max=Math.max(max,d);n++;}for(const p of src)max=Math.max(max,nearest(p));}return {rms:Math.sqrt(sum/n),max:Math.sqrt(max)};}
+function makeFitCurve(p,n,closed){const out=[];const O={x:1,y:0};for(let i=0;i<n;i++){const theta=p.phi+i/(n-1)*(closed?2*Math.PI:p.sweep),D={x:p.r*Math.cos(theta),y:p.r*Math.sin(theta)},H=circleInt(D,p.a,O,p.c,p.sign);if(!H)return null;const a=Math.atan2(H.y-D.y,H.x-D.x)+p.tau;out.push({x:D.x+p.h*Math.cos(a),y:D.y+p.h*Math.sin(a)});}return out;}
+function fitFeasible(p){const gap=Math.max(1e-4,.003*(p.a+p.c));return Math.abs(1-p.r)>Math.abs(p.a-p.c)+gap&&1+p.r<p.a+p.c-gap;}
+function fitAlign(C,T,closed,dense=false){let best={score:Infinity,rot:0,mirror:false};for(const mirror of [false,true]){const P=mirror?C.pts.map(p=>({x:-p.x,y:p.y})):C.pts;let angles=[];if(!closed){let a=0,b=0;for(let i=0;i<P.length;i++){a+=P[i].x*T.pts[i].x+P[i].y*T.pts[i].y;b+=P[i].x*T.pts[i].y-P[i].y*T.pts[i].x;}angles=[Math.atan2(b,a)];}else{const base=pcaAngle(T.pts)-pcaAngle(P);angles=dense?[base,base+Math.PI,base+Math.PI/2,base-Math.PI/2,base+Math.PI/8,base-Math.PI/8,base+Math.PI+Math.PI/8,base+Math.PI-Math.PI/8]:[base,base+Math.PI,base+Math.PI/2,base-Math.PI/2];}
+ for(const rot of angles){const c=Math.cos(rot),s=Math.sin(rot),Q=P.map(p=>({x:p.x*c-p.y*s,y:p.x*s+p.y*c}));let sum=0,mx=0,n=0;if(!closed){for(let i=0;i<Q.length;i++){const d=(Q[i].x-T.pts[i].x)**2+(Q[i].y-T.pts[i].y)**2;sum+=d;mx=Math.max(mx,d);n++;}}else{for(const [a,b] of [[Q,T.pts],[T.pts,Q]])for(const p of a){let d=Infinity;for(const q of b)d=Math.min(d,(p.x-q.x)**2+(p.y-q.y)**2);sum+=d;mx=Math.max(mx,d);n++;}}
+ const score=.72*Math.sqrt(sum/n)+.28*Math.sqrt(mx);if(score<best.score)best={score,rot,mirror};}}return best;}
+function transmissionMin(p){const f=d=>Math.acos(clamp(Math.abs((p.a*p.a+p.c*p.c-d*d)/(2*p.a*p.c)),0,1))*180/Math.PI;return Math.min(f(Math.abs(1-p.r)),f(1+p.r));}
+function fitRodMax(p){return Math.max(1,p.r,p.a,p.c,p.h,Math.sqrt(Math.max(0,p.a*p.a+p.h*p.h-2*p.a*p.h*Math.cos(p.tau))));}
+
+function cross3(a,b,p){return (b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);}
+function angleMargin(a,b,c){const d=dist(a,b)*dist(c,b);return d>1e-16?Math.asin(Math.min(1,Math.abs(cross3(b,a,c))/d))*180/Math.PI:0;}
+function fiveIK(o,q,r1,l1,r2,l2,p,signs,assembly=0){
+  const a=circleInt(o,r1,p,l1,signs[0]),b=circleInt(q,r2,p,l2,signs[1]);if(!a||!b)return null;
+  const branch=Math.sign(cross3(a,b,p));if(!branch||(assembly&&branch!==assembly))return null;
+  const u=Math.atan2(a.y-o.y,a.x-o.x),v=Math.atan2(b.y-q.y,b.x-q.x);
+  // Independently recover the output by forward kinematics, never copy target to output.
+  const af={x:o.x+r1*Math.cos(u),y:o.y+r1*Math.sin(u)},bf={x:q.x+r2*Math.cos(v),y:q.y+r2*Math.sin(v)},out=circleInt(af,l1,bf,l2,branch);
+  if(!out||dist(out,p)>1e-7*Math.max(1e-5,r1,l1,r2,l2))return null;
+  const margin=Math.min(angleMargin(o,af,out),angleMargin(q,bf,out),angleMargin(af,out,bf));
+  return {points:[o,q,af,bf,out],angles:[u,v],branch,margin};
+}
+function makePathTable(points){const lengths=[0];for(let i=1;i<points.length;i++)lengths.push(lengths.at(-1)+dist(points[i-1],points[i]));return {points,lengths,total:lengths.at(-1)};}
+function atFraction(table,f){const {points,lengths,total}=table,d=clamp(f,0,1)*total;let a=0,b=lengths.length-1;while(b-a>1){const m=(a+b)>>1;if(lengths[m]<d)a=m;else b=m;}const den=lengths[b]-lengths[a],t=den?(d-lengths[a])/den:0;return {x:points[a].x+(points[b].x-points[a].x)*t,y:points[a].y+(points[b].y-points[a].y)*t};}
+function phaseFraction(phase,closed){const p=((phase%1)+1)%1;return closed?p:.5-.5*Math.cos(p*2*Math.PI);}
+function fiveCandidate(raw,factor,maxRodMm,minMu){
+ const b=pathBounds(raw),span=b.span,cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,hw=(b.x1-b.x0)/2,hh=(b.y1-b.y0)/2,required=Math.max(12,minMu||0);
+ const table=makePathTable(raw),samples=Array.from({length:121},(_,i)=>atFraction(table,i/120)),candidates=[];
+ // Search a compact family of ground pivot positions, equal arm pairs and working modes.
+ for(const side of [-1,1])for(const xx of [.55,.7,.85,1,1.15])for(const yy of [.65,.8,1,1.15])for(const rr of [.85,1,1.15,1.3,1.5]){
+  const o={x:cx-xx*span,y:cy+side*yy*span},q={x:cx+xx*span,y:o.y},r=rr*span,rod=Math.max(2*xx,rr)*span*factor*1000;
+  if(maxRodMm>0&&rod>maxRodMm+1e-7)continue;
+  if(Math.hypot(xx*span+hw,yy*span+hh)>=2*r)continue;
+  for(const signs of [[1,1],[-1,-1],[1,-1],[-1,1]]){let margin=90,branch=0,ok=true;for(const p of samples){const f=fiveIK(o,q,r,r,r,r,p,signs,branch);if(!f||f.margin<required){ok=false;break;}branch=f.branch;margin=Math.min(margin,f.margin);}if(ok)candidates.push({o,q,r,signs,branch,margin,rod,score:margin-4*rod/(span*factor*1000)});}
+ }
+ candidates.sort((a,b)=>b.score-a.score);
+ for(const c of candidates.slice(0,24)){
+  const {o,q,r,signs,branch}=c;let margin=90,ok=true;const predicted=[];
+  const check=p=>{const f=fiveIK(o,q,r,r,r,r,p,signs,branch);if(!f||f.margin<required)return null;margin=Math.min(margin,f.margin);return f;};
+  for(let i=0;i<raw.length;i++){const f=check(raw[i]);if(!f){ok=false;break;}predicted.push(f.points[4]);if(i&&!check({x:(raw[i-1].x+raw[i].x)/2,y:(raw[i-1].y+raw[i].y)/2})){ok=false;break;}}
+  if(!ok)continue;for(let i=0;i<=720;i++)if(!check(atFraction(table,i/720))){ok=false;break;}if(!ok)continue;
+  const first=check(raw[0]);return {predicted,geom:{joints:first.points.map((p,i)=>({...p,fx:i<2})),links:[[0,1],[0,2],[1,3],[2,4],[3,4]],motors:[{hub:0,tgt:2,speed:2.4,ang:first.angles[0]},{hub:1,tgt:3,speed:2.4,ang:first.angles[1]}],trace:4,control:{kind:'fivebar',signs,assembly:branch,phase:0,period:6}},margin};
+ }
+ return null;
+}
+function ellipseCandidate(raw,bounds){
+ const cx=(bounds.x0+bounds.x1)/2,cy=(bounds.y0+bounds.y1)/2,a=(bounds.x1-bounds.x0)/2,b=(bounds.y1-bounds.y0)/2;
+ if(Math.min(a,b)<1e-5||!raw.every(p=>Math.abs(((p.x-cx)/a)**2+((p.y-cy)/b)**2-1)<.006))return null;
+ const predicted=Array.from({length:1441},(_,i)=>({x:cx+a*Math.cos(i/1440*2*Math.PI),y:cy+b*Math.sin(i/1440*2*Math.PI)}));
+ if(Math.abs(a-b)<1e-8*Math.max(a,b))return {type:'单曲柄 · 精确圆周',predicted,geom:{joints:[{x:cx,y:cy,fx:true},predicted[0]],links:[[0,1]],motor:{hub:0,tgt:1,speed:2.4,ang:0},trace:1}};
+ const r=(a+b)/2,t=b/(a+b),C={x:cx+r,y:cy},A={x:cx+2*r,y:cy,sl:{dx:1,dy:0,ox:cx,oy:cy}},B={x:cx,y:cy,sl:{dx:0,dy:1,ox:cx,oy:cy}},P=predicted[0];
+ return {type:'双滑块椭圆规 · 单电机',predicted,geom:{joints:[{x:cx,y:cy,fx:true},C,A,B,P],links:[[0,1],[1,2],[1,3],[2,3],[2,4,true],[3,4,true]],motor:{hub:0,tgt:1,speed:2.4,ang:0,trammel:{a:2,b:3,p:4,t}},trace:4}};
+}
+
+function synthCompute(raw,closed,shape,quality,sizeMm,constraints={},progress=()=>{}){
+  const maxRodMm=constraints.maxRodMm||0,minMu=constraints.minMu||0,strategy=constraints.strategy||"single",tolMm=constraints.tolMm??5;
+  const target=uniformPath(raw,closed?361:360,closed);if(!target)return null;const bounds=pathBounds(raw),span=bounds.span;if(!(span>1e-4))return null;const targetPath=[];for(const p of raw)if(!targetPath.length||dist(p,targetPath.at(-1))>1e-10)targetPath.push(p);if(closed&&dist(targetPath[0],targetPath.at(-1))>1e-10)targetPath.push(targetPath[0]);let factor=sizeMm/1000/(shape==="line"?dist(raw[0],raw.at(-1)):span);if(!Number.isFinite(factor)||factor<=0)return null;
+  const result=(type,predicted,geom,score,mu=null)=>{const maxRod=Math.max(...geom.links.map(([a,b])=>dist(geom.joints[a],geom.joints[b])))*factor*1000;if((maxRodMm>0&&maxRod>maxRodMm+1e-7)||(mu!==null&&minMu>0&&mu<minMu-1e-7))return null;const errors=pathErrors(targetPath,predicted);return {type,target:targetPath,predicted,geom,closed,factor,rms:errors.rms*factor,max:errors.max*factor,score,maxRod,minMu:mu};};
+  const dual=()=>{const q=fiveCandidate(targetPath,factor,maxRodMm,minMu);return q?result("双电机五杆 · 协同控制",q.predicted,q.geom,0,q.margin):null;};
+  if(strategy==="dual")return dual();
+  const A=target[0],B=target.at(-1),L=dist(A,B);let lineDev=Infinity;if(L>1e-6)lineDev=Math.max(...target.map(p=>Math.sqrt(nearSegment2(p,A,B))));
+  if(!closed&&(shape==="line"||lineDev<1e-6)&&L>1e-6){if(shape==="line")factor=sizeMm/1000/L;const ux=(B.x-A.x)/L,uy=(B.y-A.y)/L,r=L/2,rod=maxRodMm>0?Math.min(2.5*r,maxRodMm/1000/factor):2.5*r,mid={x:(A.x+B.x)/2,y:(A.y+B.y)/2},hub={x:mid.x-rod*ux,y:mid.y-rod*uy},crank={x:hub.x-r*ux,y:hub.y-r*uy};if(rod<=r*1.01)return strategy==="auto"?dual():null;return result("曲柄滑块 · 精确直线",[A,B],{joints:[{...hub,fx:true},crank,{...A,sl:{dx:ux,dy:uy,ox:A.x,oy:A.y}}],links:[[0,1],[1,2]],motor:{hub:0,tgt:1,speed:2.4},trace:2},0)|| (strategy==="auto"?dual():null);}
+  if(closed&&["circle","ellipse"].includes(shape)){const e=ellipseCandidate(raw,bounds);if(e){const out=result(e.type,e.predicted,e.geom,0);if(out)return out;}}
+  if(!closed&&shape==="arc"&&raw.length>=3){const a=raw[0],b=raw[Math.floor((raw.length-1)/2)],c=raw.at(-1),d=2*(a.x*(b.y-c.y)+b.x*(c.y-a.y)+c.x*(a.y-b.y));if(Math.abs(d)>1e-10){const aa=a.x*a.x+a.y*a.y,bb=b.x*b.x+b.y*b.y,cc=c.x*c.x+c.y*c.y,h={x:(aa*(b.y-c.y)+bb*(c.y-a.y)+cc*(a.y-b.y))/d,y:(aa*(c.x-b.x)+bb*(a.x-c.x)+cc*(b.x-a.x))/d},rad=dist(h,a);if(raw.every(p=>Math.abs(dist(h,p)-rad)<1e-6*Math.max(1,rad))){let start=Math.atan2(a.y-h.y,a.x-h.x),prev=start,sweep=0;for(const p of raw.slice(1)){const angle=Math.atan2(p.y-h.y,p.x-h.x);sweep+=Math.atan2(Math.sin(angle-prev),Math.cos(angle-prev));prev=angle;}if(Math.abs(sweep)>.001&&Math.abs(sweep)<2*Math.PI){const end=start+sweep,predicted=Array.from({length:1441},(_,i)=>({x:h.x+rad*Math.cos(start+sweep*i/1440),y:h.y+rad*Math.sin(start+sweep*i/1440)}));return result("往复单曲柄 · 圆弧",predicted,{joints:[{...h,fx:true},a],links:[[0,1]],motor:{hub:0,tgt:1,speed:2.4,range:[Math.min(start,end),Math.max(start,end)],ang:start,dir:Math.sign(sweep)},trace:1},0)||(strategy==="auto"?dual():null);}}}}
+  const rnd=mulberry(274813),N=quality==="high"?48:quality==="fast"?24:32,P=quality==="high"?56:quality==="fast"?26:40,G=quality==="high"?52:quality==="fast"?15:30;
+  const T=normalizeCurve(uniformPath(raw,N,closed));const dims=[["r",.055,.92],["a",.12,2.1],["c",.12,2.1],["h",0,2.3],["tau",-Math.PI,Math.PI]];if(!closed)dims.push(["phi",-Math.PI,Math.PI],["sweep",.25,2*Math.PI]);
+  const score=(p,Tn=T,nn=N)=>{if(!fitFeasible(p))return Infinity;const raw=makeFitCurve(p,nn*2+1,closed);if(!raw)return Infinity;const C=uniformPath(raw,nn,closed);if(!C)return Infinity;const Cn=normalizeCurve(C),rod=fitRodMax(p)*Tn.r/Cn.r*factor*1000,mu=transmissionMin(p),sizePenalty=maxRodMm>0?3*Math.max(0,rod/maxRodMm-1):0,anglePenalty=minMu>0?2*Math.max(0,(minMu-mu)/90):0;return fitAlign(Cn,Tn,closed).score+sizePenalty+anglePenalty+.0015*Math.min(50,rod/sizeMm);};
+  const newP=()=>{for(let tries=0;tries<500;tries++){const p={phi:0,sweep:2*Math.PI,sign:rnd()<.5?1:-1};for(const [k,a,b] of dims)p[k]=a+(b-a)*rnd();if(fitFeasible(p))return p;}return {r:.25,a:1,c:.8,h:.6,tau:0,phi:0,sweep:closed?2*Math.PI:Math.PI,sign:1};};
+  let pop=Array.from({length:P},()=>{const p=newP();return{p,s:score(p)};});for(let g=0;g<G;g++){for(let i=0;i<P;i++){const ids=[];while(ids.length<3){const j=Math.floor(rnd()*P);if(j!==i&&!ids.includes(j))ids.push(j);}const [a,b,c]=ids.map(j=>pop[j].p),p={...pop[i].p},forced=Math.floor(rnd()*dims.length);dims.forEach(([k,lo,hi],j)=>{if(j===forced||rnd()<.85)p[k]=clamp(a[k]+.72*(b[k]-c[k]),lo,hi);});if(rnd()<.3)p.sign=a.sign;const s=score(p);if(s<pop[i].s)pop[i]={p,s};}if(g%5===0)progress(Math.round(70*g/G));}
+  pop.sort((a,b)=>a.s-b.s);const seeds=pop.slice(0,quality==="fast"?3:6),refN=quality==="high"?64:48,Tref=normalizeCurve(uniformPath(raw,refN,closed));for(const seed of seeds){seed.s=score(seed.p,Tref,refN);for(let round=0;round<5;round++){const sigma=.12*Math.pow(.57,round);for(let it=0;it<(quality==="high"?48:24);it++){const p={...seed.p};for(const [k,lo,hi] of dims)if(rnd()<.6)p[k]=clamp(p[k]+(rnd()*2-1)*sigma*(hi-lo),lo,hi);const s=score(p,Tref,refN);if(s<seed.s){seed.p=p;seed.s=s;}}}progress(85);}
+  let best=null;for(const seed of seeds){const p=seed.p,raw=makeFitCurve(p,721,closed),C=normalizeCurve(uniformPath(raw,144,closed)),Tn=normalizeCurve(uniformPath(targetPath,144,closed));const al=fitAlign(C,Tn,closed,true),k=Tn.r/C.r,c=Math.cos(al.rot),s=Math.sin(al.rot);const tf=q=>{const x=(q.x-C.c.x)*(al.mirror?-1:1),y=q.y-C.c.y;return{x:Tn.c.x+k*(x*c-y*s),y:Tn.c.y+k*(x*s+y*c)};};const predicted=raw.map(tf),O1=tf({x:0,y:0}),O2=tf({x:1,y:0}),d={x:p.r*Math.cos(p.phi),y:p.r*Math.sin(p.phi)},h=circleInt(d,p.a,{x:1,y:0},p.c,p.sign);if(!h)continue;const D=tf(d),H=tf(h),C0=predicted[0],theta=al.rot+(al.mirror?Math.PI-p.phi:p.phi),direction=al.mirror?-1:1,motor={hub:0,tgt:2,speed:2.4*direction};if(!closed){const end=theta+direction*p.sweep;motor.range=[Math.min(theta,end),Math.max(theta,end)];motor.ang=theta;motor.dir=direction;motor.speed=2.4;}
+  const geom={joints:[{...O1,fx:true},{...O2,fx:true},D,H],links:[[0,1],[0,2],[2,3],[1,3]],motor,trace:4};if(dist(C0,D)<1e-8){geom.trace=2;}else if(dist(C0,H)<1e-8){geom.trace=3;}else{geom.joints.push(C0);geom.links.push([2,4,true],[3,4,true]);}
+  const out=result(closed?"整周四连杆 · 耦合点":"往复四连杆 · 耦合点",predicted,geom,al.score,transmissionMin(p));if(out&&(!best||(.25*out.rms+.75*out.max)<(.25*best.rms+.75*best.max)))best=out;}
+  if(strategy==="auto"&&(!best||best.max*1000>tolMm+1e-7)){progress(94);const q=dual();if(q)return q;}progress(100);return best;
+}
+function updateSynResult(){if(!synResult)return;const tol=Number($("#synTol").value),valid=$("#synTol").value.trim()!==""&&Number.isFinite(tol)&&tol>=0&&tol<=100000,pass=valid&&synResult.max*1000<=tol+1e-8,override=$("#synAllowApprox").checked;
+ $("#synResult").textContent=`${synResult.type} ｜ 最长杆 ${synResult.maxRod.toFixed(1)} mm${synResult.minMu===null?"":` ｜ ${synResult.geom.control?"最小奇异裕度":"最小传动角"} ${synResult.minMu.toFixed(1)}°`} ｜ 复验 RMS ${(synResult.rms*1000).toFixed(4)} mm ｜ 复验最大偏差 ${(synResult.max*1000).toFixed(4)} mm ｜ ${valid?(pass?"满足公差":override?"超差：已明确允许近似":"超出公差，禁止应用；可改用双电机或提高精度"):"请输入有效公差"}（离散几何复验，不是制造精度认证）`;
+ $("#synResult").style.color=pass?"var(--ok)":"var(--accent2)";$("#synApply").disabled=!valid||(!pass&&!override);
+}
+$("#synRun").onclick=()=>{if(synWorker||synFallbackTimer!==null){cancelSynth();$("#synStatus").textContent="已取消求解";return;}if(synShape==="arc"&&synControls.length!==3||synShape==="bezier"&&synControls.length!==4){toast("请完成当前图形的控制点","err");return;}if(synShape==="poly"&&!synFinished){if(synControls.length<2){toast("折线至少需要两个点","err");return;}synFinished=true;$("#synFinish").disabled=true;}synPreview=[];const pts=synPts.map(p=>({...p})),size=Number($("#synSize").value),tol=Number($("#synTol").value),maxRodMm=Number($("#synMaxRod").value),minMu=Number($("#synMinMu").value);if(pts.length<2||pathBounds(pts).span<2||!pts.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))){toast("请先绘制有效轨迹","err");return;}if(["#synMaxRod","#synMinMu","#synSize"].some(id=>$(id).value.trim()==="")||!Number.isFinite(maxRodMm)||maxRodMm<0||maxRodMm>1000000||!Number.isFinite(minMu)||minMu<0||minMu>90||!Number.isFinite(size)||size<1||size>100000||$("#synTol").value.trim()===""||!Number.isFinite(tol)||tol<0||tol>100000){toast("请输入有效尺寸与公差","err");return;}const mode=$("#synClosure").value,closed=mode==="closed"||(mode==="auto"&&(["circle","ellipse","rect"].includes(synShape)||(["free","poly"].includes(synShape)&&isClosedCurve(pts))));if(closed&&(synShape==="line"||pts.length<3)){toast("直线不能闭合为有效轨迹","err");return;}
+ invalidateSynth("逆向求解中… 0%");$("#synRun").textContent="取消求解";const job=++synJob,shape=synShape,quality=$("#synQuality").value,strategy=$("#synStrategy").value;
+ const showResult=r=>{if(!r){$("#synStatus").textContent="未生成有效候选：轨迹退化或未找到满足杆长 / 传动角限制的候选；可调整限制或提高搜索精度";return;}try{synResult=verifyCandidate(r);if(synResult.minMu!==null&&synResult.minMu<minMu-1e-7)throw Error("全周期实际最小夹角低于设定值");$("#synStatus").textContent="全周期正运动学复验完成 · 对比蓝色复验与橙色目标"+(synResult.predicted.some(p=>p.x<0||p.x>SW||p.y<0||p.y>SH)?"（部分曲线超出预览区，误差仍按完整路径计算）":"");updateSynResult();drawSyn();}catch(e){synResult=null;$("#synStatus").textContent="候选未通过实际装配复验："+e.message;$("#synApply").disabled=true;}};
+ const fallback=()=>{cancelSynth();const id=++synJob;$("#synStatus").textContent="浏览器不允许后台求解，使用快速兼容模式；计算期间界面可能暂时无法交互";$("#synRun").textContent="取消求解";synFallbackTimer=setTimeout(()=>{synFallbackTimer=null;if(id!==synJob)return;try{const r=synthCompute(pts,closed,shape,"fast",size,{maxRodMm,minMu,strategy,tolMm:tol});cancelSynth();showResult(r);}catch(e){cancelSynth();$("#synStatus").textContent="兼容求解失败："+e.message;}},80);};
+ try{const fns=[circleInt,mulberry,normalizeCurve,pcaAngle,pathBounds,uniformPath,nearSegment2,pathErrors,makeFitCurve,fitFeasible,fitAlign,transmissionMin,fitRodMax,cross3,angleMargin,fiveIK,makePathTable,atFraction,phaseFraction,fiveCandidate,ellipseCandidate,synthCompute];const code='"use strict"; const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y); const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));\n'+fns.map(f=>f.toString()).join("\n")+'\nself.onmessage=e=>{try{const r=synthCompute(...e.data,p=>self.postMessage({progress:p}));self.postMessage({result:r});}catch(err){self.postMessage({error:String(err.message||err)});}};';synURL=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));synWorker=new Worker(synURL);synWorker.onmessage=e=>{if(job!==synJob)return;if(e.data.progress!=null){$("#synStatus").textContent="逆向求解中… "+e.data.progress+"%";return;}cancelSynth();if(e.data.error||!e.data.result){$("#synStatus").textContent="未生成有效候选："+(e.data.error||"轨迹退化或未找到满足杆长 / 传动角限制的候选；可调整限制或提高搜索精度");return;}showResult(e.data.result);};synWorker.onerror=e=>{if(job!==synJob)return;e.preventDefault();fallback();};synWorker.postMessage([pts,closed,shape,quality,size,{maxRodMm,minMu,strategy,tolMm:tol}]);}catch(e){fallback();}};
+
+// Build the real linkage in world coordinates, then verify the actual output of its solver.
+function makeCandidateModel(r){
+ const center=pathBounds(r.target),cx=(center.x0+center.x1)/2,cy=(center.y0+center.y1)/2,k=r.factor,tf=p=>({x:(p.x-cx)*k,y:(p.y-cy)*k}),g=r.geom;
+ const joints=g.joints.map(p=>{const q=tf(p),j=J(q.x,q.y,!!p.fx);if(p.sl){const o=tf({x:p.sl.ox,y:p.sl.oy});j.sl={dx:p.sl.dx,dy:p.sl.dy,ox:o.x,oy:o.y};}return j;}),links=g.links.map(([a,b,ghost])=>L(joints[a],joints[b],!!ghost)),motors=(g.motors||[g.motor]).map(m=>({...m,ang:m.ang??Math.atan2(joints[m.tgt].y-joints[m.hub].y,joints[m.tgt].x-joints[m.hub].x)}));
+ const target={target:r.target.map(tf),predicted:r.predicted.map(tf),rms:r.rms,max:r.max,tol:0,type:r.type,closed:r.closed,maxRod:r.maxRod,minMu:r.minMu,traceIndex:g.trace,control:g.control?JSON.parse(JSON.stringify(g.control)):null};return {joints,links,motors,target,tf,inverse:p=>({x:p.x/k+cx,y:p.y/k+cy})};
+}
+function measuredErrors(target,scan){const path=scan.frames.map(f=>f[target.traceIndex]),e=pathErrors(target.target,path);if(!target.closed){const a=target.target[0],b=target.target.at(-1),p=path[0],q=path.reduce((best,v)=>dist(v,p)>dist(best,p)?v:best,p);if(scan.modelRange||target.control){const end=scan.frames.reduce((best,f,i)=>Math.abs(scan.times[i]-scan.period/2)<Math.abs(scan.times[best]-scan.period/2)?i:best,0),v=scan.frames[end][target.traceIndex];e.max=Math.max(e.max,Math.min(Math.max(dist(a,p),dist(b,v)),Math.max(dist(b,p),dist(a,v))));}else if(target.type.includes('直线')){e.max=Math.max(e.max,Math.min(Math.max(dist(a,p),dist(b,q)),Math.max(dist(b,p),dist(a,q))));}}return e;}
+function verifyCandidate(r){
+ const model=makeCandidateModel(r),q=model.target,scan=scanMechanism(model,1440),path=scan.frames.map(f=>f[q.traceIndex]);
+ const e=measuredErrors(q,scan);if(!Number.isFinite(e.max))throw Error('轨迹误差无效');
+ // Compare prediction with solved linkage independently, including the return stroke.
+ const mismatch=pathErrors(q.predicted,path).max;
+ const allowed=Math.max(2e-8,pathBounds(q.target).span*.0015);
+ if(mismatch>allowed)throw Error('原预测与实际运动分支不符');
+ return {...r,predicted:path.map(model.inverse),rms:e.rms,max:e.max,minMu:q.control?scan.minMu:r.minMu,verified:true};
+}
+$("#synApply").onclick=()=>{const r=synResult,tol=Number($("#synTol").value)/1000;if(!r||!r.verified||$("#synTol").value.trim()===""||!Number.isFinite(tol)||tol<0||(r.max>tol+1e-9&&!$("#synAllowApprox").checked))return;
+ try{const model=makeCandidateModel(r),q=model.target; q.tol=tol;const scan=scanMechanism(model,1440),e=measuredErrors(q,scan);if(e.max>tol+1e-9&&!$("#synAllowApprox").checked)throw Error('实际运动超出公差');q.rms=e.rms;q.max=e.max;q.predicted=scan.frames.map(f=>f[q.traceIndex]);q.motionBounds=pathBounds(scan.frames.flat());
+  pauseEdit();clearAll();state.joints=model.joints;state.links=model.links;state.motors=model.motors;traceJoint(state.joints[q.traceIndex]);state.target=q;state.gravity=false;state.showTrace=true;state.showTarget=true;$("#tTrace").checked=true;$("#engTarget").checked=true;syncSettings();snapshot(true,true);state.solveMode=q.control?'双电机协同解析':'解析运动学';sampleTrace();renderProps();closeAllOverlays();$("#engPanel").classList.add('open');fitView();state.showDimensions=$("#engDim").checked;state.running=true;updatePlayIcon();updateEngineering(performance.now(),true);toast(q.max<=tol+1e-9?'机构已复验并开始运行':'超差近似方案已应用',q.max<=tol+1e-9?'ok':'err');
+ }catch(e){$("#synStatus").textContent='应用失败：'+e.message;toast(e.message,'err');}};
+
+/* ================= 速度曲线面板 ================= */
+$("#chartBox").classList.add("open");if(innerWidth<=860){$("#chartInner").style.display="none";$("#chartToggle").textContent="▸";}
+$("#chartHead").onclick=()=>{
+  const inner=$("#chartInner"),open=inner.style.display!=="none";
+  inner.style.display=open?"none":"block";
+  $("#chartToggle").textContent=open?"▸":"▾";
+  if(!open)requestAnimationFrame(sizeChart);
+};
+
+/* ================= 主循环 ================= */
+let lastT=performance.now(),acc=0;
+function loop(t){const dt=clamp((t-lastT)/1000,0,.05);lastT=t;
+ if(state.running&&state.joints.length&&!state.drag&&!state.linkPending&&!document.querySelector(".overlay.open")){
+  acc+=dt*state.speedScale;const n=Math.min(60,Math.floor(acc/SIM_DT));acc-=n*SIM_DT;let maxV=0;for(let i=0;i<n;i++){const r=stepAccurate();maxV=Math.max(maxV,r);if(!Number.isFinite(r))break;}if(n)sampleFrame();
+  const tolerance=Math.max(1e-5,Math.max(0,...state.links.map(l=>l.len))*.015);if(maxV>tolerance){state.jamFrames++;if(state.jamFrames>30){pauseEdit();toast("约束残差过大，已自动暂停；检查装配或过约束","err");state.jamFrames=0;}}else state.jamFrames=0;
+ }else acc=0;draw();updateEngineering(t);requestAnimationFrame(loop);}
+/* ================= 工程求解、历史与数据 ================= */
+const TAU6=Math.PI*2;
+const findRod=(links,a,b)=>links.find(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a));
+const wrapAngle=a=>((a%TAU6)+TAU6)%TAU6;
+function constraintResidual(joints,links){let r=0;for(const l of links)r=Math.max(r,Math.abs(dist(l.a,l.b)-l.len));for(const j of joints)if(j.sl&&!j.fx)r=Math.max(r,Math.abs((j.x-j.sl.ox)*j.sl.dy-(j.y-j.sl.oy)*j.sl.dx));return r;}
+function advanceMotor(m,dt){if(m.range){const [lo,hi]=m.range,span=hi-lo;if(span<=0)return;const u=m.dir===-1?2*span-(m.ang-lo):m.ang-lo;const v=((u+Math.abs(m.speed)*dt)%(2*span)+2*span)%(2*span);m.ang=lo+(v<=span?v:2*span-v);m.dir=v<span?1:-1;}else m.ang=wrapAngle(m.ang+m.speed*dt);}
+function lineCircle(j,center,r){const {dx,dy,ox,oy}=j.sl,tx=center.x-ox,ty=center.y-oy,t=tx*dx+ty*dy,n=tx*dy-ty*dx,h2=r*r-n*n;if(h2< -1e-10*Math.max(1,r*r))return [];const h=Math.sqrt(Math.max(0,h2));return [t+h,t-h].map(u=>({x:ox+dx*u,y:oy+dy*u}));}
+// Exact position solve for a single driven graph of circle/line intersections.
+
+function trammelPose(joints,links,m){
+ const tr=m.trammel,o=joints[m.hub],c=joints[m.tgt],a=joints[tr.a],b=joints[tr.b],p=joints[tr.p],r=findRod(links,o,c);
+ if(joints.length!==5||!o?.fx||!r||!a?.sl||!b?.sl||!p||!Number.isFinite(tr.t)||tr.t<=0||tr.t>=1)return {kind:'blocked'};
+ const points=joints.map(j=>({x:j.x,y:j.y})),C={x:o.x+r.len*Math.cos(m.ang),y:o.y+r.len*Math.sin(m.ang)};
+ const project=sl=>{const u=2*((C.x-o.x)*sl.dx+(C.y-o.y)*sl.dy);return{x:o.x+u*sl.dx,y:o.y+u*sl.dy};};
+ const A=project(a.sl),B=project(b.sl),P={x:A.x+(B.x-A.x)*tr.t,y:A.y+(B.y-A.y)*tr.t};points[m.tgt]=C;points[tr.a]=A;points[tr.b]=B;points[tr.p]=P;
+ const idx=new Map(joints.map((j,i)=>[j,i])),eps=Math.max(1e-10,r.len*1e-7);
+ if(Math.abs(a.sl.dx*b.sl.dx+a.sl.dy*b.sl.dy)>1e-7||[a,b].some(j=>Math.abs((o.x-j.sl.ox)*j.sl.dy-(o.y-j.sl.oy)*j.sl.dx)>eps)||links.some(l=>Math.abs(dist(points[idx.get(l.a)],points[idx.get(l.b)])-l.len)>eps))return {kind:'blocked'};
+ return {kind:'exact',points};
+}
+const pathCache=new WeakMap();
+function controlTable(target){let table=pathCache.get(target);if(!table){table=makePathTable(target.target);pathCache.set(target,table);}return table;}
+function controlledPose(model,phase){const {joints,links,motors,target}=model,c=target.control;
+ if(!c||c.kind!=='fivebar'||joints.length!==5||motors.length!==2)return null;
+ const [o,q,a,b,p]=joints,r1=findRod(links,o,a),l1=findRod(links,a,p),r2=findRod(links,q,b),l2=findRod(links,b,p),base=findRod(links,o,q);
+ if(!r1||!l1||!r2||!l2||!base||links.length!==5||!o.fx||!q.fx||a.fx||b.fx||p.fx||a.sl||b.sl||p.sl||motors[0].hub!==0||motors[0].tgt!==2||motors[1].hub!==1||motors[1].tgt!==3)return null;
+ const wanted=atFraction(controlTable(target),phaseFraction(phase,target.closed)),f=fiveIK(o,q,r1.len,l1.len,r2.len,l2.len,wanted,c.signs,c.assembly);
+ if(!f||f.margin<8||Math.abs(dist(o,q)-base.len)>Math.max(1e-9,base.len*1e-7))return null;return f;
+}
+function scanMechanism(model,N=1440){
+ const {joints,links,motors,target}=model,m=motors[0];if(!m)throw Error('没有驱动');
+ if(target?.control){const c=target.control,table=controlTable(target),phases=Array.from({length:N+1},(_,i)=>i/N);if(table.total<=0)throw Error('路径长度无效');
+  // Include every polyline vertex, so the validation cannot miss a sharp corner.
+  for(const d of table.lengths){const f=d/table.total;if(target.closed)phases.push(f);else{const a=Math.acos(clamp(1-2*f,-1,1))/TAU6;phases.push(a,1-a);}}
+  phases.sort((a,b)=>a-b);const unique=phases.filter((x,i)=>!i||x-phases[i-1]>1e-12),frames=[],angles=[],allAngles=[];let minMu=90;
+  for(const phase of unique){const f=controlledPose(model,phase);if(!f)throw Error('双电机路径存在不可达或奇异位置');frames.push(f.points);angles.push(f.angles[0]);allAngles.push(f.angles);minMu=Math.min(minMu,f.margin);}
+  for(let i=1;i<allAngles.length;i++)for(let j=0;j<2;j++){const prev=allAngles[i-1][j],v=allAngles[i][j];allAngles[i][j]=prev+Math.atan2(Math.sin(v-prev),Math.cos(v-prev));}return {frames,angles:allAngles.map(a=>a[0]),allAngles,times:unique.map(p=>p*c.period),N:frames.length-1,period:c.period,minMu};
+ }
+ if(motors.length!==1)throw Error('需要单电机或双电机协同解析机构');
+ const span=m.range?m.range[1]-m.range[0]:TAU6,slider=joints.find(j=>j.sl),canonical=slider?Math.atan2(slider.sl.dy,slider.sl.dx):0,start=m.range?m.range[0]:((slider||joints.length===2)?m.ang+Math.atan2(Math.sin(canonical-m.ang),Math.cos(canonical-m.ang)):m.ang),sgn=m.range?1:(Math.sign(m.speed)||1),period=(m.range?2*span:span)/(Math.abs(m.speed)||2.4),delta=start-m.ang;
+ let ref=joints;for(let i=1,n=Math.max(1,Math.ceil(Math.abs(delta)/.015));i<=n;i++){const f=solveExact(joints,links,[{...m,ang:m.ang+delta*i/n}],ref);if(f.kind!=='exact')throw Error('无法移动至周期起点');ref=f.points;}
+ N=Math.max(N,2880);const angles=[],frames=[];for(let i=0;i<=N;i++){const f=i/N,ang=m.range?start+span*(f<=.5?2*f:2*(1-f)):start+sgn*span*f;const p=solveExact(joints,links,[{...m,ang}],ref);if(p.kind!=='exact')throw Error('周期中存在无法装配的位置');ref=p.points;angles.push(ang);frames.push(ref);}
+ if(frames[0].some((p,i)=>dist(p,frames.at(-1)[i])>Math.max(1e-9,Math.max(...links.map(l=>l.len))*1e-7)))throw Error('一个周期后未回到相同装配分支');
+ return {frames,angles,allAngles:angles.map(x=>[x]),times:angles.map((_,i)=>period*i/N),N,period,modelRange:!!m.range};
+}
+function appendSolvedTrace(points){for(const [j,path] of state.traces){const i=state.joints.indexOf(j),p=points[i];if(p&&(!path.length||dist(path.at(-1),p)>1e-10))path.push({x:p.x,y:p.y});}}
+function sampleMotorEvents(m,old,oldDir,dt){const angles=[];if(m.range){const [lo,hi]=m.range,span=hi-lo,dir=oldDir===-1?-1:1,travel=Math.abs(m.speed)*dt;let until=dir===1?hi-old:old-lo,sgn=dir;for(let i=0;i<16&&until<travel-1e-12;i++,until+=span,sgn=-sgn)if(until>1e-12)angles.push(sgn===1?hi:lo);}
+ else if(Math.abs(m.speed)>0){const sl=state.joints.find(j=>j.sl),angle=sl?Math.atan2(sl.sl.dy,sl.sl.dx):null;if(angle!==null||state.joints.length===2){const base=angle??0,end=old+m.speed*dt,lo=Math.min(old,end),hi=Math.max(old,end),step=m.trammel||state.joints.length===2?Math.PI/2:Math.PI;for(let i=Math.ceil((lo-base)/step);i<=Math.floor((hi-base)/step);i++){const a=base+i*step;if(a>lo+1e-12&&a<hi-1e-12)angles.push(a);}if(m.speed<0)angles.reverse();}}
+ let ref=state.joints;for(const ang of angles){const f=solveExact(state.joints,state.links,[{...m,ang}],ref);if(f.kind==="exact"){appendSolvedTrace(f.points);ref=f.points;}}}
+function sampleTrace(){for(const [j,path] of state.traces){const last=path.at(-1);if(!last||dist(last,j)>1e-10){path.push({x:j.x,y:j.y});if(path.length>24000)path.splice(0,path.length-24000);}}}
+const vertexCache=new WeakMap();
+function sampleCrossedVertices(oldPhase,newPhase){const q=state.target,t=controlTable(q),path=state.traces.get(state.joints[q.traceIndex]);if(!path)return;
+ let phases=vertexCache.get(q);if(!phases){phases=[];for(const d of t.lengths){const f=d/t.total;if(q.closed)phases.push(f);else{const a=Math.acos(clamp(1-2*f,-1,1))/TAU6;phases.push(a,1-a);}}phases.sort((a,b)=>a-b);phases=phases.filter((v,i)=>!i||v-phases[i-1]>1e-12);vertexCache.set(q,phases);}
+ for(const shift of [0,1]){let lo=0,hi=phases.length;while(lo<hi){const m=(lo+hi)>>1;if(phases[m]+shift<=oldPhase+1e-12)lo=m+1;else hi=m;}for(let i=lo;i<phases.length&&phases[i]+shift<newPhase-1e-12;i++){const f=controlledPose(state,phases[i]+shift);if(f){const p=f.points[q.traceIndex];if(!path.length||dist(path.at(-1),p)>1e-10)path.push({...p});}}}
+}
+function solveExact(joints,links,motors,reference=joints){
+  if(motors.length!==1||!joints.length)return {kind:"fallback"};
+  const m=motors[0];if(m.trammel)return trammelPose(joints,links,m);const h=joints[m.hub],t=joints[m.tgt],rod=findRod(links,h,t);if(!h||!t||!h.fx||t.fx||t.sl||!rod)return {kind:"fallback"};
+  const idx=new Map(joints.map((j,i)=>[j,i])),adj=joints.map(()=>[]),known=new Set();
+  for(const l of links){const a=idx.get(l.a),b=idx.get(l.b);adj[a].push([b,l.len]);adj[b].push([a,l.len]);}
+  joints.forEach((j,i)=>{if(j.fx)known.add(i);});known.add(m.tgt);
+  // Determine graph solvability independently of the current geometry.
+  const recipe=[];let progress=true;
+  while(progress){progress=false;for(let i=0;i<joints.length;i++){if(known.has(i))continue;const ns=adj[i].filter(([k])=>known.has(k));if(ns.length>=(joints[i].sl?1:2)){recipe.push([i,ns]);known.add(i);progress=true;}}}
+  if(known.size!==joints.length)return {kind:"fallback"};
+  const points=joints.map(j=>j.fx?{x:j.x,y:j.y}:null);points[m.tgt]={x:h.x+rod.len*Math.cos(m.ang),y:h.y+rod.len*Math.sin(m.ang)};
+  const tolerance=Math.max(1e-9,Math.max(0,...links.map(l=>l.len))*1e-7);
+  for(const [i,ns] of recipe){let candidates=[];if(joints[i].sl){const [a,r]=ns[0],sl=joints[i].sl;candidates=lineCircle(joints[i],points[a],r);const s=(reference[i].x-reference[a].x)*sl.dx+(reference[i].y-reference[a].y)*sl.dy;if(Math.abs(s)>r*1e-8){const same=candidates.filter(p=>((p.x-points[a].x)*sl.dx+(p.y-points[a].y)*sl.dy)*s>=-r*r*1e-10);if(same.length)candidates=same;}}else{const [a,r]=ns[0];for(const [b,q] of ns.slice(1)){if(dist(points[a],points[b])<1e-11)continue;const branch=cross3(reference[a],reference[b],reference[i]),scale=Math.max(r,q,dist(reference[a],reference[b]));if(Math.abs(branch)>scale*scale*1e-9){const p=circleInt(points[a],r,points[b],q,Math.sign(branch));candidates=p?[p]:[];}else candidates=[circleInt(points[a],r,points[b],q,1),circleInt(points[a],r,points[b],q,-1)].filter(Boolean);break;}}
+    candidates=candidates.filter(p=>ns.every(([k,r])=>Math.abs(dist(p,points[k])-r)<=tolerance));if(!candidates.length)return {kind:"blocked"};candidates.sort((a,b)=>dist(a,reference[i])-dist(b,reference[i]));points[i]=candidates[0];}
+  for(const l of links){if(Math.abs(dist(points[idx.get(l.a)],points[idx.get(l.b)])-l.len)>tolerance)return {kind:"blocked"};}return {kind:"exact",points};
+}
+function pauseEdit(){state.running=false;updatePlayIcon();}
+function clearSamples(){state.traces.forEach(a=>a.length=0);chartBuf.length=0;legendCount=-1;}
+function stepAccurate(){const speed=Math.max(0,...state.motors.map(m=>Math.abs(m.speed))),n=state.target&&!state.target.control?Math.min(64,Math.max(1,Math.ceil(speed*SIM_DT/Math.max(1e-7,Math.min(.004,state.motors[0]?.range?(state.motors[0].range[1]-state.motors[0].range[0])/4:.004))))):1;let r=0;for(let i=0;i<n;i++){r=Math.max(r,simStep(SIM_DT/n));if(!Number.isFinite(r))break;}return r;}
+function sampleFrame(){sampleTrace();pushChart();}
+function normalizeStructure(){state.motors=state.motors.filter(m=>{const h=state.joints[m.hub],t=state.joints[m.tgt];return h&&t&&h.fx&&!t.fx&&!t.sl&&findRod(state.links,h,t);});for(const l of state.links)if(l.a.fx&&l.b.fx)l.len=dist(l.a,l.b);for(const m of state.motors){const h=state.joints[m.hub],t=state.joints[m.tgt];m.ang=Math.atan2(t.y-h.y,t.x-h.x);if(m.range){const [lo,hi]=m.range;let a=m.ang+TAU6*Math.round(((lo+hi)/2-m.ang)/TAU6);if(a<lo-1e-7||a>hi+1e-7){delete m.range;delete m.dir;}else m.ang=clamp(a,lo,hi);}}for(const j of state.joints){j.px=j.x;j.py=j.y;j.vx=j.vy=0;}}
+const history6={undo:[],redo:[],current:null};
+function updateHistoryButtons(){$("#btnUndo").disabled=!history6.undo.length;$("#btnRedo").disabled=!history6.redo.length;}
+function commitEdit(keepTarget=false,preserveStructure=false){if(!keepTarget){if(state.target){pauseEdit();toast("结构已修改，原轨迹复验结果已失效；请重新合成或校验", "err");}if(state.target?.control){for(const m of state.motors)m.speed=0;}state.target=null;for(const m of state.motors)delete m.trammel;}if(!preserveStructure)normalizeStructure();clearSamples();state.simTime=0;state.residual=constraintResidual(state.joints,state.links);state.solveMode="待求解";const d=exportData();if(history6.current&&JSON.stringify(history6.current)!==JSON.stringify(d)){history6.undo.push(history6.current);if(history6.undo.length>80)history6.undo.shift();history6.redo=[];}history6.current=d;state.snapInitial=JSON.parse(JSON.stringify(d));updateHistoryButtons();}
+function snapshot(keepTarget=false,preserveStructure=false){commitEdit(keepTarget,preserveStructure);}
+function undoEdit(){if(!history6.undo.length)return;history6.redo.push(history6.current);const d=history6.undo.pop();history6.current=d;importData(d,true,true);updateHistoryButtons();toast("已撤销结构编辑","ok");}
+function redoEdit(){if(!history6.redo.length)return;history6.undo.push(history6.current);const d=history6.redo.pop();history6.current=d;importData(d,true,true);updateHistoryButtons();toast("已重做结构编辑","ok");}
+function syncSettings(){$("#ratio").value=state.speedScale*100;$("#ratioVal").textContent="×"+state.speedScale.toFixed(2);$("#tGravity").checked=state.gravity;document.querySelectorAll("#dampSeg button").forEach(b=>b.classList.toggle("on",Math.abs(+b.dataset.d-state.damping)<1e-8));}
+function validateData(data){
+  const fail=msg=>{throw new Error(msg)},num=(v,name,min=-1e5,max=1e5)=>{if(typeof v!=="number"||!Number.isFinite(v)||v<min||v>max)fail(name+" 无效");return v;};
+  if(!data||!Array.isArray(data.joints)||!Array.isArray(data.links)||data.joints.length>500||data.links.length>1200)fail("机构格式或规模无效");
+  const ids=new Set(),joints=data.joints.map((v,i)=>{if(!v||typeof v!=="object")fail("铰点无效");const j=J(num(v.x,"X"),num(v.y,"Y"),!!v.fx);if(typeof v.uid==="string"&&v.uid.length<=100&&!ids.has(v.uid))j.uid=v.uid;ids.add(j.uid);if(v.sl){if(j.fx)fail("固定点不能带导轨");const dx=num(v.sl.dx,"导轨方向"),dy=num(v.sl.dy,"导轨方向"),n=Math.hypot(dx,dy);if(n<1e-12)fail("导轨方向为零");j.sl={dx:dx/n,dy:dy/n,ox:num(v.sl.ox,"导轨原点"),oy:num(v.sl.oy,"导轨原点")};}return j;});
+  const index=(v,name)=>{if(!Number.isInteger(v)||v<0||v>=joints.length)fail(name+" 索引无效");return v;},edges=new Set();
+  const links=data.links.map(v=>{if(!v)fail("连杆无效");const a=index(v.a,"连杆"),b=index(v.b,"连杆"),key=[a,b].sort((x,y)=>x-y).join(":");if(a===b||edges.has(key))fail("重复或自连接杆");edges.add(key);const l=L(joints[a],joints[b],!!v.ghost);l.len=num(v.len??l.len,"杆长",1e-8,2e5);return l;});
+  if(data.motors!=null&&!Array.isArray(data.motors))fail("电机格式无效");const hubs=new Set(),tgts=new Set();
+  const motors=(data.motors||[]).map(v=>{if(!v)fail("电机无效");const hub=index(v.hub,"电机支座"),tgt=index(v.tgt,"电机驱动点");if(!joints[hub].fx||joints[tgt].fx||joints[tgt].sl||!findRod(links,joints[hub],joints[tgt])||hubs.has(hub)||tgts.has(tgt))fail("电机连接无效或重复");hubs.add(hub);tgts.add(tgt);const m={hub,tgt,speed:num(v.speed??2.4,"转速",-20,20),ang:Math.atan2(joints[tgt].y-joints[hub].y,joints[tgt].x-joints[hub].x)};if(v.range){if(!Array.isArray(v.range)||v.range.length!==2)fail("往复角范围无效");const lo=num(v.range[0],"起始角",-20,20),hi=num(v.range[1],"结束角",-20,20);if(hi<=lo||hi-lo>TAU6+1e-7)fail("往复角范围无效");m.range=[lo,hi];m.ang=num(v.ang??lo,"输入角",lo-1e-7,hi+1e-7);m.dir=v.dir===-1?-1:1;}else if(typeof v.ang==="number"&&Number.isFinite(v.ang))m.ang=wrapAngle(v.ang);if(v.trammel){const tr=v.trammel,a=index(tr.a,"椭圆滑块"),b=index(tr.b,"椭圆滑块"),p=index(tr.p,"椭圆输出点"),t=num(tr.t,"椭圆点比例",1e-9,1-1e-9);if(new Set([hub,tgt,a,b,p]).size!==5||!joints[a].sl||!joints[b].sl||joints[p].fx||joints[p].sl)fail("椭圆机构配置无效");m.trammel={a,b,p,t};}return m;});
+  let traces=[];if(data.traces!=null){if(!Array.isArray(data.traces))fail("轨迹索引无效");traces=[...new Set(data.traces.map(v=>index(v,"轨迹")))];}else if(joints.length){const candidates=joints.map((j,i)=>[j,i]).filter(([j])=>!j.fx&&(j.sl||links.filter(l=>l.ghost&&(l.a===j||l.b===j)).length>=2));traces=candidates.map(([,i])=>i);}
+  let target=null;if(data.target){const t=data.target;const points=(a,limit=4000)=>{if(!Array.isArray(a)||a.length<2||a.length>limit)fail("目标轨迹无效");return a.map(p=>({x:num(p.x,"轨迹 X"),y:num(p.y,"轨迹 Y")}));};target={target:points(t.target),predicted:points(t.predicted,15000),rms:num(t.rms,"RMS",0,2e5),max:num(t.max,"最大误差",0,2e5),tol:num(t.tol,"公差",0,2e5),type:String(t.type||"四连杆").slice(0,40),closed:!!t.closed,maxRod:t.maxRod==null?null:num(t.maxRod,"最大杆长",0,2e8),minMu:t.minMu==null?null:num(t.minMu,"最小传动角",0,90),traceIndex:t.traceIndex==null?(traces[0]??null):index(t.traceIndex,"输出点"),control:null};if(t.control){const c=t.control;if(c.kind!=="fivebar"||!Array.isArray(c.signs)||c.signs.length!==2||!c.signs.every(x=>x===1||x===-1)||(c.assembly!==1&&c.assembly!==-1)||target.traceIndex!==4||motors.length!==2||makePathTable(target.target).total<=1e-10||target.closed&&dist(target.target[0],target.target.at(-1))>1e-8)fail("双电机路径控制无效");target.control={kind:"fivebar",signs:c.signs.slice(),assembly:c.assembly,phase:num(c.phase,"路径相位",0,1)%1,period:num(c.period,"运行周期",1,120)};if(!controlledPose({joints,links,motors,target},target.control.phase))fail("双电机装配校验失败");}}
+  const v=data.settings||{},settings={speedScale:num(v.speedScale??1,"倍率",.1,3),gravity:!!v.gravity,damping:num(v.damping??.9985,"阻尼",.9,1)};if(target&&target.traceIndex==null)fail("旧版存档缺少轨迹输出点，无法复验；请在原版标记输出点后重新保存");const model={joints,links,motors,target};if(motors.some(m=>m.trammel)&&solveExact(joints,links,motors).kind!=="exact")fail("椭圆机构约束不一致");if(target&&target.traceIndex!=null){const scan=scanMechanism(model,1440);const actual=scan.frames.map(f=>f[target.traceIndex]),err=measuredErrors(target,scan);target.predicted=actual;target.rms=err.rms;target.max=err.max;target.motionBounds=pathBounds(scan.frames.flat());if(target.control){const f=controlledPose(model,target.control.phase);f.points.forEach((p,i)=>{const j=joints[i];j.x=j.px=p.x;j.y=j.py=p.y;});motors.forEach((m,i)=>m.ang=f.angles[i]);target.minMu=scan.minMu;}target.maxRod=Math.max(0,...links.map(l=>l.len))*1000;}return {joints,links,motors,traces,target,settings};
+}
+state.showDimensions=false;state.showTarget=true;state.simTime=0;state.residual=0;state.solveMode="—";
+$("#btnUndo").onclick=undoEdit;$("#btnRedo").onclick=redoEdit;
+$("#btnEng").onclick=()=>{$("#engPanel").classList.toggle("open");if($("#engPanel").classList.contains("open")){state.showDimensions=$("#engDim").checked;updateEngineering(performance.now(),true);}};
+$("#engFitPath").onclick=()=>{if(!state.target){toast("尚无合成目标轨迹","err");return;}fitView(true);};
+$("#engClose").onclick=()=>$("#engPanel").classList.remove("open");$("#engDim").onchange=e=>state.showDimensions=e.target.checked;$("#engTarget").onchange=e=>state.showTarget=e.target.checked;$("#engClearTrace").onclick=()=>{clearSamples();toast("已清空记录","ok");};
+let engLast=-1000;function updateEngineering(t,force=false){if(!$("#engPanel").classList.contains("open")||(!force&&t-engLast<180))return;engLast=t;const m=state.motors[0],res=constraintResidual(state.joints,state.links);$("#engMode").textContent=state.solveMode;$("#engResidual").textContent=(res*1000).toPrecision(3)+" mm";$("#engCount").textContent=state.joints.length+" / "+state.links.length;$("#engTime").textContent=(state.simTime||0).toFixed(2);if(document.activeElement!==$("#engAngle"))$("#engAngle").value=m?(m.ang*180/Math.PI).toFixed(2):"";$("#engSetAngle").disabled=state.motors.length!==1;$("#engStepAngle").disabled=state.motors.length!==1;$("#engNote").textContent=m&&m.range?"往复范围 "+m.range.map(a=>(a*180/Math.PI).toFixed(1)+"°").join(" 至 ")+"；解析机构忽略重力与阻尼。":"解析机构忽略重力、阻尼；PBD 是几何近似，不用于载荷/强度计算。";const q=state.target,dual=!!q?.control;$("#engTraceLegend").style.display=q?"flex":"none";$("#engPeriodRow").style.display=dual?"flex":"none";if(dual&&document.activeElement!==$("#engPeriod"))$("#engPeriod").value=q.control.period;$("#engVerify").disabled=!q;$("#engLive").textContent=q?`实际记录 ${state.traces.get(state.joints[q.traceIndex])?.length||0} 点${dual?` · 双驱动路径进度 ${(q.control.phase*100).toFixed(1)}%` : ""}`:"";if(dual)$("#engNote").textContent="双电机五杆：按路径相位协调逆解，再独立正解输出；尖角不代表真实可瞬时转向。";$("#engFit").textContent=q?`${q.type}${q.maxRod!=null?` · 最长杆 ${q.maxRod.toFixed(1)} mm`:""}${q.minMu!=null?` · ${q.control?"最小奇异裕度":"最小传动角"} ${q.minMu.toFixed(1)}°`:""} · RMS ${(q.rms*1000).toFixed(3)} mm · 最大偏差 ${(q.max*1000).toFixed(4)} mm · ${q.max<=q.tol+1e-9?"满足设定公差":"超出设定公差"}`:"";$("#engRows").innerHTML=state.links.map((l,i)=>`<tr><td>L${i+1} ${l.ghost?"锁边":""}</td><td>${(l.len*1000).toFixed(3)}</td><td>${((dist(l.a,l.b)-l.len)*1000).toFixed(4)}</td></tr>`).join("");}
+function setAngle(deg){if(state.motors.length!==1||!Number.isFinite(deg)||Math.abs(deg)>1e7){toast("输入角度无效","err");return false;}pauseEdit();const m=state.motors[0],target=deg*Math.PI/180,old=m.ang;if(m.range&&(target<m.range[0]-1e-8||target>m.range[1]+1e-8)){toast("角度超出往复驱动范围","err");return false;}const a=m.range?clamp(target,...m.range):wrapAngle(target),delta=m.range?a-old:Math.atan2(Math.sin(a-old),Math.cos(a-old)),n=Math.max(1,Math.ceil(Math.abs(delta)/(.025)));let ref=state.joints;for(let i=1;i<=n;i++){const r=solveExact(state.joints,state.links,[{...m,ang:old+delta*i/n}],ref);if(r.kind!=="exact"){toast("无法解析定位；检查结构或装配范围","err");return false;}ref=r.points;}m.ang=a;ref.forEach((p,i)=>{const j=state.joints[i];j.x=j.px=p.x;j.y=j.py=p.y;j.vx=j.vy=0;});state.solveMode="解析运动学";state.residual=constraintResidual(state.joints,state.links);clearSamples();sampleFrame();renderProps();updateEngineering(performance.now(),true);return true;}
+$("#engSetAngle").onclick=()=>{const v=$("#engAngle").value;if(v.trim()!=="")setAngle(Number(v));};$("#engStepAngle").onclick=()=>{const m=state.motors[0],step=Number($("#engStepSize").value);if(!m||!(step>=.1&&step<=30)){toast("步进角需在 0.1–30°","err");return;}const a=m.ang+step*Math.PI/180;setAngle((m.range?Math.min(a,m.range[1]):a)*180/Math.PI);};
+function downloadText(name,content,type){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$("#engCSV").onclick=()=>{const f=x=>Number(x).toFixed(6);const rows=["link,joint_a,joint_b,design_length_mm,current_length_mm,error_mm,auxiliary_constraint",...state.links.map((l,i)=>[`L${i+1}`,`J${state.joints.indexOf(l.a)+1}`,`J${state.joints.indexOf(l.b)+1}`,f(l.len*1000),f(dist(l.a,l.b)*1000),f((dist(l.a,l.b)-l.len)*1000),l.ghost?1:0].join(","))];downloadText("linkage-dimensions.csv",rows.join("\r\n"),"text/csv;charset=utf-8");};
+
+function cycleData(){if(!state.target?.control&&(!state.motors.length||Math.abs(state.motors[0].speed)<1e-10))throw Error('需要非零转速；零速机构没有实际运动周期');return scanMechanism(state,1440);}
+$("#engPathCSV").onclick=()=>{try{const {angles,allAngles,frames,times,N,period}=cycleData(),ids=state.traces.size?[...state.traces.keys()].map(j=>state.joints.indexOf(j)):state.joints.map((_,i)=>i),dual=state.target?.control,rows=[`time_s,input_angle_deg,${dual?'motor2_angle_deg,':''}joint,x_mm,y_mm,vx_mm_s,vy_mm_s,speed_mm_s`];for(let k=0;k<=N;k++){const before=k===0?N-1:k-1,after=k===N?1:k+1,dt=(k===0||k===N?times[1]+period-times[N-1]:times[after]-times[before]);for(const i of ids){const p=frames[k][i],vx=dt?(frames[after][i].x-frames[before][i].x)/dt:0,vy=dt?(frames[after][i].y-frames[before][i].y)/dt:0;rows.push([times[k],angles[k]*180/Math.PI,...(dual?[allAngles[k][1]*180/Math.PI]:[]),`J${i+1}`,p.x*1000,p.y*1000,vx*1000,vy*1000,Math.hypot(vx,vy)*1000].map(x=>typeof x==='number'?x.toFixed(6):x).join(','));}}downloadText('linkage-cycle.csv',rows.join('\r\n'),'text/csv;charset=utf-8');}catch(e){toast(e.message,'err');}};
+$("#engVerify").onclick=()=>{if(!state.target||state.target.traceIndex==null){toast('请先生成带目标轨迹的机构','err');return;}try{const q=state.target,scan=scanMechanism(state,1440),actual=scan.frames.map(f=>f[q.traceIndex]),e=measuredErrors(q,scan);q.predicted=actual;q.rms=e.rms;q.max=e.max;if(q.control)q.minMu=scan.minMu;pauseEdit();updateEngineering(performance.now(),true);$("#engLive").textContent=`完整复验 ${actual.length} 个构型，最大误差 ${(e.max*1000).toFixed(4)} mm`;fitView(true);toast(e.max<=q.tol+1e-9?'完整运动学复验通过':'实际轨迹超出公差',e.max<=q.tol+1e-9?'ok':'err');}catch(e){toast(e.message,'err');}};
+$("#engPeriodSet").onclick=()=>{const c=state.target?.control,v=Number($("#engPeriod").value);if(!c||!Number.isFinite(v)||v<1||v>120){toast('周期需为 1–120 秒','err');return;}pauseEdit();c.period=v;snapshot(true,true);toast('已设置双电机协调周期','ok');};
+
+$("#engSVG").onclick=()=>{if(!state.joints.length){toast("画布为空","err");return;}const xs=state.joints.map(j=>j.x*1000),ys=state.joints.map(j=>j.y*1000),p=20,x=Math.min(...xs)-p,y=Math.min(...ys)-p,w=Math.max(...xs)-x+p,h=Math.max(...ys)-y+p;const f=v=>(v*1000).toFixed(5);let svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}mm" height="${h}mm"><title>Linkage schematic · mm</title><g fill="none" stroke="#18304b" stroke-width="1.5">`;for(const l of state.links)svg+=`<line x1="${f(l.a.x)}" y1="${f(l.a.y)}" x2="${f(l.b.x)}" y2="${f(l.b.y)}"${l.ghost?' stroke-dasharray="3 2"':''}/>`;svg+='</g><g stroke="#18304b" stroke-width=".8">';state.joints.forEach(j=>svg+=`<circle cx="${f(j.x)}" cy="${f(j.y)}" r="2" fill="${j.fx?"#ffb454":"white"}"/>`);svg+='</g><g font-family="sans-serif" font-size="4" fill="#18304b">';state.joints.forEach((j,i)=>svg+=`<text x="${j.x*1000+3}" y="${j.y*1000-3}">J${i+1}</text>`);state.links.forEach((l,i)=>svg+=`<text x="${(l.a.x+l.b.x)*500}" y="${(l.a.y+l.b.y)*500-3}">L${i+1} ${(l.len*1000).toFixed(2)} mm</text>`);downloadText("linkage-pose.svg",svg+"</g></svg>","image/svg+xml");};
+// Actual UI heights prevent mobile overlay collisions.
+if(typeof ResizeObserver!=="undefined"){const ro=new ResizeObserver(()=>{document.documentElement.style.setProperty("--topbar-h",$(".topbar").getBoundingClientRect().height+"px");document.documentElement.style.setProperty("--hud-h",$(".hud").getBoundingClientRect().height+"px");});ro.observe($(".topbar"));ro.observe($(".hud"));}
+// Keep current target when only display/drive speed settings change.
+const oldLoadPreset=loadPreset;loadPreset=function(name){pauseEdit();oldLoadPreset(name);};
+
+/* ================= 启动 ================= */
+resize();
+loadPreset("fourbar");
+state.running=true;
+updatePlayIcon();
+requestAnimationFrame(loop);
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
