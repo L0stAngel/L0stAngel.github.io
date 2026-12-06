@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4轮82mm车载迫击炮发射动力学与蒙特卡洛可靠性分配平台</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .math-inline {
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+      font-size: 1.04em;
+      white-space: nowrap;
+    }
+    .math-inline i, .math-block i {
+      font-style: italic;
+    }
+    .math-block {
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+      font-size: 0.94rem;
+      line-height: 1.85;
+      overflow-x: auto;
+      padding: 0.8rem 1.1rem;
+      background: #f8fafc;
+      border-left: 3px solid #2563eb;
+      border-radius: 0.5rem;
+      margin: 0.6rem 0;
+      color: #0f172a;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.18em;
+      font-size: 0.9em;
+      line-height: 1.15;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.2px solid #0f172a;
+      padding: 0 0.22em 0.08em;
+    }
+    .frac > span:last-child {
+      padding: 0.08em 0.22em 0;
+    }
+    .dot-acc {
+      position: relative;
+      display: inline-block;
+      font-style: italic;
+    }
+    .dot-acc::before {
+      content: "·";
+      position: absolute;
+      top: -0.52em;
+      left: 50%;
+      transform: translateX(-50%);
+      font-style: normal;
+      font-weight: 700;
+      font-size: 1.05em;
+    }
+    .ddot-acc {
+      position: relative;
+      display: inline-block;
+      font-style: italic;
+    }
+    .ddot-acc::before {
+      content: "··";
+      position: absolute;
+      top: -0.52em;
+      left: 50%;
+      transform: translateX(-50%);
+      font-style: normal;
+      font-weight: 700;
+      letter-spacing: -0.14em;
+      font-size: 0.95em;
+    }
+    .ode-system {
+      display: flex;
+      align-items: stretch;
+      gap: 0.75rem;
+    }
+    .ode-brace {
+      width: 14px;
+      border-left: 2.5px solid #1e293b;
+      border-top: 2px solid #1e293b;
+      border-bottom: 2px solid #1e293b;
+      border-top-left-radius: 10px;
+      border-bottom-left-radius: 10px;
+      flex-shrink: 0;
+    }
+    .ode-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    input[type="range"] {
+      accent-color: #2563eb;
+    }
+    .section-anchor {
+      scroll-margin-top: 4.75rem;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800 text-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-bold text-sm shrink-0 shadow">82</div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">4轮82mm车载迫击炮发射动力学与可靠性分析平台</h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">全要素无重叠受力/加速度图 · 严格校验牛顿法 ODEs (含 e₁, e₂, h_c) · 蒙特卡洛双层可靠性分配</p>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium shrink-0">
+        <a href="#section-fbd" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">1. 受力与加速度图</a>
+        <a href="#section-nomenclature" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">2. 变量词典</a>
+        <a href="#section-ode" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">3. 牛顿法方程</a>
+        <a href="#section-curves" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">4. 动力学曲线</a>
+        <a href="#section-reliability" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">5. 蒙特卡洛可靠性</a>
+      </nav>
+      <button id="mobileMenuBtn" type="button" class="md:hidden p-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800" aria-label="展开导航菜单">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden border-t border-slate-800 bg-slate-900 px-4 py-2 space-y-1 text-sm">
+      <a href="#section-fbd" class="block px-3 py-2 rounded-md text-slate-300 hover:bg-slate-800 hover:text-white">1. 受力与加速度分析图</a>
+      <a href="#section-nomenclature" class="block px-3 py-2 rounded-md text-slate-300 hover:bg-slate-800 hover:text-white">2. 变量含义总表</a>
+      <a href="#section-ode" class="block px-3 py-2 rounded-md text-slate-300 hover:bg-slate-800 hover:text-white">3. 牛顿法动力学方程</a>
+      <a href="#section-curves" class="block px-3 py-2 rounded-md text-slate-300 hover:bg-slate-800 hover:text-white">4. 动力学响应曲线</a>
+      <a href="#section-reliability" class="block px-3 py-2 rounded-md text-slate-300 hover:bg-slate-800 hover:text-white">5. 蒙特卡洛性能与硬件可靠性</a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+    <!-- Top Summary KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">内弹道峰值合力 <span class="math-inline"><i>F</i><sub>pt,max</sub></span></div>
+        <div id="kpiBreech" class="mt-1 text-lg font-bold text-rose-600 tabular-nums">-- kN</div>
+        <div id="kpiIBSub" class="text-[11px] text-slate-500 mt-0.5">p_max -- MPa · v₀ -- m/s</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">最大驻退阻力 <span class="math-inline"><i>F</i><sub>R,max</sub></span></div>
+        <div id="kpiRecoilForce" class="mt-1 text-lg font-bold text-amber-600 tabular-nums">-- kN</div>
+        <div id="kpiAtten" class="text-[11px] text-slate-400 mt-0.5">削峰率 --%</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">座架传力力矩 <span class="math-inline"><i>M</i><sub>R,max</sub></span></div>
+        <div id="kpiMomentR" class="mt-1 text-lg font-bold text-violet-600 tabular-nums">-- kN·m</div>
+        <div id="kpiEccSub" class="text-[11px] text-slate-400 mt-0.5">F_R·(l₀ − e₂)</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">最大后坐行程 <span class="math-inline"><i>s</i><sub>max</sub></span></div>
+        <div id="kpiStroke" class="mt-1 text-lg font-bold text-blue-600 tabular-nums">-- mm</div>
+        <div id="kpiRecoilVel" class="text-[11px] text-slate-400 mt-0.5">峰值速度 -- m/s</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">车体最大俯仰角 <span class="math-inline"><i>φ</i><sub>max</sub></span></div>
+        <div id="kpiPitch" class="mt-1 text-lg font-bold text-indigo-600 tabular-nums">-- °</div>
+        <div id="kpiVertical" class="text-[11px] text-slate-400 mt-0.5">垂向沉降 -- mm</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">实算性能可靠度 <span class="math-inline"><i>R̂</i><sub>perf</sub></span></div>
+        <div id="kpiPerfRel" class="mt-1 text-lg font-bold text-emerald-600 tabular-nums">--</div>
+        <div id="kpiWheelStatus" class="text-[11px] text-emerald-600 mt-0.5">MCS 无正态假设实算</div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: ILLUSTRATED FORCE & ACCELERATION ANALYSIS DIAGRAMS -->
+    <section id="section-fbd" class="section-anchor bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 mr-2">模块 01</span>
+          <h2 class="inline text-lg font-bold text-slate-900">4轮82mm车载迫击炮发射受力与加速度分析图（整体 + 隔离体视图）</h2>
+          <p class="text-xs text-slate-500 mt-1">形象化绘制发射瞬间火药燃气晕、4×4 战术车体与反后坐双筒结构；采用<strong>实线标力、青色虚线标全部加速度</strong>（<span class="math-inline"><span class="ddot-acc">s</span>, <i>a</i><sub>r,∥</sub>, <span class="ddot-acc">X</span><sub>r</sub>, <span class="ddot-acc">Z</span><sub>r</sub>, <span class="ddot-acc">x</span><sub>v</sub>, <span class="ddot-acc">z</span><sub>v</sub>, <span class="ddot-acc">φ</span></span>），零文字重叠</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg border border-slate-300 bg-white p-0.5 text-xs font-medium">
+            <button id="btnViewWhole" type="button" class="px-3 py-1.5 rounded-md bg-blue-600 text-white transition">整车总体视图</button>
+            <button id="btnViewExploded" type="button" class="px-3 py-1.5 rounded-md text-slate-600 hover:bg-slate-100 transition">隔离体分解视图</button>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg px-3 py-1.5">
+            <span>射角 <span class="math-inline"><i>θ</i></span></span>
+            <input id="fbdAngleQuick" type="range" min="45" max="85" step="1" value="60" class="w-20" />
+            <span id="fbdAngleVal" class="font-bold text-blue-700 w-8 text-right tabular-nums">60°</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6 bg-white space-y-4">
+        <!-- VIEW A: WHOLE VEHICLE ILLUSTRATED FBD (1020x590, wide margins, zero overlaps, all forces + accelerations + h_c) -->
+        <div id="viewWholeContainer" class="w-full overflow-x-auto">
+          <svg id="fbdSvg" viewBox="0 0 1020 590" class="w-full h-auto min-w-[700px] select-none mx-auto max-w-5xl" role="img" aria-label="4轮82毫米车载迫击炮整车总体受力与加速度分析图">
+            <defs>
+              <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f8fbff"/>
+                <stop offset="100%" stop-color="#ffffff"/>
+              </linearGradient>
+              <linearGradient id="chassisGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#dde5ee"/>
+                <stop offset="100%" stop-color="#c3cfdc"/>
+              </linearGradient>
+              <linearGradient id="cabGlass" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#dbeafe"/>
+                <stop offset="100%" stop-color="#93c5fd"/>
+              </linearGradient>
+              <linearGradient id="barrelMetal" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#64748b"/>
+                <stop offset="45%" stop-color="#1e293b"/>
+                <stop offset="100%" stop-color="#334155"/>
+              </linearGradient>
+              <linearGradient id="cradleMetal" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#94a3b8"/>
+                <stop offset="100%" stop-color="#475569"/>
+              </linearGradient>
+              <radialGradient id="muzzleBlast" cx="25%" cy="50%" r="70%">
+                <stop offset="0%" stop-color="#fb923c" stop-opacity="0.72"/>
+                <stop offset="45%" stop-color="#f97316" stop-opacity="0.30"/>
+                <stop offset="100%" stop-color="#fdba74" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="tireGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="58%" stop-color="#1e293b"/>
+                <stop offset="85%" stop-color="#0f172a"/>
+                <stop offset="100%" stop-color="#334155"/>
+              </radialGradient>
+              <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+                <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.09"/>
+              </filter>
+              <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/></marker>
+              <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/></marker>
+              <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/></marker>
+              <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/></marker>
+              <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0891b2"/></marker>
+              <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/></marker>
+              <marker id="arrSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker>
+              <pattern id="groundHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="12" stroke="#cbd5e1" stroke-width="2" />
+              </pattern>
+            </defs>
+
+            <rect x="0" y="0" width="1020" height="590" fill="url(#bgGrad)" rx="12" stroke="#e2e8f0" stroke-width="1.2"/>
+            <g stroke="#f1f5f9" stroke-width="1">
+              <line x1="0" y1="100" x2="1020" y2="100"/><line x1="0" y1="200" x2="1020" y2="200"/>
+              <line x1="0" y1="300" x2="1020" y2="300"/><line x1="0" y1="400" x2="1020" y2="400"/>
+              <line x1="170" y1="0" x2="170" y2="590"/><line x1="340" y1="0" x2="340" y2="590"/>
+              <line x1="510" y1="0" x2="510" y2="590"/><line x1="680" y1="0" x2="680" y2="590"/>
+              <line x1="850" y1="0" x2="850" y2="590"/>
+            </g>
+
+            <!-- Coordinate System Legend (Top-Left) -->
+            <g transform="translate(26, 20)" filter="url(#softShadow)">
+              <rect x="0" y="0" width="196" height="92" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+              <line x1="20" y1="70" x2="76" y2="70" stroke="#334155" stroke-width="2.2" marker-end="url(#arrSlate)"/>
+              <line x1="20" y1="70" x2="20" y2="20" stroke="#334155" stroke-width="2.2" marker-end="url(#arrSlate)"/>
+              <text x="82" y="74" font-size="12" font-weight="700" fill="#1e293b">+X (射击前方)</text>
+              <text x="12" y="14" font-size="12" font-weight="700" fill="#1e293b">+Z</text>
+              <path d="M 48 48 A 19 19 0 0 0 32 33" fill="none" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrPurple)"/>
+              <text x="52" y="42" font-size="11.5" font-weight="700" fill="#6d28d9">+φ (抬头)</text>
+            </g>
+
+            <!-- Recoil Mass & Eccentricity Info Card (Top-Right, completely out of barrel sweep zone!) -->
+            <g transform="translate(684, 20)" filter="url(#softShadow)">
+              <rect x="0" y="0" width="316" height="106" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.3"/>
+              <rect x="0" y="0" width="316" height="24" rx="10" fill="#eff6ff"/>
+              <rect x="0" y="14" width="316" height="10" fill="#eff6ff"/>
+              <text x="12" y="16" font-size="11.5" font-weight="700" fill="#1e3a8a">后坐部分与偏心参数（详图见隔离体视图）</text>
+              <text x="12" y="40" font-size="11" font-weight="700" fill="#0f172a">后坐部分：质量 m_r，惯量 J_r，重力 G_r = m_r g</text>
+              <text id="svgE1Badge" x="12" y="58" font-size="11" font-weight="600" fill="#1d4ed8">e₁ (身管轴线—质心 C_r 距) = 45 mm</text>
+              <text id="svgE2Badge" x="12" y="76" font-size="11" font-weight="600" fill="#b45309">e₂ (身管轴线—驻退阻力 F_R 距) = 140 mm</text>
+              <text id="svgHrcBadge" x="12" y="94" font-size="10.5" font-weight="600" fill="#4f46e5">h_rc = 0.63 m，e_rc = 1.11 m（C_r 相对 C）</text>
+            </g>
+
+            <!-- Ground Surface at y=462 -->
+            <rect x="36" y="462" width="948" height="18" fill="url(#groundHatch)" />
+            <line x1="36" y1="462" x2="984" y2="462" stroke="#334155" stroke-width="2.6" />
+
+            <!-- Chassis & Wheels Group -->
+            <g id="chassisAssembly" filter="url(#softShadow)">
+              <!-- 4x4 Tactical Vehicle Body -->
+              <path d="M 225 344 L 585 344 L 585 262 L 696 262 L 752 310 L 768 344 L 768 376 L 225 376 Z"
+                    fill="url(#chassisGrad)" stroke="#334155" stroke-width="2.2" stroke-linejoin="round"/>
+              <!-- Front Bumper & Headlight -->
+              <rect x="760" y="346" width="14" height="24" rx="3" fill="#334155"/>
+              <rect x="752" y="316" width="12" height="10" rx="2" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+              <!-- Cab Window & Door Details -->
+              <polygon points="602,274 686,274 726,310 602,310" fill="url(#cabGlass)" stroke="#64748b" stroke-width="1.5"/>
+              <line x1="688" y1="310" x2="688" y2="374" stroke="#94a3b8" stroke-width="1.2"/>
+              <rect x="652" y="322" width="16" height="4" rx="2" fill="#475569"/>
+              <!-- Rear Cargo Bed Side Rail with Ribs -->
+              <rect x="232" y="312" width="346" height="32" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.6"/>
+              <line x1="315" y1="314" x2="315" y2="342" stroke="#94a3b8" stroke-width="1.5"/>
+              <line x1="410" y1="314" x2="410" y2="342" stroke="#94a3b8" stroke-width="1.5"/>
+              <line x1="505" y1="314" x2="505" y2="342" stroke="#94a3b8" stroke-width="1.5"/>
+              <!-- Chassis Mass Label cleanly inside Cab -->
+              <text x="606" y="342" font-size="12" font-weight="700" fill="#1e293b">4×4 轮式底盘</text>
+              <text x="606" y="360" font-size="11.5" font-weight="600" fill="#475569">质量 m_v，惯量 J_v</text>
+
+              <!-- Pedestal Base & Trunnion O_t at (350, 290) -->
+              <rect x="316" y="296" width="68" height="16" rx="3" fill="url(#cradleMetal)" stroke="#1e293b" stroke-width="1.5"/>
+              <circle cx="350" cy="290" r="8" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+              <circle cx="350" cy="290" r="3.2" fill="#cbd5e1"/>
+              <!-- O_t callout cleanly to the left -->
+              <line x1="341" y1="290" x2="288" y2="290" stroke="#475569" stroke-width="1.3"/>
+              <rect x="220" y="278" width="68" height="24" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/>
+              <text x="254" y="294" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">耳轴 O_t</text>
+
+              <!-- Rear Suspension (x=305, y=376..420) -->
+              <g transform="translate(305, 376)">
+                <path d="M -14 0 L -14 6 L -22 12 L -6 18 L -22 24 L -6 30 L -14 36 L -14 44" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+                <line x1="14" y1="0" x2="14" y2="14" stroke="#475569" stroke-width="2.2"/>
+                <rect x="8" y="14" width="12" height="15" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+                <line x1="14" y1="22" x2="14" y2="44" stroke="#475569" stroke-width="2.2"/>
+                <rect x="-192" y="2" width="156" height="40" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1.1"/>
+                <text x="-114" y="19" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">后悬架 K₂, C₂</text>
+                <text x="-114" y="35" text-anchor="middle" font-size="10.5" fill="#475569">悬架力 F_s2 (后2轮)</text>
+              </g>
+
+              <!-- Front Suspension (x=675, y=376..420) -->
+              <g transform="translate(675, 376)">
+                <path d="M -14 0 L -14 6 L -22 12 L -6 18 L -22 24 L -6 30 L -14 36 L -14 44" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+                <line x1="14" y1="0" x2="14" y2="14" stroke="#475569" stroke-width="2.2"/>
+                <rect x="8" y="14" width="12" height="15" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+                <line x1="14" y1="22" x2="14" y2="44" stroke="#475569" stroke-width="2.2"/>
+                <rect x="36" y="2" width="156" height="40" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1.1"/>
+                <text x="114" y="19" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">前悬架 K₁, C₁</text>
+                <text x="114" y="35" text-anchor="middle" font-size="10.5" fill="#475569">悬架力 F_s1 (前2轮)</text>
+              </g>
+
+              <!-- Detailed Off-Road Wheels (y=425, r=36) -->
+              <g transform="translate(305, 425)">
+                <circle cx="0" cy="0" r="36" fill="url(#tireGrad)" stroke="#0f172a" stroke-width="2.2"/>
+                <circle cx="0" cy="0" r="20" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                <circle cx="0" cy="0" r="7" fill="#334155"/>
+                <circle cx="12" cy="0" r="2" fill="#475569"/><circle cx="-12" cy="0" r="2" fill="#475569"/>
+                <circle cx="0" cy="12" r="2" fill="#475569"/><circle cx="0" cy="-12" r="2" fill="#475569"/>
+              </g>
+              <g transform="translate(675, 425)">
+                <circle cx="0" cy="0" r="36" fill="url(#tireGrad)" stroke="#0f172a" stroke-width="2.2"/>
+                <circle cx="0" cy="0" r="20" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                <circle cx="0" cy="0" r="7" fill="#334155"/>
+                <circle cx="12" cy="0" r="2" fill="#475569"/><circle cx="-12" cy="0" r="2" fill="#475569"/>
+                <circle cx="0" cy="12" r="2" fill="#475569"/><circle cx="0" cy="-12" r="2" fill="#475569"/>
+              </g>
+
+              <!-- Vehicle CG Marker C at (495, 348) + ACCELERATION VECTORS (ẍ_v, z̈_v, φ̈) -->
+              <g transform="translate(495, 348)">
+                <circle cx="0" cy="0" r="8.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+                <path d="M 0 0 L 8.5 0 A 8.5 8.5 0 0 1 0 8.5 Z" fill="#0f172a"/>
+                <path d="M 0 0 L -8.5 0 A 8.5 8.5 0 0 1 0 -8.5 Z" fill="#0f172a"/>
+
+                <!-- Dashed Cyan Acceleration Vectors at C (well spaced!) -->
+                <line x1="10" y1="0" x2="62" y2="0" stroke="#0891b2" stroke-width="2.2" stroke-dasharray="4,2" marker-end="url(#arrCyan)"/>
+                <text x="68" y="4" font-size="12" font-weight="700" fill="#0e7490">ẍ_v</text>
+
+                <line x1="0" y1="-10" x2="0" y2="-62" stroke="#0891b2" stroke-width="2.2" stroke-dasharray="4,2" marker-end="url(#arrCyan)"/>
+                <text x="8" y="-52" font-size="12" font-weight="700" fill="#0e7490">z̈_v</text>
+
+                <path d="M 28 -26 A 36 36 0 0 0 -16 -34" fill="none" stroke="#0891b2" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#arrCyan)"/>
+                <text x="-38" y="-42" font-size="12" font-weight="700" fill="#0e7490">φ̈</text>
+
+                <!-- Clean CG Pill Label ABOVE accelerations -->
+                <rect x="-58" y="-92" width="116" height="22" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+                <text x="0" y="-77" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">质心 C (x_v, z_v, φ)</text>
+              </g>
+            </g>
+
+            <!-- Mortar Barrel & Recoil Assembly rotated around O_t = (350, 290) -->
+            <g id="mortarAssembly" transform="translate(350, 290)">
+              <!-- Elevation angle arc cleanly tucked near trunnion -->
+              <line x1="0" y1="0" x2="88" y2="0" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5,4"/>
+              <path id="thetaArc" d="M 42 0 A 42 42 0 0 0 21 -36.4" fill="none" stroke="#2563eb" stroke-width="2"/>
+              <rect id="thetaPill" x="48" y="-28" width="54" height="19" rx="4" fill="#ffffff" stroke="#bfdbfe" stroke-width="0.9"/>
+              <text id="thetaLabel" x="75" y="-14" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563eb">θ = 60°</text>
+
+              <g id="barrelRotated" transform="rotate(-60)">
+                <!-- Firing Muzzle Blast Halo (vivid visual cue!) -->
+                <ellipse cx="222" cy="0" rx="34" ry="20" fill="url(#muzzleBlast)"/>
+                <!-- Twin-Cylinder Recoil Mechanism Housing -->
+                <rect x="-16" y="-14" width="92" height="28" rx="5" fill="url(#cradleMetal)" stroke="#1e293b" stroke-width="1.6"/>
+                <rect x="6" y="10" width="66" height="8" rx="3" fill="#d97706" fill-opacity="0.75" stroke="#92400e" stroke-width="1"/>
+                <!-- 82mm Mortar Barrel -->
+                <rect x="-8" y="-8" width="206" height="16" rx="2.5" fill="url(#barrelMetal)" stroke="#0f172a" stroke-width="1.6"/>
+                <rect x="192" y="-10.5" width="12" height="21" rx="2" fill="#0f172a"/>
+                <circle cx="-8" cy="0" r="9.5" fill="#475569" stroke="#0f172a" stroke-width="1.6"/>
+
+                <!-- Recoil CG Marker C_r (u_r = 0, perpendicular offset e1 below barrel axis, matching e_rc & h_rc formulas) -->
+                <circle id="wholeCrOuter" cx="0" cy="10.8" r="4.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/>
+                <circle id="wholeCrInner" cx="0" cy="10.8" r="2" fill="#1d4ed8"/>
+
+                <!-- Upper Side: Recoil Displacement & Acceleration s(t), s̈ (cleanly separated from F_pt) -->
+                <line x1="194" y1="-26" x2="128" y2="-26" stroke="#0891b2" stroke-width="2.4" stroke-dasharray="5,2" marker-end="url(#arrCyan)"/>
+                <text x="162" y="-36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0e7490">s(t), s̈ (a_r,∥)</text>
+
+                <!-- Upper Side (lower half): Breech Force F_pt(t) -->
+                <line x1="108" y1="-26" x2="32" y2="-26" stroke="#dc2626" stroke-width="3.2" marker-end="url(#arrRed)"/>
+                <text x="68" y="-36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">F_pt(t) 膛底合力</text>
+
+                <!-- Underside: Recoil Resistance F_R cleanly positioned near muzzle end (far from theta & CG) -->
+                <line x1="112" y1="26" x2="194" y2="26" stroke="#d97706" stroke-width="3" marker-end="url(#arrAmber)"/>
+                <text x="154" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">F_R(s, ṡ) 驻退阻力</text>
+              </g>
+            </g>
+
+            <!-- Vehicle Gravity G_v -->
+            <g>
+              <line x1="495" y1="358" x2="495" y2="428" stroke="#334155" stroke-width="2.6" marker-end="url(#arrSlate)"/>
+              <rect x="505" y="394" width="88" height="22" rx="4" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.9"/>
+              <text x="549" y="409" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">G_v = m_v g</text>
+            </g>
+
+            <!-- Rear & Front Ground Normal Forces N2, N1 -->
+            <g>
+              <line x1="305" y1="556" x2="305" y2="468" stroke="#059669" stroke-width="3.2" marker-end="url(#arrGreen)"/>
+              <rect x="148" y="528" width="142" height="24" rx="5" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+              <text x="219" y="544" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">N₂(t) 后轴支反力</text>
+
+              <line x1="675" y1="556" x2="675" y2="468" stroke="#059669" stroke-width="3.2" marker-end="url(#arrGreen)"/>
+              <rect x="690" y="528" width="142" height="24" rx="5" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+              <text x="761" y="544" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">N₁(t) 前轴支反力</text>
+            </g>
+
+            <!-- Tire Longitudinal Braking Forces f2, f1 (K_x, C_x, F_tx) -->
+            <g>
+              <line x1="305" y1="462" x2="394" y2="462" stroke="#7c3aed" stroke-width="3" marker-end="url(#arrPurple)"/>
+              <line x1="675" y1="462" x2="764" y2="462" stroke="#7c3aed" stroke-width="3" marker-end="url(#arrPurple)"/>
+              <rect x="348" y="434" width="136" height="21" rx="4" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="0.9"/>
+              <text x="416" y="448" text-anchor="middle" font-size="11" font-weight="700" fill="#6d28d9">f₂ (轮胎约束 K_x, C_x)</text>
+              <rect x="734" y="434" width="138" height="21" rx="4" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="0.9"/>
+              <text x="803" y="448" text-anchor="middle" font-size="11" font-weight="700" fill="#6d28d9">f₁ (F_tx = f₁ + f₂)</text>
+            </g>
+
+            <!-- Geometric Dimensions (a, b, e_x, h_t, AND h_c!) completely clear -->
+            <g stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3">
+              <line x1="305" y1="480" x2="305" y2="514"/><line x1="495" y1="432" x2="495" y2="514"/>
+              <line x1="675" y1="480" x2="675" y2="514"/><line x1="350" y1="298" x2="350" y2="366"/>
+            </g>
+            <g font-size="11.5" font-weight="700" fill="#475569">
+              <line x1="311" y1="504" x2="489" y2="504" stroke="#64748b" stroke-width="1.4" marker-start="url(#arrSlate)" marker-end="url(#arrSlate)"/>
+              <rect x="362" y="493" width="76" height="20" rx="4" fill="#ffffff"/>
+              <text x="400" y="507" text-anchor="middle">b = 1.75 m</text>
+
+              <line x1="501" y1="504" x2="669" y2="504" stroke="#64748b" stroke-width="1.4" marker-start="url(#arrSlate)" marker-end="url(#arrSlate)"/>
+              <rect x="548" y="493" width="76" height="20" rx="4" fill="#ffffff"/>
+              <text x="586" y="507" text-anchor="middle">a = 1.55 m</text>
+
+              <!-- e_x (O_t to C horizontal) at y=364 -->
+              <line x1="356" y1="364" x2="485" y2="364" stroke="#0284c7" stroke-width="1.4" marker-start="url(#arrBlue)" marker-end="url(#arrBlue)"/>
+              <rect x="383" y="355" width="74" height="17" rx="4" fill="#dde5ee"/>
+              <text x="420" y="367" text-anchor="middle" fill="#0369a1" font-size="10.5">e_x = 1.15 m</text>
+
+              <!-- e_rc (C_r to C horizontal) cleanly inside rear bed at y=330 -->
+              <line id="svgCrDrop" x1="378" y1="298" x2="378" y2="336" stroke="#818cf8" stroke-width="1" stroke-dasharray="3,2"/>
+              <line id="svgErcBar" x1="382" y1="330" x2="485" y2="330" stroke="#4f46e5" stroke-width="1.4" marker-start="url(#arrBlue)" marker-end="url(#arrBlue)"/>
+              <rect x="398" y="320" width="70" height="17" rx="4" fill="#eef2ff" stroke="#c7d2fe" stroke-width="0.8"/>
+              <text id="svgErcDim" x="433" y="332" text-anchor="middle" fill="#4338ca" font-size="10.5">e_rc = 1.11m</text>
+
+              <!-- h_t on far left (x=114) -->
+              <line x1="114" y1="290" x2="114" y2="348" stroke="#0284c7" stroke-width="1.4" marker-start="url(#arrBlue)" marker-end="url(#arrBlue)"/>
+              <line x1="114" y1="290" x2="220" y2="290" stroke="#93c5fd" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="114" y1="348" x2="225" y2="348" stroke="#93c5fd" stroke-width="1" stroke-dasharray="3,3"/>
+              <rect x="20" y="308" width="84" height="22" rx="4" fill="#ffffff" stroke="#bae6fd" stroke-width="1"/>
+              <text x="62" y="323" text-anchor="middle" fill="#0369a1" font-size="11">h_t = 0.65m</text>
+
+              <!-- h_rc (C_r to C vertical) cleanly on inner column (x=212) -->
+              <line id="svgHrcBar" x1="212" y1="298" x2="212" y2="348" stroke="#4f46e5" stroke-width="1.4" marker-start="url(#arrBlue)" marker-end="url(#arrBlue)"/>
+              <line id="svgHrcProj" x1="212" y1="298" x2="378" y2="298" stroke="#c7d2fe" stroke-width="1" stroke-dasharray="3,2"/>
+              <rect x="122" y="322" width="82" height="20" rx="4" fill="#eef2ff" stroke="#c7d2fe" stroke-width="0.9"/>
+              <text id="svgHrcDim" x="163" y="336" text-anchor="middle" fill="#4338ca" font-size="10.5">h_rc = 0.63m</text>
+
+              <!-- h_c (Vehicle CG height above ground) cleanly on far right! -->
+              <line x1="900" y1="348" x2="900" y2="460" stroke="#0284c7" stroke-width="1.4" marker-start="url(#arrBlue)" marker-end="url(#arrBlue)"/>
+              <line x1="768" y1="348" x2="908" y2="348" stroke="#93c5fd" stroke-width="1" stroke-dasharray="3,3"/>
+              <rect x="910" y="392" width="94" height="24" rx="4" fill="#ffffff" stroke="#bae6fd" stroke-width="1"/>
+              <text x="957" y="408" text-anchor="middle" fill="#0369a1" font-size="11.5">h_c = 0.85 m</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- VIEW B: SEPARATED EXPLODED FREE-BODY & ACCELERATION DIAGRAMS (1020x450, zero overlaps!) -->
+        <div id="viewExplodedContainer" class="hidden space-y-4">
+          <div class="w-full overflow-x-auto">
+            <svg id="fbdExplodedSvg" viewBox="0 0 1060 480" class="w-full h-auto min-w-[720px] select-none mx-auto max-w-5xl" role="img" aria-label="后坐部分与车体分离隔离体受力与加速度分析图">
+              <defs>
+                <linearGradient id="eChassisGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#dde5ee"/>
+                  <stop offset="100%" stop-color="#c3cfdc"/>
+                </linearGradient>
+                <linearGradient id="eCabGlass" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#dbeafe"/>
+                  <stop offset="100%" stop-color="#93c5fd"/>
+                </linearGradient>
+                <linearGradient id="eBarrelMetal" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#64748b"/>
+                  <stop offset="45%" stop-color="#1e293b"/>
+                  <stop offset="100%" stop-color="#334155"/>
+                </linearGradient>
+                <linearGradient id="eCradleMetal" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#94a3b8"/>
+                  <stop offset="100%" stop-color="#475569"/>
+                </linearGradient>
+                <radialGradient id="eMuzzleBlast" cx="25%" cy="50%" r="70%">
+                  <stop offset="0%" stop-color="#fb923c" stop-opacity="0.72"/>
+                  <stop offset="45%" stop-color="#f97316" stop-opacity="0.30"/>
+                  <stop offset="100%" stop-color="#fdba74" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="eTireGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="58%" stop-color="#1e293b"/>
+                  <stop offset="85%" stop-color="#0f172a"/>
+                  <stop offset="100%" stop-color="#334155"/>
+                </radialGradient>
+                <marker id="eArrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/></marker>
+                <marker id="eArrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/></marker>
+                <marker id="eArrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/></marker>
+                <marker id="eArrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0891b2"/></marker>
+                <marker id="eArrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/></marker>
+                <marker id="eArrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/></marker>
+                <marker id="eArrSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker>
+              </defs>
+
+              <rect x="0" y="0" width="1060" height="480" fill="#f8fafc" rx="10"/>
+
+              <!-- ================= LEFT PANEL A: ISOLATED RECOIL PART (WORLD-FRAME ROTATING VIEW) ================= -->
+              <rect x="14" y="14" width="494" height="452" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+              <rect x="14" y="14" width="494" height="38" rx="12" fill="#eff6ff"/>
+              <rect x="14" y="38" width="494" height="14" fill="#eff6ff"/>
+              <text x="28" y="38" font-size="13" font-weight="700" fill="#1e3a8a">隔离体 A：后坐部分 (m_r, J_r) — 大地视角整体随射角旋转</text>
+
+              <g transform="translate(28, 66)">
+                <text x="0" y="12" font-size="11.5" fill="#64748b">大地水平视角（仰角 θ = <tspan id="expThetaTxt" font-weight="700" fill="#2563eb">60°</tspan>；身管与偏心距整体旋转，G_r 竖直向下）</text>
+
+                <!-- Compact Line Legend (Top-Left, out of sweep zone) -->
+                <g transform="translate(4, 26)">
+                  <rect x="0" y="0" width="124" height="62" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+                  <line x1="8" y1="15" x2="26" y2="15" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,2"/>
+                  <text x="32" y="19" font-size="10" font-weight="700" fill="#dc2626">身管轴线 (F_pt)</text>
+                  <line x1="8" y1="33" x2="26" y2="33" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4,2"/>
+                  <text x="32" y="37" font-size="10" font-weight="700" fill="#1d4ed8">质心 C_r 运动线</text>
+                  <line x1="8" y1="51" x2="26" y2="51" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4,2"/>
+                  <text x="32" y="55" font-size="10" font-weight="700" fill="#b45309">驻退阻力 F_R 线</text>
+                </g>
+
+                <!-- World Horizontal Reference & Elevation Angle Arc at Pivot (188, 262, lower-left open quadrant) -->
+                <line x1="188" y1="262" x2="112" y2="262" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5,4"/>
+                <path id="expAThetaArc" d="M 146 262 A 42 42 0 0 0 167.0 298.4" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+                <rect id="expAThetaPill" x="96" y="276" width="52" height="18" rx="4" fill="#eff6ff" stroke="#bfdbfe" stroke-width="0.9"/>
+                <text id="expAThetaLbl" x="122" y="289" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">θ = 60°</text>
+
+                <!-- ROTATING RECOIL ASSEMBLY (rotates by -θ around pivot (188, 262)) -->
+                <g id="expARotated" transform="translate(188, 262) rotate(-60)">
+                  <!-- 1. Barrel Axis Line (v = 0) -->
+                  <line x1="-78" y1="0" x2="202" y2="0" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="6,4"/>
+                  <!-- 2. Recoil CG Motion Line (v = 40, distance e1 below barrel) -->
+                  <line x1="-22" y1="40" x2="176" y2="40" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="5,3"/>
+                  <!-- 3. Recoil Resistance Line (v = 84, distance e2 below barrel) -->
+                  <line x1="-26" y1="84" x2="196" y2="84" stroke="#d97706" stroke-width="1.3" stroke-dasharray="5,3"/>
+
+                  <!-- Recoil Sled -->
+                  <rect x="26" y="9" width="100" height="75" rx="6" fill="#e2e8f0" fill-opacity="0.72" stroke="#64748b" stroke-width="1.4"/>
+
+                  <!-- Barrel Body + Muzzle Blast -->
+                  <ellipse cx="204" cy="0" rx="22" ry="12" fill="url(#eMuzzleBlast)"/>
+                  <rect x="-8" y="-9" width="194" height="18" rx="3" fill="url(#eBarrelMetal)" stroke="#0f172a" stroke-width="1.5"/>
+                  <rect x="180" y="-11.5" width="11" height="23" rx="2" fill="#0f172a"/>
+                  <circle cx="-8" cy="0" r="10.5" fill="#475569" stroke="#0f172a" stroke-width="1.5"/>
+
+                  <!-- Recoil Displacement & Acceleration s(t), s̈, a_r,∥ ABOVE barrel -->
+                  <line x1="154" y1="-22" x2="76" y2="-22" stroke="#0891b2" stroke-width="2.3" stroke-dasharray="5,2" marker-end="url(#eArrCyan)"/>
+                  <text x="115" y="-31" text-anchor="middle" font-size="11" font-weight="700" fill="#0e7490">s(t), s̈, a_r,∥</text>
+
+                  <!-- Breech Force F_pt(t) along -u -->
+                  <line x1="-22" y1="0" x2="-74" y2="0" stroke="#dc2626" stroke-width="3.4" marker-end="url(#eArrRed)"/>
+
+                  <!-- Recoil Mechanism Housing & Recoil Resistance F_R(s, ṡ) along +u -->
+                  <rect x="36" y="75" width="80" height="18" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+                  <text x="76" y="88" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400e">反后坐装置</text>
+                  <line x1="116" y1="84" x2="188" y2="84" stroke="#d97706" stroke-width="3.2" marker-end="url(#eArrAmber)"/>
+                  <text x="154" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">F_R(s, ṡ)</text>
+
+                  <!-- Eccentricity Dimension Arrows e1 and e2 -->
+                  <line x1="12" y1="3" x2="12" y2="37" stroke="#2563eb" stroke-width="1.6" marker-start="url(#eArrBlue)" marker-end="url(#eArrBlue)"/>
+                  <line x1="-14" y1="3" x2="-14" y2="81" stroke="#d97706" stroke-width="1.6" marker-start="url(#eArrAmber)" marker-end="url(#eArrAmber)"/>
+
+                  <!-- Recoil CG Marker C_r at local (76, 40) -->
+                  <g transform="translate(76, 40)">
+                    <circle cx="0" cy="0" r="7.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+                    <path d="M 0 0 L 7.5 0 A 7.5 7.5 0 0 1 0 7.5 Z" fill="#1d4ed8"/>
+                    <path d="M 0 0 L -7.5 0 A 7.5 7.5 0 0 1 0 -7.5 Z" fill="#1d4ed8"/>
+                  </g>
+                </g>
+
+                <!-- UPRIGHT WORLD-FRAME OVERLAYS (always horizontal/vertical, synced to C_r & rotated endpoints!) -->
+                <!-- Upright F_pt(t) label -->
+                <g id="expAFptLblGroup" transform="translate(106, 332)">
+                  <rect x="-44" y="-12" width="88" height="22" rx="4" fill="#fef2f2" stroke="#fecaca" stroke-width="0.9"/>
+                  <text x="0" y="3" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">F_pt(t) 膛底力</text>
+                </g>
+
+                <!-- Upright e1 & e2 badges -->
+                <g id="expAE1Badge" transform="translate(204, 240)">
+                  <rect x="-12" y="-9" width="24" height="18" rx="3" fill="#eff6ff" stroke="#bfdbfe" stroke-width="0.8"/>
+                  <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">e₁</text>
+                </g>
+                <g id="expAE2Badge" transform="translate(200, 294)">
+                  <rect x="-12" y="-9" width="24" height="18" rx="3" fill="#fffbeb" stroke="#fde68a" stroke-width="0.8"/>
+                  <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">e₂</text>
+                </g>
+
+                <!-- World-Frame Vectors at C_r: G_r (always vertically down) + Ẍ_r, Z̈_r (world axes) -->
+                <g id="expACrWorldGroup" transform="translate(260.6, 216.2)">
+                  <!-- World Ẍ_r (horizontal right) -->
+                  <line x1="9" y1="0" x2="43" y2="0" stroke="#0891b2" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#eArrCyan)"/>
+                  <text x="48" y="4" font-size="11" font-weight="700" fill="#0e7490">Ẍ_r</text>
+
+                  <!-- World Z̈_r (vertical up) -->
+                  <line x1="0" y1="-9" x2="0" y2="-41" stroke="#0891b2" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#eArrCyan)"/>
+                  <text x="6" y="-36" font-size="11" font-weight="700" fill="#0e7490">Z̈_r</text>
+
+                  <!-- World Gravity G_r (always vertically downward!) -->
+                  <line id="expGrLine" x1="0" y1="9" x2="0" y2="74" stroke="#334155" stroke-width="2.4" marker-end="url(#eArrSlate)"/>
+                  <rect id="expGrPill" x="8" y="50" width="74" height="20" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                  <text id="expGrTxt" x="45" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">G_r = m_r g</text>
+                  <text x="-24" y="-10" font-size="10.5" font-weight="700" fill="#1e3a8a">C_r</text>
+                </g>
+              </g>
+
+              <!-- Bridge Action-Reaction Icon -->
+              <g transform="translate(508, 240)">
+                <line x1="0" y1="0" x2="44" y2="0" stroke="#d97706" stroke-width="2.4" stroke-dasharray="4,2"/>
+                <circle cx="22" cy="0" r="14" fill="#d97706"/>
+                <text x="22" y="4" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">⇄</text>
+              </g>
+
+              <!-- ================= RIGHT PANEL B: ISOLATED CHASSIS (ZERO OVERLAPS + h_rc, e_rc) ================= -->
+              <rect x="552" y="14" width="494" height="452" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+              <rect x="552" y="14" width="494" height="38" rx="12" fill="#ecfdf5"/>
+              <rect x="552" y="38" width="494" height="14" fill="#ecfdf5"/>
+              <text x="566" y="38" font-size="13" font-weight="700" fill="#065f46">隔离体 B：4×4 车体底盘 (m_v, J_v) — 含 h_rc, e_rc 与加速度</text>
+
+              <g transform="translate(566, 66)">
+                <text x="0" y="12" font-size="11.5" fill="#64748b">移除后坐部分，座架作用等大反向驻退反力 F_R'，标出 h_rc, e_rc 与 ẍ_v, z̈_v, φ̈</text>
+
+                <!-- Ground line at y=316 -->
+                <line x1="12" y1="316" x2="454" y2="316" stroke="#334155" stroke-width="2.2"/>
+
+                <!-- Chassis -->
+                <path d="M 96 220 L 316 220 L 316 170 L 384 170 L 418 198 L 428 220 L 428 242 L 96 242 Z"
+                      fill="url(#eChassisGrad)" stroke="#334155" stroke-width="2"/>
+                <polygon points="326,178 376,178 402,200 326,200" fill="url(#eCabGlass)" stroke="#64748b" stroke-width="1.2"/>
+                <rect x="100" y="202" width="210" height="18" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/>
+
+                <!-- Pedestal Mount O_t at (166, 188) -->
+                <rect x="144" y="190" width="44" height="12" rx="2" fill="url(#eCradleMetal)" stroke="#1e293b" stroke-width="1.4"/>
+                <circle cx="166" cy="188" r="6" fill="#1e293b"/>
+                <text x="136" y="182" font-size="11" font-weight="700" fill="#1e293b">O_t</text>
+
+                <!-- Dynamic Elevation Angle Reference & Transmitted Recoil Reaction Force F_R' pushing into O_t (syncs with theta!) -->
+                <line x1="166" y1="188" x2="218" y2="188" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="4,3"/>
+                <path id="expBThetaArc" d="M 196 188 A 30 30 0 0 0 181.0 162.0" fill="none" stroke="#d97706" stroke-width="1.5"/>
+                <line id="expFRLine" x1="199.0" y1="130.8" x2="170.0" y2="181.1" stroke="#d97706" stroke-width="3.2" marker-end="url(#eArrAmber)"/>
+                <rect x="12" y="66" width="144" height="44" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="1"/>
+                <text id="expFRTitle" x="84" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">F_R' (θ = 60°)</text>
+                <text x="84" y="101" text-anchor="middle" font-size="10.5" fill="#92400e">对 C 力臂 l₀ − e₂</text>
+                <line id="expFRLeader" x1="156" y1="96" x2="185.0" y2="155.1" stroke="#f59e0b" stroke-width="1.1" stroke-dasharray="3,2"/>
+
+                <!-- Complete Geometric Parameters in Panel B: h_t, h_rc, e_x, e_rc (live updated, ZERO overlap!) -->
+                <!-- h_t & h_rc on left column -->
+                <line x1="78" y1="188" x2="78" y2="226" stroke="#4f46e5" stroke-width="1.4" marker-start="url(#eArrBlue)" marker-end="url(#eArrBlue)"/>
+                <line x1="78" y1="188" x2="144" y2="188" stroke="#c7d2fe" stroke-width="1" stroke-dasharray="3,2"/>
+                <line x1="78" y1="226" x2="96" y2="226" stroke="#c7d2fe" stroke-width="1" stroke-dasharray="3,2"/>
+                <rect x="4" y="184" width="68" height="36" rx="4" fill="#eef2ff" stroke="#c7d2fe" stroke-width="0.9"/>
+                <text x="38" y="199" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">h_t=0.65m</text>
+                <text id="expBHrcTxt" x="38" y="214" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">h_rc=0.63m</text>
+
+                <!-- e_rc inside flatbed top (y=212) and e_x inside chassis bottom (y=236) -->
+                <line x1="172" y1="211" x2="256" y2="211" stroke="#4f46e5" stroke-width="1.3" marker-start="url(#eArrBlue)" marker-end="url(#eArrBlue)"/>
+                <rect x="184" y="202" width="60" height="16" rx="3" fill="#eef2ff"/>
+                <text id="expBErcTxt" x="214" y="213" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">e_rc=1.11m</text>
+
+                <line x1="166" y1="236" x2="256" y2="236" stroke="#0284c7" stroke-width="1.3" marker-start="url(#eArrBlue)" marker-end="url(#eArrBlue)"/>
+                <rect x="184" y="227" width="58" height="16" rx="3" fill="#e0f2fe"/>
+                <text x="213" y="238" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">e_x=1.15m</text>
+
+                <!-- Suspensions & Wheels (Rear at x=144, Front at x=372) -->
+                <g transform="translate(144, 242)">
+                  <path d="M 0 0 L 0 6 L -7 12 L 7 18 L -7 24 L 0 30 L 0 40" fill="none" stroke="#2563eb" stroke-width="2.1"/>
+                  <rect x="-134" y="8" width="114" height="22" rx="4" fill="#eff6ff" stroke="#bfdbfe" stroke-width="0.9"/>
+                  <text x="-77" y="23" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">K₂, C₂ (F_s2)</text>
+                  <circle cx="0" cy="50" r="23" fill="url(#eTireGrad)"/>
+                  <circle cx="0" cy="50" r="10.5" fill="#cbd5e1"/>
+                </g>
+                <g transform="translate(372, 242)">
+                  <path d="M 0 0 L 0 6 L -7 12 L 7 18 L -7 24 L 0 30 L 0 40" fill="none" stroke="#2563eb" stroke-width="2.1"/>
+                  <rect x="16" y="8" width="66" height="22" rx="4" fill="#eff6ff" stroke="#bfdbfe" stroke-width="0.9"/>
+                  <text x="49" y="23" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">K₁, C₁</text>
+                  <circle cx="0" cy="50" r="23" fill="url(#eTireGrad)"/>
+                  <circle cx="0" cy="50" r="10.5" fill="#cbd5e1"/>
+                </g>
+
+                <!-- Vehicle CG C at (264, 226) + CLEANLY SPACED ACCELERATIONS ẍ_v, z̈_v, φ̈ -->
+                <g transform="translate(264, 226)">
+                  <circle cx="0" cy="0" r="6.5" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+                  <path d="M 0 0 L 6.5 0 A 6.5 6.5 0 0 1 0 6.5 Z" fill="#0f172a"/>
+                  <path d="M 0 0 L -6.5 0 A 6.5 6.5 0 0 1 0 -6.5 Z" fill="#0f172a"/>
+
+                  <!-- ẍ_v rightward -->
+                  <line x1="9" y1="0" x2="54" y2="0" stroke="#0891b2" stroke-width="2.1" stroke-dasharray="4,2" marker-end="url(#eArrCyan)"/>
+                  <text x="60" y="4" font-size="11.5" font-weight="700" fill="#0e7490">ẍ_v</text>
+
+                  <!-- z̈_v upward into open sky -->
+                  <line x1="0" y1="-9" x2="0" y2="-84" stroke="#0891b2" stroke-width="2.1" stroke-dasharray="4,2" marker-end="url(#eArrCyan)"/>
+                  <text x="8" y="-76" font-size="11.5" font-weight="700" fill="#0e7490">z̈_v</text>
+
+                  <!-- φ̈ curved cleanly to the left of z̈_v in open sky -->
+                  <path d="M 24 -46 A 36 36 0 0 0 -22 -56" fill="none" stroke="#0891b2" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#eArrCyan)"/>
+                  <text x="-40" y="-62" font-size="11.5" font-weight="700" fill="#0e7490">φ̈</text>
+
+                  <!-- Gravity G_v -->
+                  <line x1="0" y1="9" x2="0" y2="66" stroke="#334155" stroke-width="2.2" marker-end="url(#eArrSlate)"/>
+                  <rect x="8" y="42" width="44" height="19" rx="3" fill="#ffffff"/>
+                  <text x="30" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">G_v</text>
+                </g>
+
+                <!-- Ground Normal Forces & Braking -->
+                <line x1="144" y1="366" x2="144" y2="321" stroke="#059669" stroke-width="3" marker-end="url(#eArrGreen)"/>
+                <text x="82" y="366" font-size="12" font-weight="700" fill="#047857">N₂(t)</text>
+
+                <line x1="372" y1="366" x2="372" y2="321" stroke="#059669" stroke-width="3" marker-end="url(#eArrGreen)"/>
+                <text x="384" y="366" font-size="12" font-weight="700" fill="#047857">N₁(t)</text>
+
+                <line x1="144" y1="316" x2="210" y2="316" stroke="#7c3aed" stroke-width="2.8" marker-end="url(#eArrPurple)"/>
+                <line x1="372" y1="316" x2="438" y2="316" stroke="#7c3aed" stroke-width="2.8" marker-end="url(#eArrPurple)"/>
+                <text x="206" y="306" font-size="11" font-weight="700" fill="#6d28d9">f₂</text>
+                <text x="414" y="306" font-size="11" font-weight="700" fill="#6d28d9">f₁ (F_tx)</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Properly Typeset HTML/CSS Math Cards for Exploded Part A & Part B -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/40 text-xs space-y-1.5">
+              <div class="font-bold text-blue-900">隔离体 A（后坐部分）牛顿第二定律（沿炮膛轴线）：</div>
+              <div class="math-block text-sm my-1">
+                <div><i>m</i><sub>r</sub>(<span class="ddot-acc">s</span> − <span class="ddot-acc">x</span><sub>v</sub>cos<i>θ</i> − <span class="ddot-acc">z</span><sub>v</sub>sin<i>θ</i> + <i>r</i><sub>c</sub><span class="ddot-acc">φ</span>) = <i>F</i><sub>pt</sub>(<i>t</i>) − <i>F</i><sub>R</sub>(<i>s</i>, <span class="dot-acc">s</span>)</div>
+                <div class="text-xs text-slate-600">其中 <i>r</i><sub>c</sub> = <i>h</i><sub>t</sub>cos<i>θ</i> + <i>e</i><sub>x</sub>sin<i>θ</i> − <i>e</i><sub>1</sub>，<i>F</i><sub>R</sub>(<i>s</i>, <span class="dot-acc">s</span>) = <i>k</i><sub>r</sub><i>s</i> + <i>c</i><sub>r</sub><span class="dot-acc">s</span> + <i>c</i><sub>r2</sub>|<span class="dot-acc">s</span>|<span class="dot-acc">s</span></div>
+              </div>
+            </div>
+            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 text-xs space-y-1.5">
+              <div class="font-bold text-emerald-900">隔离体 B（车体）座架传力力矩与整车总体牛顿定律：</div>
+              <div class="math-block text-sm my-1">
+                <div><strong>座架传力力矩：</strong> <i>M</i><sub>R</sub>(<i>t</i>) = <i>F</i><sub>R</sub>'(<i>l</i><sub>0</sub> − <i>e</i><sub>2</sub>)；轮胎接地点力矩：−<i>h</i><sub>c</sub><i>F</i><sub>tx</sub></div>
+                <div><strong>整车总体平动：</strong> <i>m</i><sub>v</sub><span class="ddot-acc">x</span><sub>v</sub> + <i>m</i><sub>r</sub><span class="ddot-acc">X</span><sub>r</sub> = −<i>F</i><sub>pt</sub>cos<i>θ</i> − <i>F</i><sub>tx</sub>，<i>m</i><sub>v</sub><span class="ddot-acc">z</span><sub>v</sub> + <i>m</i><sub>r</sub><span class="ddot-acc">Z</span><sub>r</sub> = −<i>F</i><sub>pt</sub>sin<i>θ</i> + <i>F</i><sub>s1</sub> + <i>F</i><sub>s2</sub></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: COMPLETE VARIABLE DICTIONARY -->
+    <section id="section-nomenclature" class="section-anchor bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800 mr-2">模块 02</span>
+        <h2 class="inline text-lg font-bold text-slate-900">全系统变量与符号含义总表（变量词典）</h2>
+        <p class="text-xs text-slate-500 mt-1">完整对应受力/加速度图、牛顿法动力学方程组（含质心离地高度 <span class="math-inline"><i>h</i><sub>c</sub></span>）与蒙特卡洛可靠性分配中的全部符号</p>
+      </div>
+      <div class="p-4 sm:p-5 overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
+            <tr>
+              <th class="px-3 py-2">分类</th>
+              <th class="px-3 py-2">变量符号</th>
+              <th class="px-3 py-2">物理含义说明</th>
+              <th class="px-3 py-2 text-right">基准取值 / 单位</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td class="px-3 py-2 font-semibold text-blue-700" rowspan="4">位移与加速度</td>
+              <td class="px-3 py-2"><span class="math-inline"><i>s</i>(<i>t</i>), <span class="dot-acc">s</span>, <span class="ddot-acc">s</span></span></td>
+              <td class="px-3 py-2">后坐部分沿炮膛轴线相对座架的后坐位移、速度与加速度（向后下方为正）</td>
+              <td class="px-3 py-2 text-right font-mono">m, m/s, m/s²</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2"><span class="math-inline"><i>x</i><sub>v</sub>, <span class="ddot-acc">x</span><sub>v</sub>, <i>z</i><sub>v</sub>, <span class="ddot-acc">z</span><sub>v</sub></span></td>
+              <td class="px-3 py-2">车体质心 <span class="math-inline"><i>C</i></span> 的纵向水平位移/加速度（向前为正）与垂向位移/加速度（向上为正）</td>
+              <td class="px-3 py-2 text-right font-mono">m, m/s²</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2"><span class="math-inline"><i>φ</i>(<i>t</i>), <span class="dot-acc">φ</span>, <span class="ddot-acc">φ</span></span></td>
+              <td class="px-3 py-2">车体绕质心 <span class="math-inline"><i>C</i></span> 的俯仰角位移、角速度与角加速度（逆时针抬头为正）</td>
+              <td class="px-3 py-2 text-right font-mono">rad (°), rad/s²</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2"><span class="math-inline"><span class="ddot-acc">X</span><sub>r</sub>, <span class="ddot-acc">Z</span><sub>r</sub>, <i>a</i><sub>r,∥</sub></span></td>
+              <td class="px-3 py-2">后坐部分质心 <span class="math-inline"><i>C</i><sub>r</sub></span> 的绝对水平/垂向加速度，以及沿炮膛后坐方向的绝对加速度</td>
+              <td class="px-3 py-2 text-right font-mono">m/s²</td>
+            </tr>
+            <tr class="bg-slate-50/40">
+              <td class="px-3 py-2 font-semibold text-indigo-700" rowspan="2">质量与惯量</td>
+              <td class="px-3 py-2"><span class="math-inline"><i>m</i><sub>r</sub>, <i>J</i><sub>r</sub>, <i>G</i><sub>r</sub></span></td>
+              <td class="px-3 py-2">后坐部分（82mm身管+炮尾+制退运动件）质量、绕 <span class="math-inline"><i>C</i><sub>r</sub></span> 转动惯量及重力 <span class="math-inline"><i>m</i><sub>r</sub><i>g</i></span></td>
+              <td class="px-3 py-2 text-right font-mono">65 kg, 18 kg·m²</td>
+            </tr>
+            <tr class="bg-slate-50/40">
+              <td class="px-3 py-2"><span class="math-inline"><i>m</i><sub>v</sub>, <i>J</i><sub>v</sub>, <i>G</i><sub>v</sub></span></td>
+              <td class="px-3 py-2">4×4 车体簧载质量、绕质心 <span class="math-inline"><i>C</i></span> 俯仰转动惯量及重力 <span class="math-inline"><i>m</i><sub>v</sub><i>g</i></span></td>
+              <td class="px-3 py-2 text-right font-mono">4200 kg, 6800 kg·m²</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-semibold text-amber-700" rowspan="5">几何与偏心尺寸</td>
+              <td class="px-3 py-2"><span class="math-inline"><i>θ</i>, <i>d</i>, <i>A</i><sub>b</sub></span></td>
+              <td class="px-3 py-2">迫击炮射角、口径与炮膛横截面积 <span class="math-inline"><i>A</i><sub>b</sub> = π<i>d</i><sup>2</sup>/4</span></td>
+              <td class="px-3 py-2 text-right font-mono">60°, 82 mm, 5.28×10⁻³ m²</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2"><span class="math-inline"><i>a</i>, <i>b</i>, <i>h</i><sub>c</sub></span></td>
+              <td class="px-3 py-2">车体质心 <span class="math-inline"><i>C</i></span> 距前轴距离、距后轴距离及<strong>质心离地高度 <span class="math-inline"><i>h</i><sub>c</sub></span></strong>（决定制动力俯仰力臂）</td>
+              <td class="px-3 py-2 text-right font-mono">1.55 m, 1.75 m, 0.85 m</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2"><span class="math-inline"><i>e</i><sub>x</sub>, <i>h</i><sub>t</sub></span></td>
+              <td class="px-3 py-2">耳轴 <span class="math-inline"><i>O</i><sub>t</sub></span> 位于车体质心 <span class="math-inline"><i>C</i></span> 后方的水平偏距与上方的垂向高度</td>
+              <td class="px-3 py-2 text-right font-mono">1.15 m, 0.65 m</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2"><span class="math-inline"><i>e</i><sub>1</sub>, <i>e</i><sub>2</sub></span></td>
+              <td class="px-3 py-2"><strong>身管轴线至后坐质心 <span class="math-inline"><i>C</i><sub>r</sub></span> 垂直距离</strong>、<strong>身管轴线至驻退阻力 <span class="math-inline"><i>F</i><sub>R</sub></span> 作用线垂直距离</strong></td>
+              <td class="px-3 py-2 text-right font-mono">45 mm, 140 mm</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2"><span class="math-inline"><i>l</i><sub>0</sub>, <i>r</i><sub>c</sub>, <i>h</i><sub>rc</sub>, <i>e</i><sub>rc</sub></span></td>
+              <td class="px-3 py-2">派生力臂：<span class="math-inline"><i>l</i><sub>0</sub>=<i>h</i><sub>t</sub>cos<i>θ</i>+<i>e</i><sub>x</sub>sin<i>θ</i></span>，<span class="math-inline"><i>r</i><sub>c</sub>=<i>l</i><sub>0</sub>−<i>e</i><sub>1</sub></span>，<span class="math-inline"><i>h</i><sub>rc</sub>=<i>h</i><sub>t</sub>−<i>e</i><sub>1</sub>cos<i>θ</i></span>，<span class="math-inline"><i>e</i><sub>rc</sub>=<i>e</i><sub>x</sub>−<i>e</i><sub>1</sub>sin<i>θ</i></span></td>
+              <td class="px-3 py-2 text-right font-mono">m (随 θ, e₁ 实时计算)</td>
+            </tr>
+            <tr class="bg-slate-50/40">
+              <td class="px-3 py-2 font-semibold text-rose-700" rowspan="4">力、刚度与阻尼</td>
+              <td class="px-3 py-2"><span class="math-inline"><i>p</i>(<i>t</i>), <i>p</i><sub>max</sub>, <i>F</i><sub>pt</sub>(<i>t</i>)</span></td>
+              <td class="px-3 py-2">膛内瞬时压力、峰值膛压及膛底合力 <span class="math-inline"><i>F</i><sub>pt</sub>(<i>t</i>) = <i>A</i><sub>b</sub><i>p</i>(<i>t</i>)</span></td>
+              <td class="px-3 py-2 text-right font-mono">55 MPa, 290.5 kN</td>
+            </tr>
+            <tr class="bg-slate-50/40">
+              <td class="px-3 py-2"><span class="math-inline"><i>F</i><sub>R</sub>, <i>k</i><sub>r</sub>, <i>c</i><sub>r</sub>, <i>c</i><sub>r2</sub>, <i>M</i><sub>R</sub></span></td>
+              <td class="px-3 py-2">动态反后坐阻力（扣静预紧力 <span class="math-inline"><i>F</i><sub>r0</sub>=<i>m</i><sub>r</sub><i>g</i>sin<i>θ</i></span>）、复进刚度、液压阻尼及座架力矩 <span class="math-inline"><i>F</i><sub>R</sub>(<i>l</i><sub>0</sub>−<i>e</i><sub>2</sub>)</span></td>
+              <td class="px-3 py-2 text-right font-mono">180 kN/m, 6.5 kN·s/m</td>
+            </tr>
+            <tr class="bg-slate-50/40">
+              <td class="px-3 py-2"><span class="math-inline"><i>K</i><sub>1</sub>, <i>C</i><sub>1</sub>, <i>K</i><sub>2</sub>, <i>C</i><sub>2</sub>, <i>F</i><sub>s1</sub>, <i>F</i><sub>s2</sub></span></td>
+              <td class="px-3 py-2">前2轮与后2轮等效悬架垂向刚度、阻尼系数及悬架回复力</td>
+              <td class="px-3 py-2 text-right font-mono">240/320 kN/m, 18/22 kN·s/m</td>
+            </tr>
+            <tr class="bg-slate-50/40">
+              <td class="px-3 py-2"><span class="math-inline"><i>K</i><sub>x</sub>, <i>C</i><sub>x</sub>, <i>F</i><sub>tx</sub>, <i>f</i><sub>1</sub>, <i>f</i><sub>2</sub>, <i>N</i><sub>1</sub>, <i>N</i><sub>2</sub></span></td>
+              <td class="px-3 py-2">驻车轮胎纵向刚度/阻尼、制动力 <span class="math-inline"><i>F</i><sub>tx</sub> = <i>K</i><sub>x</sub>(<i>x</i><sub>v</sub>+<i>h</i><sub>c</sub><i>φ</i>) + <i>C</i><sub>x</sub>(<span class="dot-acc">x</span><sub>v</sub>+<i>h</i><sub>c</sub><span class="dot-acc">φ</span>)</span> 及前后轴支反力</td>
+              <td class="px-3 py-2 text-right font-mono">450 kN/m, 35 kN·s/m, kN</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 3: RIGOROUSLY VERIFIED NEWTON'S SECOND LAW DERIVATION (INCLUDING h_c COUPLING!) -->
+    <section id="section-ode" class="section-anchor bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 mr-2">模块 03</span>
+        <h2 class="inline text-lg font-bold text-slate-900">基于牛顿第二定律的发射动力学常微分方程组（严格核验版，含 <span class="math-inline"><i>e</i><sub>1</sub>, <i>e</i><sub>2</sub>, <i>h</i><sub>c</sub></span>）</h2>
+        <p class="text-xs text-slate-500 mt-1">仅对<strong>后坐部分</strong>、<strong>车体</strong>及<strong>整车整体</strong>列牛顿第二定律与刚体转动定律；本次校核补全了<strong>轮胎接地点制动力俯仰耦合力矩 <span class="math-inline">−<i>h</i><sub>c</sub><i>F</i><sub>tx</sub></span></strong>，使质量、阻尼与刚度矩阵全部严格对称正定</p>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-5 text-sm text-slate-800 leading-relaxed">
+        <!-- Zero-Dimensional Interior Ballistics Module (Ported from ndd_donghua.m & ndd_fun.m) -->
+        <div class="p-4 rounded-xl border border-rose-200 bg-rose-50/35">
+          <h3 class="font-bold text-rose-950 mb-1.5">0. 零维经典内弹道膛压计算模型（融合自 MATLAB <span class="font-mono text-xs">ndd_donghua.m</span> / <span class="font-mono text-xs">ndd_fun.m</span>）</h3>
+          <p class="text-xs text-slate-600 mb-2">采用三段式火药形状函数 <span class="math-inline"><i>ψ</i>(<i>Z</i>)</span>、自由容积缩径长 <span class="math-inline"><i>l</i><sub><i>ψ</i></sub></span>、诺贝尔-阿贝尔状态方程与指数燃速定律构建 3 阶内弹道常微分方程组，以弹丸行程达身管长 <span class="math-inline"><i>l</i> = <i>l</i><sub>g</sub></span> 为终止事件求得真实膛压 <span class="math-inline"><i>p</i>(<i>t</i>)</span> 及膛底合力 <span class="math-inline"><i>F</i><sub>pt</sub>(<i>t</i>) = <i>A</i><sub>b</sub><i>p</i>(<i>t</i>)</span>（出炮口后按后效期指数衰减）：</p>
+          <div class="math-block text-sm">
+            <div class="ode-system">
+              <div class="ode-brace" aria-hidden="true"></div>
+              <div class="ode-lines">
+                <div><span class="frac"><span>d<i>Z</i></span><span>d<i>t</i></span></span> = <span class="frac"><span><i>u</i><sub>1</sub></span><span><i>e</i><sub>1p</sub></span></span> <i>p</i><sup><i>n</i><sub>1</sub></sup>, &emsp;
+                <span class="frac"><span>d<i>l</i></span><span>d<i>t</i></span></span> = <i>v</i>, &emsp;
+                <span class="frac"><span>d<i>v</i></span><span>d<i>t</i></span></span> = <span class="frac"><span><i>S</i>·<i>p</i></span><span><i>φ</i><sub>1</sub><i>m</i></span></span></div>
+                <div><i>p</i> = <span class="frac"><span><i>f</i><i>ω</i><i>ψ</i>(<i>Z</i>) − (<i>θ</i><sub>k</sub>/2)<i>φ</i><sub>1</sub><i>m</i><i>v</i><sup>2</sup></span><span><i>S</i>(<i>l</i><sub><i>ψ</i></sub> + <i>l</i>)</span></span>, &emsp;
+                <i>l</i><sub><i>ψ</i></sub> = [1 − <span class="frac"><span>Δ</span><span><i>ρ</i><sub>p</sub></span></span> − (<i>α</i> − <span class="frac"><span>1</span><span><i>ρ</i><sub>p</sub></span></span>)Δ<i>ψ</i>]<i>l</i><sub>0,ch</sub></div>
+                <div><i>ψ</i>(<i>Z</i>) = <i>χZ</i>(1+<i>λZ</i>+<i>μZ</i><sup>2</sup>) [0≤<i>Z</i>&lt;1]; &ensp; <i>χ</i><sub>s</sub><i>Z</i>(1+<i>λ</i><sub>s</sub><i>Z</i>) [1≤<i>Z</i>&lt;<i>Z</i><sub>s</sub>]; &ensp; 1 [<i>Z</i>≥<i>Z</i><sub>s</sub>]</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <h3 class="font-bold text-slate-900 mb-2">1. 后坐部分隔离体：沿炮膛轴线牛顿第二定律</h3>
+            <p class="text-xs text-slate-600 mb-1.5">小俯仰角下，后坐质心 <span class="math-inline"><i>C</i><sub>r</sub></span> 相对车体质心 <span class="math-inline"><i>C</i></span> 的位置矢量为 <span class="math-inline">(−<i>e</i><sub>rc</sub>, <i>h</i><sub>rc</sub>)</span>，其绝对加速度及沿炮膛后坐方向（<span class="math-inline">−cos<i>θ</i>, −sin<i>θ</i></span>）的投影为：</p>
+            <div class="math-block text-sm space-y-1">
+              <div><span class="ddot-acc">X</span><sub>r</sub> = <span class="ddot-acc">x</span><sub>v</sub> − <i>h</i><sub>rc</sub><span class="ddot-acc">φ</span> − <span class="ddot-acc">s</span>cos<i>θ</i>, &ensp; <span class="ddot-acc">Z</span><sub>r</sub> = <span class="ddot-acc">z</span><sub>v</sub> − <i>e</i><sub>rc</sub><span class="ddot-acc">φ</span> − <span class="ddot-acc">s</span>sin<i>θ</i></div>
+              <div><i>a</i><sub>r,∥</sub> = <span class="ddot-acc">s</span> − <span class="ddot-acc">x</span><sub>v</sub>cos<i>θ</i> − <span class="ddot-acc">z</span><sub>v</sub>sin<i>θ</i> + <i>r</i><sub>c</sub><span class="ddot-acc">φ</span></div>
+            </div>
+            <p class="text-xs text-slate-600 mt-2">扣除静平衡预紧力 <span class="math-inline"><i>F</i><sub>r0</sub> = <i>m</i><sub>r</sub><i>g</i>sin<i>θ</i></span> 后，沿炮膛轴线列牛顿第二定律得方程（1）：</p>
+            <div class="math-block text-sm">
+              <i>m</i><sub>r</sub>(<span class="ddot-acc">s</span> − <span class="ddot-acc">x</span><sub>v</sub>cos<i>θ</i> − <span class="ddot-acc">z</span><sub>v</sub>sin<i>θ</i> + <i>r</i><sub>c</sub><span class="ddot-acc">φ</span>) = <i>F</i><sub>pt</sub>(<i>t</i>) − <i>F</i><sub>R</sub>(<i>s</i>, <span class="dot-acc">s</span>)
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <h3 class="font-bold text-slate-900 mb-2">2. 整车整体与车体：质心运动定理及绕质心 <span class="math-inline"><i>C</i></span> 转动定律</h3>
+            <p class="text-xs text-slate-600 mb-1.5">轮胎接地印迹位于质心 <span class="math-inline"><i>C</i></span> 下方 <span class="math-inline"><i>h</i><sub>c</sub></span> 处，其水平位移为 <span class="math-inline"><i>x</i><sub>g</sub> = <i>x</i><sub>v</sub> + <i>h</i><sub>c</sub><i>φ</i></span>，故驻车制动力为 <span class="math-inline"><i>F</i><sub>tx</sub> = <i>K</i><sub>x</sub>(<i>x</i><sub>v</sub>+<i>h</i><sub>c</sub><i>φ</i>) + <i>C</i><sub>x</sub>(<span class="dot-acc">x</span><sub>v</sub>+<i>h</i><sub>c</sub><span class="dot-acc">φ</span>)</span>。对<strong>整车整体</strong>列水平、垂向牛顿第二定律与绕 <span class="math-inline"><i>C</i></span> 转动定律：</p>
+            <div class="math-block text-sm space-y-1">
+              <div><strong>整体 X 轴：</strong> <i>m</i><sub>v</sub><span class="ddot-acc">x</span><sub>v</sub> + <i>m</i><sub>r</sub><span class="ddot-acc">X</span><sub>r</sub> = −<i>F</i><sub>pt</sub>(<i>t</i>)cos<i>θ</i> − <i>F</i><sub>tx</sub></div>
+              <div><strong>整体 Z 轴：</strong> <i>m</i><sub>v</sub><span class="ddot-acc">z</span><sub>v</sub> + <i>m</i><sub>r</sub><span class="ddot-acc">Z</span><sub>r</sub> = −<i>F</i><sub>pt</sub>(<i>t</i>)sin<i>θ</i> + <i>F</i><sub>s1</sub> + <i>F</i><sub>s2</sub></div>
+              <div><strong>绕质心 C：</strong> (<i>J</i><sub>v</sub> + <i>J</i><sub>r</sub>)<span class="ddot-acc">φ</span> + <i>m</i><sub>r</sub>(−<i>e</i><sub>rc</sub><span class="ddot-acc">Z</span><sub>r</sub> − <i>h</i><sub>rc</sub><span class="ddot-acc">X</span><sub>r</sub>) = <i>F</i><sub>pt</sub>(<i>t</i>)·<i>l</i><sub>0</sub> + <i>aF</i><sub>s1</sub> − <i>bF</i><sub>s2</sub> − <i>h</i><sub>c</sub><i>F</i><sub>tx</sub></div>
+            </div>
+            <p class="text-xs text-slate-600 mt-1">注：轮胎接地点向前制动力（−<i>F</i><sub>tx</sub>）位于 <i>C</i> 下方 <i>h</i><sub>c</sub> 处，对 <i>C</i> 产生逆时针抬头力矩 −<i>h</i><sub>c</sub><i>F</i><sub>tx</sub>，计入后物理模型更加严密。</p>
+          </div>
+        </div>
+
+        <!-- Step 3.3: Final Verified 4-DOF ODEs -->
+        <div>
+          <h3 class="font-bold text-slate-900 mb-2">3. 最终 4 自由度发射动力学常微分方程组（显式 ODEs）</h3>
+          <div class="math-block">
+            <div class="ode-system">
+              <div class="ode-brace" aria-hidden="true"></div>
+              <div class="ode-lines">
+                <div><i>m</i><sub>r</sub><span class="ddot-acc">s</span> − <i>m</i><sub>r</sub>cos<i>θ</i>·<span class="ddot-acc">x</span><sub>v</sub> − <i>m</i><sub>r</sub>sin<i>θ</i>·<span class="ddot-acc">z</span><sub>v</sub> + <i>m</i><sub>r</sub><i>r</i><sub>c</sub><span class="ddot-acc">φ</span> = <i>F</i><sub>pt</sub>(<i>t</i>) − (<i>k</i><sub>r</sub><i>s</i> + <i>c</i><sub>r</sub><span class="dot-acc">s</span> + <i>c</i><sub>r2</sub>|<span class="dot-acc">s</span>|<span class="dot-acc">s</span>)</div>
+                <div>(<i>m</i><sub>v</sub> + <i>m</i><sub>r</sub>)<span class="ddot-acc">x</span><sub>v</sub> − <i>m</i><sub>r</sub>cos<i>θ</i>·<span class="ddot-acc">s</span> − <i>m</i><sub>r</sub><i>h</i><sub>rc</sub><span class="ddot-acc">φ</span> + <i>C</i><sub>x</sub>(<span class="dot-acc">x</span><sub>v</sub> + <i>h</i><sub>c</sub><span class="dot-acc">φ</span>) + <i>K</i><sub>x</sub>(<i>x</i><sub>v</sub> + <i>h</i><sub>c</sub><i>φ</i>) = −<i>F</i><sub>pt</sub>(<i>t</i>)cos<i>θ</i></div>
+                <div>(<i>m</i><sub>v</sub> + <i>m</i><sub>r</sub>)<span class="ddot-acc">z</span><sub>v</sub> − <i>m</i><sub>r</sub>sin<i>θ</i>·<span class="ddot-acc">s</span> − <i>m</i><sub>r</sub><i>e</i><sub>rc</sub><span class="ddot-acc">φ</span> + (<i>C</i><sub>1</sub> + <i>C</i><sub>2</sub>)<span class="dot-acc">z</span><sub>v</sub> + (<i>C</i><sub>1</sub><i>a</i> − <i>C</i><sub>2</sub><i>b</i>)<span class="dot-acc">φ</span> + (<i>K</i><sub>1</sub> + <i>K</i><sub>2</sub>)<i>z</i><sub>v</sub> + (<i>K</i><sub>1</sub><i>a</i> − <i>K</i><sub>2</sub><i>b</i>)<i>φ</i> = −<i>F</i><sub>pt</sub>(<i>t</i>)sin<i>θ</i></div>
+                <div>[<i>J</i><sub>v</sub> + <i>J</i><sub>r</sub> + <i>m</i><sub>r</sub>(<i>h</i><sub>rc</sub><sup>2</sup> + <i>e</i><sub>rc</sub><sup>2</sup>)]<span class="ddot-acc">φ</span> + <i>m</i><sub>r</sub><i>r</i><sub>c</sub><span class="ddot-acc">s</span> − <i>m</i><sub>r</sub><i>h</i><sub>rc</sub><span class="ddot-acc">x</span><sub>v</sub> − <i>m</i><sub>r</sub><i>e</i><sub>rc</sub><span class="ddot-acc">z</span><sub>v</sub> + <i>C</i><sub>x</sub><i>h</i><sub>c</sub><span class="dot-acc">x</span><sub>v</sub> + (<i>C</i><sub>1</sub><i>a</i> − <i>C</i><sub>2</sub><i>b</i>)<span class="dot-acc">z</span><sub>v</sub> + (<i>C</i><sub>1</sub><i>a</i><sup>2</sup> + <i>C</i><sub>2</sub><i>b</i><sup>2</sup> + <i>C</i><sub>x</sub><i>h</i><sub>c</sub><sup>2</sup>)<span class="dot-acc">φ</span> + <i>K</i><sub>x</sub><i>h</i><sub>c</sub><i>x</i><sub>v</sub> + (<i>K</i><sub>1</sub><i>a</i> − <i>K</i><sub>2</sub><i>b</i>)<i>z</i><sub>v</sub> + (<i>K</i><sub>1</sub><i>a</i><sup>2</sup> + <i>K</i><sub>2</sub><i>b</i><sup>2</sup> + <i>K</i><sub>x</sub><i>h</i><sub>c</sub><sup>2</sup>)<i>φ</i> = <i>F</i><sub>pt</sub>(<i>t</i>)·<i>l</i><sub>0</sub></div>
+              </div>
+            </div>
+          </div>
+          <!-- Mathematical Correctness Verification Box -->
+          <div class="mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div><strong>✓ 1. 质量矩阵 M 对称正定校验：</strong><span class="math-inline"><i>M</i><sub>14</sub> = <i>M</i><sub>41</sub> = <i>m</i><sub>r</sub><i>r</i><sub>c</sub></span>，<span class="math-inline"><i>M</i><sub>24</sub> = <i>M</i><sub>42</sub> = −<i>m</i><sub>r</sub><i>h</i><sub>rc</sub></span>，<span class="math-inline"><i>M</i><sub>34</sub> = <i>M</i><sub>43</sub> = −<i>m</i><sub>r</sub><i>e</i><sub>rc</sub></span>，满足动能正定性。</div>
+            <div><strong>✓ 2. 刚度 K 与阻尼 C 对称校验：</strong>补入 <span class="math-inline"><i>h</i><sub>c</sub></span> 后，<span class="math-inline"><i>K</i><sub>24</sub> = <i>K</i><sub>42</sub> = <i>K</i><sub>x</sub><i>h</i><sub>c</sub></span>、<span class="math-inline"><i>K</i><sub>34</sub> = <i>K</i><sub>43</sub> = <i>K</i><sub>1</sub><i>a</i> − <i>K</i><sub>2</sub><i>b</i></span>，严格满足互等定理。</div>
+            <div><strong>✓ 3. 静平衡抵消与动量守恒校验：</strong><span class="math-inline"><i>F</i><sub>r0</sub> = <i>m</i><sub>r</sub><i>g</i>sin<i>θ</i></span> 及 <span class="math-inline"><i>N</i><sub>10</sub>+<i>N</i><sub>20</sub>=(<i>m</i><sub>v</sub>+<i>m</i><sub>r</sub>)<i>g</i></span> 在静平衡点精确抵消，无静漂移误差。</div>
+          </div>
+
+          <!-- Detailed Term-by-Term Physical Explanation of Every Polynomial Term in the 4 ODEs -->
+          <div class="mt-4">
+            <h3 class="font-bold text-slate-900 mb-2">4. 方程组多项式逐项物理含义解析</h3>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1.5">
+                <div class="font-bold text-blue-800 border-b border-slate-100 pb-1">方程（1）— 后坐部分沿炮膛轴线运动方程</div>
+                <div>• <span class="math-inline"><i>m</i><sub>r</sub><span class="ddot-acc">s</span></span>：后坐部分相对车体座架的轴向相对惯性力；</div>
+                <div>• <span class="math-inline">−<i>m</i><sub>r</sub>cos<i>θ</i>·<span class="ddot-acc">x</span><sub>v</sub> − <i>m</i><sub>r</sub>sin<i>θ</i>·<span class="ddot-acc">z</span><sub>v</sub></span>：车体水平与垂向平动引起的轴向牵连惯性力；</div>
+                <div>• <span class="math-inline">+<i>m</i><sub>r</sub><i>r</i><sub>c</sub><span class="ddot-acc">φ</span></span>：车体俯仰角加速度（力臂 <span class="math-inline"><i>r</i><sub>c</sub> = <i>l</i><sub>0</sub>−<i>e</i><sub>1</sub></span>）引起的轴向牵连惯性力；</div>
+                <div>• <span class="math-inline"><i>F</i><sub>pt</sub>(<i>t</i>)</span>：发射药高压气体作用于炮尾的膛底推力激励；</div>
+                <div>• <span class="math-inline"><i>k</i><sub>r</sub><i>s</i></span>：复进机弹簧弹性回复力（阻碍后坐并驱动复进）；</div>
+                <div>• <span class="math-inline"><i>c</i><sub>r</sub><span class="dot-acc">s</span> + <i>c</i><sub>r2</sub>|<span class="dot-acc">s</span>|<span class="dot-acc">s</span></span>：制退机线性黏性阻尼力与节流孔二次非线性液压阻力。</div>
+              </div>
+
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1.5">
+                <div class="font-bold text-indigo-800 border-b border-slate-100 pb-1">方程（2）— 整车水平（X 向）平动方程</div>
+                <div>• <span class="math-inline">(<i>m</i><sub>v</sub>+<i>m</i><sub>r</sub>)<span class="ddot-acc">x</span><sub>v</sub></span>：整车总质量的水平平动惯性力；</div>
+                <div>• <span class="math-inline">−<i>m</i><sub>r</sub>cos<i>θ</i>·<span class="ddot-acc">s</span></span>：后坐部分沿膛线向后加速引起的水平反冲惯性耦合项；</div>
+                <div>• <span class="math-inline">−<i>m</i><sub>r</sub><i>h</i><sub>rc</sub><span class="ddot-acc">φ</span></span>：后坐质心 <span class="math-inline"><i>C</i><sub>r</sub></span> 高出车体质心 <span class="math-inline"><i>h</i><sub>rc</sub></span> 产生的水平—俯仰惯性耦合项；</div>
+                <div>• <span class="math-inline"><i>C</i><sub>x</sub>(<span class="dot-acc">x</span><sub>v</sub>+<i>h</i><sub>c</sub><span class="dot-acc">φ</span>)</span>：4 轮锁死轮胎接地点处的纵向阻尼约束力；</div>
+                <div>• <span class="math-inline"><i>K</i><sub>x</sub>(<i>x</i><sub>v</sub>+<i>h</i><sub>c</sub><i>φ</i>)</span>：轮胎切向弹性抗后移约束力（计入质心高 <span class="math-inline"><i>h</i><sub>c</sub></span> 的接地点位移）；</div>
+                <div>• <span class="math-inline">−<i>F</i><sub>pt</sub>(<i>t</i>)cos<i>θ</i></span>：膛底合力沿水平向后的外力分量。</div>
+              </div>
+
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1.5">
+                <div class="font-bold text-emerald-800 border-b border-slate-100 pb-1">方程（3）— 整车垂向（Z 向）沉浮方程</div>
+                <div>• <span class="math-inline">(<i>m</i><sub>v</sub>+<i>m</i><sub>r</sub>)<span class="ddot-acc">z</span><sub>v</sub></span>：整车总质量的垂向平动惯性力；</div>
+                <div>• <span class="math-inline">−<i>m</i><sub>r</sub>sin<i>θ</i>·<span class="ddot-acc">s</span></span>：后坐部分斜向下后坐引起的垂向惯性耦合项；</div>
+                <div>• <span class="math-inline">−<i>m</i><sub>r</sub><i>e</i><sub>rc</sub><span class="ddot-acc">φ</span></span>：后坐质心位于 <span class="math-inline"><i>C</i></span> 后方 <span class="math-inline"><i>e</i><sub>rc</sub></span> 产生的垂向—俯仰惯性耦合项；</div>
+                <div>• <span class="math-inline">(<i>C</i><sub>1</sub>+<i>C</i><sub>2</sub>)<span class="dot-acc">z</span><sub>v</sub> + (<i>K</i><sub>1</sub>+<i>K</i><sub>2</sub>)<i>z</i><sub>v</sub></span>：前后 4 轮悬架抵抗车体垂向沉浮的总阻尼与总弹力；</div>
+                <div>• <span class="math-inline">(<i>C</i><sub>1</sub><i>a</i>−<i>C</i><sub>2</sub><i>b</i>)<span class="dot-acc">φ</span> + (<i>K</i><sub>1</sub><i>a</i>−<i>K</i><sub>2</sub><i>b</i>)<i>φ</i></span>：前后轴距与悬架不对称引起的俯仰—垂向耦合力；</div>
+                <div>• <span class="math-inline">−<i>F</i><sub>pt</sub>(<i>t</i>)sin<i>θ</i></span>：膛底合力沿垂向向下的压地外力分量。</div>
+              </div>
+
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1.5">
+                <div class="font-bold text-violet-800 border-b border-slate-100 pb-1">方程（4）— 整车绕车体质心 C 俯仰转动方程</div>
+                <div>• <span class="math-inline">[<i>J</i><sub>v</sub>+<i>J</i><sub>r</sub>+<i>m</i><sub>r</sub>(<i>h</i><sub>rc</sub><sup>2</sup>+<i>e</i><sub>rc</sub><sup>2</sup>)]<span class="ddot-acc">φ</span></span>：整车等效俯仰惯性力矩（含平行轴移轴项）；</div>
+                <div>• <span class="math-inline">+<i>m</i><sub>r</sub><i>r</i><sub>c</sub><span class="ddot-acc">s</span> − <i>m</i><sub>r</sub><i>h</i><sub>rc</sub><span class="ddot-acc">x</span><sub>v</sub> − <i>m</i><sub>r</sub><i>e</i><sub>rc</sub><span class="ddot-acc">z</span><sub>v</sub></span>：后坐与车体平动对质心 <span class="math-inline"><i>C</i></span> 的惯性耦合力矩；</div>
+                <div>• <span class="math-inline"><i>C</i><sub>x</sub><i>h</i><sub>c</sub><span class="dot-acc">x</span><sub>v</sub> + <i>K</i><sub>x</sub><i>h</i><sub>c</sub><i>x</i><sub>v</sub></span>：轮胎接地点纵向制动力对 <span class="math-inline"><i>C</i></span> 产生的耦合力矩；</div>
+                <div>• <span class="math-inline">(<i>C</i><sub>1</sub><i>a</i>−<i>C</i><sub>2</sub><i>b</i>)<span class="dot-acc">z</span><sub>v</sub> + (<i>K</i><sub>1</sub><i>a</i>−<i>K</i><sub>2</sub><i>b</i>)<i>z</i><sub>v</sub></span>：车体沉浮通过前后悬架不对称产生的耦合力矩；</div>
+                <div>• <span class="math-inline">(<i>C</i><sub>1</sub><i>a</i><sup>2</sup>+<i>C</i><sub>2</sub><i>b</i><sup>2</sup>+<i>C</i><sub>x</sub><i>h</i><sub>c</sub><sup>2</sup>)<span class="dot-acc">φ</span> + (<i>K</i><sub>1</sub><i>a</i><sup>2</sup>+<i>K</i><sub>2</sub><i>b</i><sup>2</sup>+<i>K</i><sub>x</sub><i>h</i><sub>c</sub><sup>2</sup>)<i>φ</i></span>：悬架与轮胎总抗俯仰角阻尼与角刚度回复力矩；</div>
+                <div>• <span class="math-inline"><i>F</i><sub>pt</sub>(<i>t</i>)·<i>l</i><sub>0</sub></span>：膛底合力沿身管轴线（力臂 <span class="math-inline"><i>l</i><sub>0</sub></span>）产生的抬头倾覆外力矩。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: DYNAMICS CURVES & INTERACTIVE RK4 SIMULATOR -->
+    <section id="section-curves" class="section-anchor bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 mr-2">模块 04</span>
+          <h2 class="inline text-lg font-bold text-slate-900">发射动力学响应曲线（实时 RK4 数值积分）</h2>
+          <p class="text-xs text-slate-500 mt-1">实时求解上述严格校验的 4 自由度常微分方程组，并同步触发模块 05 的 120 次蒙特卡洛可靠性仿真</p>
+        </div>
+        <button id="btnResetSim" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">恢复默认参数</button>
+      </div>
+
+      <!-- Interactive Parameter Controls -->
+      <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+        <div class="bg-white p-3 rounded-xl border border-slate-200">
+          <div class="flex justify-between font-semibold text-slate-700 mb-1">
+            <span>射角 <span class="math-inline"><i>θ</i></span></span>
+            <span id="valTheta" class="text-blue-700 tabular-nums">60°</span>
+          </div>
+          <input id="sliderTheta" type="range" min="45" max="85" step="1" value="60" class="w-full" />
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-rose-200 bg-rose-50/20">
+          <div class="flex justify-between font-semibold text-slate-700 mb-1">
+            <span>装药量 <span class="math-inline"><i>ω</i></span> (内弹道求解)</span>
+            <span id="valPmax" class="text-rose-600 tabular-nums">0.088 kg</span>
+          </div>
+          <input id="sliderPmax" type="range" min="0.060" max="0.115" step="0.002" value="0.088" class="w-full" />
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-slate-200">
+          <div class="flex justify-between font-semibold text-slate-700 mb-1">
+            <span>制退阻尼 <span class="math-inline"><i>c</i><sub>r</sub></span></span>
+            <span id="valCr" class="text-amber-600 tabular-nums">6.5 kN·s/m</span>
+          </div>
+          <input id="sliderCr" type="range" min="3.0" max="12.0" step="0.5" value="6.5" class="w-full" />
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-slate-200">
+          <div class="flex justify-between font-semibold text-slate-700 mb-1">
+            <span>悬架刚度倍率</span>
+            <span id="valKscale" class="text-emerald-600 tabular-nums">1.00 ×</span>
+          </div>
+          <input id="sliderKscale" type="range" min="0.6" max="1.8" step="0.1" value="1.0" class="w-full" />
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-blue-200 bg-blue-50/20">
+          <div class="flex justify-between font-semibold text-slate-700 mb-1">
+            <span>偏心距 <span class="math-inline"><i>e</i><sub>1</sub></span>（轴线—质心距）</span>
+            <span id="valE1" class="text-blue-700 tabular-nums">45 mm</span>
+          </div>
+          <input id="sliderE1" type="range" min="0" max="120" step="5" value="45" class="w-full" />
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-amber-200 bg-amber-50/20">
+          <div class="flex justify-between font-semibold text-slate-700 mb-1">
+            <span>偏心距 <span class="math-inline"><i>e</i><sub>2</sub></span>（轴线—阻力距）</span>
+            <span id="valE2" class="text-amber-700 tabular-nums">140 mm</span>
+          </div>
+          <input id="sliderE2" type="range" min="40" max="260" step="5" value="140" class="w-full" />
+        </div>
+      </div>
+
+      <!-- 2x2 Charts Grid -->
+      <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-slate-900">图 4-1：膛底合力 <span class="math-inline"><i>F</i><sub>pt</sub></span>、驻退阻力 <span class="math-inline"><i>F</i><sub>R</sub></span> 与座架传力力矩 <span class="math-inline"><i>M</i><sub>R</sub></span></h3>
+            <span class="text-[11px] text-slate-500">0 ~ 0.12 s</span>
+          </div>
+          <div class="relative h-64"><canvas id="chartForces"></canvas></div>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-slate-900">图 4-2：后坐位移 <span class="math-inline"><i>s</i>(<i>t</i>)</span> 与后坐速度 <span class="math-inline"><span class="dot-acc">s</span>(<i>t</i>)</span> 曲线</h3>
+            <span class="text-[11px] text-slate-500">0 ~ 0.30 s</span>
+          </div>
+          <div class="relative h-64"><canvas id="chartRecoil"></canvas></div>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-slate-900">图 4-3：车体俯仰角 <span class="math-inline"><i>φ</i>(<i>t</i>)</span> 与垂向/纵向位移响应</h3>
+            <span class="text-[11px] text-slate-500">0 ~ 1.20 s</span>
+          </div>
+          <div class="relative h-64"><canvas id="chartChassis"></canvas></div>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-slate-900">图 4-4：前后轴地面法向支反力 <span class="math-inline"><i>N</i><sub>1</sub>(<i>t</i>), <i>N</i><sub>2</sub>(<i>t</i>)</span> 动态载荷</h3>
+            <span class="text-[11px] text-slate-500">含离地安全阈值</span>
+          </div>
+          <div class="relative h-64"><canvas id="chartWheels"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: DISTRIBUTION-FREE MONTE CARLO PERFORMANCE RELIABILITY + DUAL-LAYER ALLOCATION -->
+    <section id="section-reliability" class="section-anchor bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-100 text-violet-800 mr-2">模块 05</span>
+        <h2 class="inline text-lg font-bold text-slate-900">基于蒙特卡洛真实 ODE 仿真的性能可靠性分析与双层可靠性分配</h2>
+        <p class="text-xs text-slate-500 mt-1">不对响应作正态分布假设：执行 <span class="math-inline"><i>N</i><sub>mc</sub> = 120</span> 次真实 RK4 仿真，由非参数示性函数估计联合性能可靠度 <span class="math-inline"><i>R̂</i><sub>perf</sub></span> 并驱动硬件层分配</p>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-6 text-sm text-slate-800">
+        <div class="p-4 sm:p-5 rounded-xl border border-indigo-200 bg-indigo-50/35 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-indigo-950">步骤一：无正态分布假设的蒙特卡洛（MCS）动力学性能可靠性分析</h3>
+              <p class="text-xs text-slate-600 mt-0.5">对物理输入随机抽样并逐次积分模块 03 的 4-DOF ODEs，直接统计样本通过率、95% 极端分位数与偏度 <span class="math-inline"><i>γ</i><sub>1</sub></span>。</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnResampleMC" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm">重新抽样 (120次 RK4 实算)</button>
+              <span id="perfSummaryBadge" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800">实算 R̂_perf = --</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+            <div class="bg-white p-3.5 rounded-lg border border-indigo-100">
+              <div class="font-bold text-slate-900 mb-1">1. 示性函数非参数估计（无正态假设）</div>
+              <div class="math-block text-sm my-1">
+                <i>R̂</i><sub>perf,<i>k</i></sub> = <span class="frac"><span>1</span><span><i>N</i><sub>mc</sub></span></span> ∑<sub><i>j</i>=1</sub><sup><i>N</i><sub>mc</sub></sup> <i>I</i><sub><i>k</i></sub>(<b>X</b><sup>(<i>j</i>)</sup>), &emsp;
+                <i>R̂</i><sub>perf</sub> = <span class="frac"><span>1</span><span><i>N</i><sub>mc</sub></span></span> ∑<sub><i>j</i>=1</sub><sup><i>N</i><sub>mc</sub></sup> ∏<sub><i>k</i>=1</sub><sup>4</sup> <i>I</i><sub><i>k</i></sub>(<b>X</b><sup>(<i>j</i>)</sup>)
+              </div>
+            </div>
+            <div class="bg-white p-3.5 rounded-lg border border-indigo-100">
+              <div class="font-bold text-slate-900 mb-1">2. 性能—硬件双层串联分配关系</div>
+              <div class="math-block text-sm my-1">
+                <i>R</i><sub>total</sub><sup>*</sup>(<i>T</i>) = <i>R̂</i><sub>perf</sub> · <i>R</i><sub>hw</sub><sup>*</sup>(<i>T</i>) &ensp;⇒&ensp; <i>R</i><sub>hw</sub><sup>*</sup>(<i>T</i>) = <span class="frac"><span><i>R</i><sub>total</sub><sup>*</sup>(<i>T</i>)</span><span><i>R̂</i><sub>perf</sub></span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <div class="lg:col-span-7 overflow-x-auto bg-white rounded-xl border border-indigo-200">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead class="bg-indigo-50 text-indigo-950 font-semibold border-b border-indigo-200">
+                  <tr>
+                    <th class="px-3 py-2">动力学性能失效判据</th>
+                    <th class="px-2 py-2 text-right">许用限值</th>
+                    <th class="px-2 py-2 text-right">实算均值</th>
+                    <th class="px-2 py-2 text-right">95%极端分位</th>
+                    <th class="px-2 py-2 text-right">偏度 γ₁</th>
+                    <th class="px-2 py-2 text-right">通过率 R̂_perf,k</th>
+                  </tr>
+                </thead>
+                <tbody id="perfTableBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+            <div class="lg:col-span-5 bg-white rounded-xl border border-indigo-200 p-3 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-bold text-indigo-950">图 5-1：实际 ODE 响应样本分布直方图</span>
+                <select id="histMetricSelect" class="text-[11px] border border-slate-300 rounded-md px-2 py-0.5 bg-slate-50 font-medium text-slate-700">
+                  <option value="sMax">后坐行程 s_max (限180mm)</option>
+                  <option value="phiMax">俯仰角 φ_max (限1.20°)</option>
+                  <option value="n1Min">前轴最小支反力 N₁,min (限≥5kN)</option>
+                  <option value="frMax">最大驻退阻力 F_R,max (限240kN)</option>
+                </select>
+              </div>
+              <div class="relative h-44 flex-1"><canvas id="chartMCHist"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hardware Allocation Table -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-slate-900">步骤二：硬件分系统逆幂律 / AGREE 动力学耦合可靠性分配表</h3>
+              <p id="hwTargetSubtitle" class="text-xs text-slate-500 mt-0.5">整车目标 R_total* = 0.960 ÷ 实算 R̂_perf = -- ⇒ 硬件层目标 R_hw* = --</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <div class="inline-flex rounded-lg border border-slate-300 bg-white p-0.5 font-medium">
+                <button id="btnMethodScore" type="button" class="px-3 py-1.5 rounded-md bg-violet-600 text-white transition">动力学融合加权法</button>
+                <button id="btnMethodAgree" type="button" class="px-3 py-1.5 rounded-md text-slate-600 hover:bg-slate-100 transition">动力学修正 AGREE 法</button>
+              </div>
+              <label class="flex items-center gap-2 bg-white border border-slate-300 rounded-lg px-3 py-1.5">
+                <span class="font-semibold text-slate-700">整车目标 <span class="math-inline"><i>R</i><sub>total</sub><sup>*</sup></span></span>
+                <input id="inputRs" type="range" min="0.90" max="0.99" step="0.005" value="0.960" class="w-24" />
+                <span id="valRs" class="font-bold text-violet-700 tabular-nums w-12 text-right">0.960</span>
+              </label>
+              <label class="flex items-center gap-2 bg-white border border-slate-300 rounded-lg px-3 py-1.5">
+                <span class="font-semibold text-slate-700">任务时间 <span class="math-inline"><i>T</i></span></span>
+                <input id="inputTimeT" type="number" min="10" max="1000" step="10" value="100" class="w-16 border border-slate-200 rounded px-1.5 py-0.5 text-right font-bold text-slate-800" />
+                <span class="text-slate-500">h</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="perfWarningBanner" class="hidden px-4 py-3 bg-rose-50 border-b border-rose-200 text-xs text-rose-800 font-semibold"></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead id="relTableHead" class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200"></thead>
+              <tbody id="relTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+              <tfoot id="relTableFoot" class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-300"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Comparison Chart & Conclusions -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="lg:col-span-7 p-4 rounded-xl border border-slate-200 bg-white">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold text-slate-900">图 5-2：双层动力学融合分配 vs. 传统静态分配失效率 <span class="math-inline"><i>λ</i><sub><i>i</i></sub><sup>*</sup></span> 对比 (×10<sup>−5</sup>/h)</h3>
+            </div>
+            <div class="relative h-64"><canvas id="chartRelLambda"></canvas></div>
+          </div>
+          <div class="lg:col-span-5 p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 mb-2">基于实算蒙特卡洛样本的工程结论</h3>
+              <ul id="relConclusions" class="text-xs text-slate-700 space-y-2 leading-relaxed list-disc pl-4"></ul>
+            </div>
+            <div id="relVerifyBadge" class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    4轮82mm车载迫击炮发射动力学（严格校验牛顿法 ODEs）与非正态蒙特卡洛可靠性分配平台
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE & PHYSICAL PARAMETERS (INCLUDING h_c!)
+    // =========================================================================
+    const simState = {
+      thetaDeg: 60,
+      omeKg: 0.088,   // Propellant charge mass for zero-dim interior ballistics (kg)
+      cr: 6500,
+      kScale: 1.0,
+      e1Mm: 45,
+      e2Mm: 140,
+      fbdView: 'whole',
+      relMethod: 'score',
+      RsTarget: 0.960,
+      missionT: 100,
+      histMetric: 'sMax',
+      mcSeed: 202612
+    };
+
+    const BASE = {
+      d: 0.082,
+      Ab: Math.PI * 0.082 * 0.082 / 4,
+      tp: 0.0035,
+      tg: 0.010,
+      betaAfter: 1.15,
+      tauAfter: 0.004,
+      mr: 65,
+      mv: 4200,
+      Jv: 6800,
+      Jr: 18,
+      a: 1.55,
+      b: 1.75,
+      hc: 0.85,      // Vehicle CG height above ground (m)
+      ex: 1.15,
+      ht: 0.65,
+      kr: 180000,
+      cr2: 800,
+      K1: 240000,
+      C1: 18000,
+      K2: 320000,
+      C2: 22000,
+      Kx: 450000,
+      Cx: 35000,
+      g: 9.81
+    };
+
+    const subsystems = [
+      { id: 1, name: '炮身与炮尾组件', k1: 4, k2: 5, k3: 4, m: 2.2, ni: 18, wi: 1.00, tiRatio: 1.00, loadDesc: 'F_pt,95 / 280 kN' },
+      { id: 2, name: '反后坐装置(制退/复进)', k1: 8, k2: 8, k3: 6, m: 2.4, ni: 35, wi: 1.00, tiRatio: 1.00, loadDesc: 'F_R,95 + s_95 复合' },
+      { id: 3, name: '瞄准与高低/方向机', k1: 9, k2: 7, k3: 8, m: 1.6, ni: 42, wi: 0.90, tiRatio: 1.00, loadDesc: 'φ_95 / 0.80°' },
+      { id: 4, name: '座架与底盘承力车架', k1: 5, k2: 4, k3: 5, m: 2.1, ni: 20, wi: 0.95, tiRatio: 1.00, loadDesc: '座架传力力矩 M_R,95' },
+      { id: 5, name: '4轮悬架与驻车制动', k1: 6, k2: 5, k3: 7, m: 1.8, ni: 28, wi: 0.85, tiRatio: 1.00, loadDesc: 'N₂峰值 + 前轴减载' },
+      { id: 6, name: '弹药装填与击发机构', k1: 7, k2: 6, k3: 5, m: 1.5, ni: 32, wi: 0.95, tiRatio: 0.80, loadDesc: 'ṡ_95 / 11.5 m/s' }
+    ];
+
+    let latestSimResult = null;
+    let latestMCResult = null;
+
+    function createRng(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function sampleTruncNorm(rng, mean, relStd, minRatio, maxRatio) {
+      const u1 = Math.max(1e-7, rng());
+      const u2 = rng();
+      const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+      const factor = Math.max(minRatio, Math.min(maxRatio, 1 + relStd * z));
+      return mean * factor;
+    }
+
+    // =========================================================================
+    // 2. VERIFIED 4-DOF NEWTON-EULER RK4 SOLVER (WITH h_c PITCH-BRAKING COUPLING!)
+    // =========================================================================
+    function solve4x4(M, rhs) {
+      const A = M.map((row, i) => [...row, rhs[i]]);
+      for (let col = 0; col < 4; col++) {
+        let pivot = col;
+        for (let r = col + 1; r < 4; r++) {
+          if (Math.abs(A[r][col]) > Math.abs(A[pivot][col])) pivot = r;
+        }
+        [A[col], A[pivot]] = [A[pivot], A[col]];
+        const div = A[col][col] || 1e-12;
+        for (let j = col; j <= 4; j++) A[col][j] /= div;
+        for (let r = 0; r < 4; r++) {
+          if (r === col) continue;
+          const factor = A[r][col];
+          for (let j = col; j <= 4; j++) A[r][j] -= factor * A[col][j];
+        }
+      }
+      return [A[0][4], A[1][4], A[2][4], A[3][4]];
+    }
+
+    // Exact Zero-Dimensional Interior Ballistics Solver ported from ndd_donghua.m & ndd_fun.m
+    function solveInteriorBallistics(omeKg, fastMode) {
+      const S = BASE.Ab;           // 82mm bore area = 5.281e-3 m^2
+      const m = 3.10;              // 82mm mortar shell mass (kg)
+      const V0 = 0.95e-3;          // Chamber volume (m^3)
+      const lg = 1.25;             // Bore travel length (m)
+      const P0 = 5.0e6;            // Shot-start pressure (Pa)
+      const PB = 0.1e6;            // Base/ambient pressure (Pa)
+      const phi1 = 1.04;           // Secondary work factor
+      const thetaK = 0.25;         // k - 1
+      const f = 950e3;             // Propellant force (J/kg)
+      const alpha = 0.001;         // Covolume (m^3/kg)
+      const rolP = 1600.0;         // Propellant density (kg/m^3)
+      const u1 = 1.55e-7;          // Burning rate coeff
+      const n1 = 0.82;             // Burning rate exponent
+      // Exact 3-stage shape function coefficients from ndd_donghua.m / ndd_fun.m
+      const lam = 0.1534, lamS = -0.3131, chi = 0.7872, chiS = 1.2675, mu = -0.0474;
+      const e1p = 0.42e-3, d1 = 0.227e-3;
+
+      const l0Ch = V0 / S;
+      const Delta = omeKg / V0;
+      const Rol = 0.2956 * (d1 / 2 + e1p);
+      const Zs = (e1p + Rol) / e1p;
+
+      const psi0 = Math.max(1e-5, (1 / Delta - 1 / rolP) / (f / (P0 - PB) + alpha - 1 / rolP));
+      const sigma0 = Math.sqrt(Math.max(0, 1 + 4 * lam * psi0 / chi));
+      const Z0 = (2 * psi0) / (chi * (1 + sigma0));
+
+      function evalPsiP(Z, l, v) {
+        let psi = 1.0;
+        if (Z >= 0 && Z < 1) psi = chi * Z * (1 + lam * Z + mu * Z * Z);
+        else if (Z >= 1 && Z < Zs) psi = chiS * Z * (1 + lamS * Z);
+        psi = Math.max(0, Math.min(1, psi));
+        const lPsi = (1 - (Delta / rolP) - (alpha - 1 / rolP) * Delta * psi) * l0Ch;
+        const denom = Math.max(1e-9, S * (lPsi + Math.max(0, l)));
+        const p = (f * omeKg * psi - 0.5 * thetaK * phi1 * m * v * v) / denom;
+        return Math.max(0, p); // Bug fix: guard against negative p before p^n1
+      }
+
+      function deriv(y) {
+        const [Z, l, v] = y;
+        const p = evalPsiP(Z, l, v);
+        const dZ = p > 0 ? (u1 / e1p) * Math.pow(p, n1) : 0;
+        return [dZ, v, (S * p) / (phi1 * m)];
+      }
+
+      const dt = fastMode ? 5e-5 : 2.5e-5;
+      let y = [Z0, 0, 0];
+      let t = 0;
+      const tArr = [];
+      const pArr = [];
+      let pMax = 0;
+      for (let step = 0; step < 3000; step++) {
+        const p = evalPsiP(y[0], y[1], y[2]);
+        tArr.push(t);
+        pArr.push(p);
+        if (p > pMax) pMax = p;
+        if (y[1] >= lg) break;
+        const k1 = deriv(y);
+        const k2 = deriv([y[0] + 0.5 * dt * k1[0], y[1] + 0.5 * dt * k1[1], y[2] + 0.5 * dt * k1[2]]);
+        const k3 = deriv([y[0] + 0.5 * dt * k2[0], y[1] + 0.5 * dt * k2[1], y[2] + 0.5 * dt * k2[2]]);
+        const k4 = deriv([y[0] + dt * k3[0], y[1] + dt * k3[1], y[2] + dt * k3[2]]);
+        y = [
+          y[0] + (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]),
+          y[1] + (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]),
+          y[2] + (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2])
+        ];
+        t += dt;
+      }
+      const tg = t;
+      const pExit = pArr[pArr.length - 1] || 0;
+      const v0 = y[2];
+      return { tArr, pArr, dt, tg, pMax, pExit, v0 };
+    }
+
+    function sampleBreechForceFromIB(t, ib) {
+      if (t <= 0) return 0;
+      if (t <= ib.tg) {
+        const idxF = t / ib.dt;
+        const i0 = Math.min(ib.pArr.length - 1, Math.floor(idxF));
+        const i1 = Math.min(ib.pArr.length - 1, i0 + 1);
+        const frac = idxF - i0;
+        const pInterp = ib.pArr[i0] * (1 - frac) + ib.pArr[i1] * frac;
+        return BASE.Ab * pInterp;
+      }
+      // After-effect period exponential gas discharge decay (t > t_g)
+      return BASE.Ab * BASE.betaAfter * ib.pExit * Math.exp(-(t - ib.tg) / BASE.tauAfter);
+    }
+
+    function runDynamicsCore(params, recordSeries) {
+      const theta = (params.thetaDeg * Math.PI) / 180;
+      const cosT = Math.cos(theta);
+      const sinT = Math.sin(theta);
+      const ib = solveInteriorBallistics(params.omeKg, !recordSeries);
+      const cr = params.cr;
+      const e1 = params.e1Mm / 1000;
+      const e2 = params.e2Mm / 1000;
+      const K1 = BASE.K1 * params.kScale;
+      const K2 = BASE.K2 * params.kScale;
+      const C1 = BASE.C1 * Math.sqrt(params.kScale);
+      const C2 = BASE.C2 * Math.sqrt(params.kScale);
+
+      const l0 = BASE.ht * cosT + BASE.ex * sinT;
+      const lR = Math.max(0.05, l0 - e2);
+      const rc = l0 - e1;
+      const hrc = BASE.ht - e1 * cosT;
+      const erc = BASE.ex - e1 * sinT;
+
+      const M = [
+        [BASE.mr, -BASE.mr * cosT, -BASE.mr * sinT, BASE.mr * rc],
+        [-BASE.mr * cosT, BASE.mv + BASE.mr, 0, -BASE.mr * hrc],
+        [-BASE.mr * sinT, 0, BASE.mv + BASE.mr, -BASE.mr * erc],
+        [BASE.mr * rc, -BASE.mr * hrc, -BASE.mr * erc, BASE.Jv + BASE.Jr + BASE.mr * (hrc * hrc + erc * erc)]
+      ];
+
+      function computeAcc(t, y) {
+        const [s, xv, zv, phi, ds, dxv, dzv, dphi] = y;
+        const Fpt = sampleBreechForceFromIB(t, ib);
+        const FR = BASE.kr * s + cr * ds + BASE.cr2 * Math.abs(ds) * ds;
+        const Fs1 = -K1 * (zv + BASE.a * phi) - C1 * (dzv + BASE.a * dphi);
+        const Fs2 = -K2 * (zv - BASE.b * phi) - C2 * (dzv - BASE.b * dphi);
+        // Exact tire ground-patch displacement x_g = x_v + h_c * phi
+        const Ftx = BASE.Kx * (xv + BASE.hc * phi) + BASE.Cx * (dxv + BASE.hc * dphi);
+
+        const Q = [
+          Fpt - FR,
+          -Fpt * cosT - Ftx,
+          -Fpt * sinT + Fs1 + Fs2,
+          Fpt * l0 + BASE.a * Fs1 - BASE.b * Fs2 - BASE.hc * Ftx
+        ];
+        const acc = solve4x4(M, Q);
+        return { acc, Fpt, FR, Fs1, Fs2 };
+      }
+
+      const dt = recordSeries ? 0.0005 : 0.0015;
+      const tEnd = recordSeries ? 1.2 : 0.36;
+      const steps = Math.round(tEnd / dt);
+      let y = [0, 0, 0, 0, 0, 0, 0, 0];
+
+      const L = BASE.a + BASE.b;
+      const totalWeight = (BASE.mv + BASE.mr) * BASE.g;
+      const N10 = (BASE.mv * BASE.g * BASE.b + BASE.mr * BASE.g * (BASE.b - erc)) / L;
+      const N20 = totalWeight - N10;
+
+      const peaks = {
+        FptMax: 0, FRMax: 0, MRMax: 0, sMaxMm: 0, dsMax: 0, phiMaxDeg: 0, zvMinMm: 0, N1Min: N10, N2Max: N20
+      };
+      const out = recordSeries
+        ? { t: [], Fpt: [], FR: [], MR: [], s: [], ds: [], xv: [], zv: [], phiDeg: [], N1: [], N2: [], N10, N20, peaks, ib }
+        : { N10, N20, peaks, ib };
+
+      for (let i = 0; i <= steps; i++) {
+        const t = i * dt;
+        const [s, xv, zv, phi, ds, dxv, dzv, dphi] = y;
+        const { acc, Fpt, FR, Fs1, Fs2 } = computeAcc(t, y);
+        const MR = FR * lR;
+        const N1 = N10 + Fs1;
+        const N2 = N20 + Fs2;
+
+        if (Fpt > peaks.FptMax) peaks.FptMax = Fpt;
+        if (FR > peaks.FRMax) peaks.FRMax = FR;
+        if (Math.abs(MR) > peaks.MRMax) peaks.MRMax = Math.abs(MR);
+        if (s * 1000 > peaks.sMaxMm) peaks.sMaxMm = s * 1000;
+        if (ds > peaks.dsMax) peaks.dsMax = ds;
+        const pDeg = (phi * 180) / Math.PI;
+        if (Math.abs(pDeg) > peaks.phiMaxDeg) peaks.phiMaxDeg = Math.abs(pDeg);
+        if (zv * 1000 < peaks.zvMinMm) peaks.zvMinMm = zv * 1000;
+        if (N1 < peaks.N1Min) peaks.N1Min = N1;
+        if (N2 > peaks.N2Max) peaks.N2Max = N2;
+
+        if (recordSeries && ((t <= 0.12 && i % 2 === 0) || (t > 0.12 && i % 8 === 0))) {
+          out.t.push(Number(t.toFixed(4)));
+          out.Fpt.push(Number((Fpt / 1000).toFixed(2)));
+          out.FR.push(Number((FR / 1000).toFixed(2)));
+          out.MR.push(Number((MR / 1000).toFixed(2)));
+          out.s.push(Number((s * 1000).toFixed(2)));
+          out.ds.push(Number(ds.toFixed(2)));
+          out.xv.push(Number((xv * 1000).toFixed(2)));
+          out.zv.push(Number((zv * 1000).toFixed(2)));
+          out.phiDeg.push(Number(pDeg.toFixed(3)));
+          out.N1.push(Number((N1 / 1000).toFixed(2)));
+          out.N2.push(Number((N2 / 1000).toFixed(2)));
+        }
+
+        if (i < steps) {
+          const k1 = [ds, dxv, dzv, dphi, acc[0], acc[1], acc[2], acc[3]];
+          const y2 = y.map((v, idx) => v + 0.5 * dt * k1[idx]);
+          const r2 = computeAcc(t + 0.5 * dt, y2);
+          const k2 = [y2[4], y2[5], y2[6], y2[7], r2.acc[0], r2.acc[1], r2.acc[2], r2.acc[3]];
+          const y3 = y.map((v, idx) => v + 0.5 * dt * k2[idx]);
+          const r3 = computeAcc(t + 0.5 * dt, y3);
+          const k3 = [y3[4], y3[5], y3[6], y3[7], r3.acc[0], r3.acc[1], r3.acc[2], r3.acc[3]];
+          const y4 = y.map((v, idx) => v + dt * k3[idx]);
+          const r4 = computeAcc(t + dt, y4);
+          const k4 = [y4[4], y4[5], y4[6], y4[7], r4.acc[0], r4.acc[1], r4.acc[2], r4.acc[3]];
+          y = y.map((v, idx) => v + (dt / 6) * (k1[idx] + 2 * k2[idx] + 2 * k3[idx] + k4[idx]));
+        }
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // 3. MONTE CARLO REAL RK4 ENSEMBLE (DISTRIBUTION-FREE, N=120)
+    // =========================================================================
+    function calcSampleStats(arr, lowerIsBad) {
+      const n = arr.length || 1;
+      const mean = arr.reduce((a, b) => a + b, 0) / n;
+      const variance = arr.reduce((a, b) => a + (b - mean) * (b - mean), 0) / Math.max(1, n - 1);
+      const std = Math.sqrt(variance) || 1e-9;
+      const skew = arr.reduce((a, b) => a + Math.pow((b - mean) / std, 3), 0) / n;
+      const sorted = [...arr].sort((a, b) => a - b);
+      const pExtreme = lowerIsBad
+        ? sorted[Math.max(0, Math.floor(0.05 * n))]
+        : sorted[Math.min(n - 1, Math.floor(0.95 * n))];
+      return { mean, std, skew, pExtreme, min: sorted[0], max: sorted[n - 1] };
+    }
+
+    function runMonteCarloEnsemble() {
+      const N = 120;
+      const rng = createRng(simState.mcSeed);
+      const samples = { sMax: [], phiMax: [], n1Min: [], frMax: [], fptMax: [], mrMax: [], n2Max: [], dsMax: [] };
+      let passN1 = 0, passPhi = 0, passS = 0, passFR = 0, passAll = 0;
+
+      for (let j = 0; j < N; j++) {
+        const p = {
+          thetaDeg: Math.max(45, Math.min(85, simState.thetaDeg + (rng() - 0.5) * 1.6)),
+          omeKg: sampleTruncNorm(rng, simState.omeKg, 0.045, 0.86, 1.16),
+          cr: sampleTruncNorm(rng, simState.cr, 0.12, 0.72, 1.32),
+          kScale: sampleTruncNorm(rng, simState.kScale, 0.10, 0.75, 1.28),
+          e1Mm: simState.e1Mm,
+          e2Mm: simState.e2Mm
+        };
+        const r = runDynamicsCore(p, false);
+        const pk = r.peaks;
+        const n1MinKn = pk.N1Min / 1000;
+        const frMaxKn = pk.FRMax / 1000;
+        const fptMaxKn = pk.FptMax / 1000;
+        const mrMaxKnm = pk.MRMax / 1000;
+        const n2MaxKn = pk.N2Max / 1000;
+
+        samples.sMax.push(pk.sMaxMm);
+        samples.phiMax.push(pk.phiMaxDeg);
+        samples.n1Min.push(n1MinKn);
+        samples.frMax.push(frMaxKn);
+        samples.fptMax.push(fptMaxKn);
+        samples.mrMax.push(mrMaxKnm);
+        samples.n2Max.push(n2MaxKn);
+        samples.dsMax.push(pk.dsMax);
+
+        const ok1 = n1MinKn >= 5.0;
+        const ok2 = pk.phiMaxDeg <= 1.20;
+        const ok3 = pk.sMaxMm <= 180.0;
+        const ok4 = frMaxKn <= 240.0;
+        if (ok1) passN1++;
+        if (ok2) passPhi++;
+        if (ok3) passS++;
+        if (ok4) passFR++;
+        if (ok1 && ok2 && ok3 && ok4) passAll++;
+      }
+
+      const criteria = [
+        { key: 'n1Min', name: '1. 前轮防离地稳定性 (N₁,min ≥ 5 kN)', limit: 5.0, lowerIsBad: true, unit: 'kN', passRate: passN1 / N, stats: calcSampleStats(samples.n1Min, true) },
+        { key: 'phiMax', name: '2. 车体俯仰射击精度 (φ_max ≤ 1.20°)', limit: 1.20, lowerIsBad: false, unit: '°', passRate: passPhi / N, stats: calcSampleStats(samples.phiMax, false) },
+        { key: 'sMax', name: '3. 后坐防撞底行程 (s_max ≤ 180 mm)', limit: 180.0, lowerIsBad: false, unit: 'mm', passRate: passS / N, stats: calcSampleStats(samples.sMax, false) },
+        { key: 'frMax', name: '4. 驻退过载保护 (F_R,max ≤ 240 kN)', limit: 240.0, lowerIsBad: false, unit: 'kN', passRate: passFR / N, stats: calcSampleStats(samples.frMax, false) }
+      ];
+
+      const extreme95 = {
+        fpt95: calcSampleStats(samples.fptMax, false).pExtreme,
+        fr95: calcSampleStats(samples.frMax, false).pExtreme,
+        s95: calcSampleStats(samples.sMax, false).pExtreme,
+        phi95: calcSampleStats(samples.phiMax, false).pExtreme,
+        mr95: calcSampleStats(samples.mrMax, false).pExtreme,
+        n295: calcSampleStats(samples.n2Max, false).pExtreme,
+        n105: calcSampleStats(samples.n1Min, true).pExtreme,
+        ds95: calcSampleStats(samples.dsMax, false).pExtreme
+      };
+
+      return { N, samples, criteria, Rperf: passAll / N, extreme95 };
+    }
+
+    // =========================================================================
+    // 4. CHARTS & UI RENDERING
+    // =========================================================================
+    let chartForces, chartRecoil, chartChassis, chartWheels, chartMCHist, chartRelLambda;
+
+    function buildChartDataSlice(res, tMax) {
+      const idx = [];
+      for (let i = 0; i < res.t.length; i++) {
+        if (res.t[i] <= tMax) idx.push(i);
+      }
+      return idx;
+    }
+
+    function updateDynamicsUI() {
+      const res = runDynamicsCore(simState, true);
+      latestSimResult = res;
+      const pk = res.peaks;
+
+      const fptKn = pk.FptMax / 1000;
+      const frKn = pk.FRMax / 1000;
+      const mrKnm = pk.MRMax / 1000;
+      const atten = fptKn > 0 ? ((1 - frKn / fptKn) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpiBreech').textContent = fptKn.toFixed(1) + ' kN';
+      const ibSub = document.getElementById('kpiIBSub');
+      if (ibSub && res.ib) ibSub.textContent = `p=${(res.ib.pMax/1e6).toFixed(1)}MPa · v₀=${res.ib.v0.toFixed(0)}m/s · t_g=${(res.ib.tg*1000).toFixed(1)}ms`;
+      document.getElementById('kpiRecoilForce').textContent = frKn.toFixed(1) + ' kN';
+      document.getElementById('kpiAtten').textContent = '削峰率 ' + atten + '%';
+      document.getElementById('kpiMomentR').textContent = mrKnm.toFixed(1) + ' kN·m';
+      document.getElementById('kpiEccSub').textContent = `e₁=${simState.e1Mm}mm, e₂=${simState.e2Mm}mm`;
+      document.getElementById('kpiStroke').textContent = pk.sMaxMm.toFixed(1) + ' mm';
+      document.getElementById('kpiRecoilVel').textContent = '峰值速度 ' + pk.dsMax.toFixed(2) + ' m/s';
+      document.getElementById('kpiPitch').textContent = pk.phiMaxDeg.toFixed(2) + ' °';
+      document.getElementById('kpiVertical').textContent = '垂向沉降 ' + Math.abs(pk.zvMinMm).toFixed(1) + ' mm';
+
+      const b1 = document.getElementById('svgE1Badge');
+      const b2 = document.getElementById('svgE2Badge');
+      const radLive = (simState.thetaDeg * Math.PI) / 180;
+      const e1M = simState.e1Mm / 1000;
+      const hrcLive = (BASE.ht - e1M * Math.cos(radLive)).toFixed(2);
+      const ercLive = (BASE.ex - e1M * Math.sin(radLive)).toFixed(2);
+      if (b1) b1.textContent = `e₁ (身管轴线—质心 C_r 距) = ${simState.e1Mm} mm`;
+      if (b2) b2.textContent = `e₂ (身管轴线—驻退阻力 F_R 距) = ${simState.e2Mm} mm`;
+      const bHrc = document.getElementById('svgHrcBadge');
+      if (bHrc) bHrc.textContent = `h_rc = ${hrcLive} m，e_rc = ${ercLive} m（C_r 相对 C）`;
+      const dHrc = document.getElementById('svgHrcDim');
+      if (dHrc) dHrc.textContent = `h_rc = ${hrcLive}m`;
+      const dErc = document.getElementById('svgErcDim');
+      if (dErc) dErc.textContent = `e_rc = ${ercLive}m`;
+
+      const idxF = buildChartDataSlice(res, 0.12);
+      const idxR = buildChartDataSlice(res, 0.30);
+      const idxC = buildChartDataSlice(res, 1.20);
+
+      const labelsF = idxF.map(i => (res.t[i] * 1000).toFixed(1));
+      if (!chartForces) {
+        chartForces = new Chart(document.getElementById('chartForces'), {
+          type: 'line',
+          data: {
+            labels: labelsF,
+            datasets: [
+              { label: '膛底合力 F_pt (kN)', data: idxF.map(i => res.Fpt[i]), borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,0.06)', borderWidth: 2, pointRadius: 0, fill: true, yAxisID: 'y', tension: 0.2 },
+              { label: '驻退阻力 F_R (kN)', data: idxF.map(i => res.FR[i]), borderColor: '#d97706', backgroundColor: 'rgba(217,119,6,0.08)', borderWidth: 2.2, pointRadius: 0, fill: true, yAxisID: 'y', tension: 0.25 },
+              { label: '座架传力力矩 M_R (kN·m)', data: idxF.map(i => res.MR[i]), borderColor: '#7c3aed', borderDash: [5, 3], borderWidth: 2, pointRadius: 0, yAxisID: 'y1', tension: 0.25 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+              x: { title: { display: true, text: '时间 t (ms)' }, ticks: { maxTicksLimit: 8 } },
+              y: { position: 'left', title: { display: true, text: '力 (kN)' }, beginAtZero: true },
+              y1: { position: 'right', title: { display: true, text: '座架传力力矩 M_R (kN·m)' }, grid: { drawOnChartArea: false } }
+            },
+            plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 10.5 } } } }
+          }
+        });
+      } else {
+        chartForces.data.labels = labelsF;
+        chartForces.data.datasets[0].data = idxF.map(i => res.Fpt[i]);
+        chartForces.data.datasets[1].data = idxF.map(i => res.FR[i]);
+        chartForces.data.datasets[2].data = idxF.map(i => res.MR[i]);
+        chartForces.update('none');
+      }
+
+      const labelsR = idxR.map(i => (res.t[i] * 1000).toFixed(0));
+      if (!chartRecoil) {
+        chartRecoil = new Chart(document.getElementById('chartRecoil'), {
+          type: 'line',
+          data: {
+            labels: labelsR,
+            datasets: [
+              { label: '后坐位移 s (mm)', data: idxR.map(i => res.s[i]), borderColor: '#2563eb', borderWidth: 2.2, pointRadius: 0, yAxisID: 'y', tension: 0.25 },
+              { label: '后坐速度 ṡ (m/s)', data: idxR.map(i => res.ds[i]), borderColor: '#0ea5e9', borderDash: [5, 3], borderWidth: 2, pointRadius: 0, yAxisID: 'y1', tension: 0.25 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+              x: { title: { display: true, text: '时间 t (ms)' }, ticks: { maxTicksLimit: 8 } },
+              y: { position: 'left', title: { display: true, text: '位移 s (mm)' } },
+              y1: { position: 'right', title: { display: true, text: '速度 ṡ (m/s)' }, grid: { drawOnChartArea: false } }
+            },
+            plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } }
+          }
+        });
+      } else {
+        chartRecoil.data.labels = labelsR;
+        chartRecoil.data.datasets[0].data = idxR.map(i => res.s[i]);
+        chartRecoil.data.datasets[1].data = idxR.map(i => res.ds[i]);
+        chartRecoil.update('none');
+      }
+
+      const labelsC = idxC.map(i => res.t[i].toFixed(2));
+      if (!chartChassis) {
+        chartChassis = new Chart(document.getElementById('chartChassis'), {
+          type: 'line',
+          data: {
+            labels: labelsC,
+            datasets: [
+              { label: '俯仰角 φ (°)', data: idxC.map(i => res.phiDeg[i]), borderColor: '#7c3aed', borderWidth: 2.2, pointRadius: 0, yAxisID: 'y', tension: 0.25 },
+              { label: '垂向位移 z_v (mm)', data: idxC.map(i => res.zv[i]), borderColor: '#059669', borderWidth: 1.8, pointRadius: 0, yAxisID: 'y1', tension: 0.25 },
+              { label: '纵向位移 x_v (mm)', data: idxC.map(i => res.xv[i]), borderColor: '#64748b', borderDash: [4, 3], borderWidth: 1.6, pointRadius: 0, yAxisID: 'y1', tension: 0.25 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+              x: { title: { display: true, text: '时间 t (s)' }, ticks: { maxTicksLimit: 8 } },
+              y: { position: 'left', title: { display: true, text: '俯仰角 φ (°)' } },
+              y1: { position: 'right', title: { display: true, text: '位移 (mm)' }, grid: { drawOnChartArea: false } }
+            },
+            plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } }
+          }
+        });
+      } else {
+        chartChassis.data.labels = labelsC;
+        chartChassis.data.datasets[0].data = idxC.map(i => res.phiDeg[i]);
+        chartChassis.data.datasets[1].data = idxC.map(i => res.zv[i]);
+        chartChassis.data.datasets[2].data = idxC.map(i => res.xv[i]);
+        chartChassis.update('none');
+      }
+
+      if (!chartWheels) {
+        chartWheels = new Chart(document.getElementById('chartWheels'), {
+          type: 'line',
+          data: {
+            labels: labelsC,
+            datasets: [
+              { label: '后轴支反力 N₂ (kN)', data: idxC.map(i => res.N2[i]), borderColor: '#059669', borderWidth: 2.2, pointRadius: 0, tension: 0.25 },
+              { label: '前轴支反力 N₁ (kN)', data: idxC.map(i => res.N1[i]), borderColor: '#0284c7', borderWidth: 2.2, pointRadius: 0, tension: 0.25 },
+              { label: '前轮安全阈值 (5 kN)', data: idxC.map(() => 5.0), borderColor: '#dc2626', borderDash: [6, 4], borderWidth: 1.4, pointRadius: 0 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+              x: { title: { display: true, text: '时间 t (s)' }, ticks: { maxTicksLimit: 8 } },
+              y: { title: { display: true, text: '轴荷支反力 (kN)' } }
+            },
+            plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } }
+          }
+        });
+      } else {
+        chartWheels.data.labels = labelsC;
+        chartWheels.data.datasets[0].data = idxC.map(i => res.N2[i]);
+        chartWheels.data.datasets[1].data = idxC.map(i => res.N1[i]);
+        chartWheels.data.datasets[2].data = idxC.map(() => 5.0);
+        chartWheels.update('none');
+      }
+
+      latestMCResult = runMonteCarloEnsemble();
+      renderMCHistogram();
+      renderPerformanceAndHardwareReliability();
+    }
+
+    function renderMCHistogram() {
+      if (!latestMCResult) return;
+      const key = simState.histMetric;
+      const crit = latestMCResult.criteria.find(c => c.key === key) || latestMCResult.criteria[2];
+      const arr = latestMCResult.samples[key];
+      const minV = Math.min(...arr);
+      const maxV = Math.max(...arr);
+      const bins = 12;
+      const span = Math.max(1e-4, maxV - minV);
+      const step = span / bins;
+      const counts = new Array(bins).fill(0);
+      const labels = [];
+      const colors = [];
+
+      arr.forEach(v => {
+        const b = Math.min(bins - 1, Math.floor((v - minV) / step));
+        counts[b]++;
+      });
+      for (let i = 0; i < bins; i++) {
+        const mid = minV + (i + 0.5) * step;
+        labels.push(mid.toFixed(key === 'phiMax' ? 2 : 1));
+        const isFail = crit.lowerIsBad ? (mid < crit.limit) : (mid > crit.limit);
+        colors.push(isFail ? 'rgba(225, 29, 72, 0.85)' : 'rgba(79, 70, 229, 0.78)');
+      }
+
+      if (!chartMCHist) {
+        chartMCHist = new Chart(document.getElementById('chartMCHist'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{ label: `样本频数 (N=${latestMCResult.N})`, data: counts, backgroundColor: colors, borderRadius: 4 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: {
+              x: { title: { display: true, text: `${crit.unit}（红柱表示越界失效样本）` }, ticks: { font: { size: 9.5 } } },
+              y: { title: { display: true, text: '样本数' }, beginAtZero: true }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      } else {
+        chartMCHist.data.labels = labels;
+        chartMCHist.data.datasets[0].data = counts;
+        chartMCHist.data.datasets[0].backgroundColor = colors;
+        chartMCHist.options.scales.x.title.text = `${crit.unit}（红柱表示越界失效样本）`;
+        chartMCHist.update('none');
+      }
+    }
+
+    function updateFbdAngle(deg) {
+      const rad = (deg * Math.PI) / 180;
+      const barrel = document.getElementById('barrelRotated');
+      if (barrel) barrel.setAttribute('transform', `rotate(${-deg})`);
+      const r = 42;
+      const ex = (r * Math.cos(rad)).toFixed(2);
+      const ey = (-r * Math.sin(rad)).toFixed(2);
+      const arc = document.getElementById('thetaArc');
+      if (arc) arc.setAttribute('d', `M ${r} 0 A ${r} ${r} 0 0 0 ${ex} ${ey}`);
+      const lbl = document.getElementById('thetaLabel');
+      const pill = document.getElementById('thetaPill');
+      if (lbl && pill) {
+        const midRad = rad * 0.42;
+        const cx = 72 * Math.cos(midRad);
+        const cy = -72 * Math.sin(midRad);
+        lbl.setAttribute('x', cx.toFixed(1));
+        lbl.setAttribute('y', (cy + 4).toFixed(1));
+        lbl.textContent = `θ = ${deg}°`;
+        pill.setAttribute('x', (cx - 27).toFixed(1));
+        pill.setAttribute('y', (cy - 10).toFixed(1));
+      }
+      const expTxt = document.getElementById('expThetaTxt');
+      if (expTxt) expTxt.textContent = `${deg}°`;
+
+      // Sync Exploded Panel A: Whole recoil assembly rotates by -θ around pivot (188, 262); G_r, Ẍ_r, Z̈_r stay world-aligned!
+      const expARot = document.getElementById('expARotated');
+      if (expARot) expARot.setAttribute('transform', `translate(188, 262) rotate(${-deg})`);
+      const cosR = Math.cos(rad);
+      const sinR = Math.sin(rad);
+      const px0 = 188, py0 = 262;
+      const tfA = (u, v) => [px0 + u * cosR + v * sinR, py0 - u * sinR + v * cosR];
+
+      const aArc = document.getElementById('expAThetaArc');
+      const aPill = document.getElementById('expAThetaPill');
+      const aLbl = document.getElementById('expAThetaLbl');
+      if (aArc && aPill && aLbl) {
+        const arA = 42;
+        const aax = (px0 - arA * cosR).toFixed(1);
+        const aay = (py0 + arA * sinR).toFixed(1);
+        aArc.setAttribute('d', `M ${px0 - arA} ${py0} A ${arA} ${arA} 0 0 0 ${aax} ${aay}`);
+        const midA = rad * 0.42;
+        const lx = px0 - 72 * Math.cos(midA);
+        const ly = py0 + 72 * Math.sin(midA);
+        aPill.setAttribute('x', (lx - 26).toFixed(1));
+        aPill.setAttribute('y', (ly - 9).toFixed(1));
+        aLbl.setAttribute('x', lx.toFixed(1));
+        aLbl.setAttribute('y', (ly + 4).toFixed(1));
+        aLbl.textContent = `θ = ${deg}°`;
+      }
+
+      const [crX, crY] = tfA(76, 40);
+      const crWorld = document.getElementById('expACrWorldGroup');
+      if (crWorld) crWorld.setAttribute('transform', `translate(${crX.toFixed(1)}, ${crY.toFixed(1)})`);
+
+      const [fptX, fptY] = tfA(-82, -22);
+      const fptGrp = document.getElementById('expAFptLblGroup');
+      if (fptGrp) {
+        const fxC = Math.max(48, Math.min(180, fptX - 18));
+        const fyC = Math.max(296, Math.min(358, fptY + 12));
+        fptGrp.setAttribute('transform', `translate(${fxC.toFixed(1)}, ${fyC.toFixed(1)})`);
+      }
+
+      const [e1X, e1Y] = tfA(12, 20);
+      const e1Badge = document.getElementById('expAE1Badge');
+      if (e1Badge) e1Badge.setAttribute('transform', `translate(${(e1X - 18).toFixed(1)}, ${e1Y.toFixed(1)})`);
+
+      const [e2X, e2Y] = tfA(-14, 48);
+      const e2Badge = document.getElementById('expAE2Badge');
+      if (e2Badge) e2Badge.setAttribute('transform', `translate(${(e2X - 18).toFixed(1)}, ${e2Y.toFixed(1)})`);
+
+      // Sync Exploded Panel B: Transmitted recoil force F_R' pushes into O_t along (-cosθ, +sinθ) from open sky
+      const frTail = 66;
+      const frTip = 8;
+      const frX1 = 166 + frTail * Math.cos(rad);
+      const frY1 = 188 - frTail * Math.sin(rad);
+      const frX2 = 166 + frTip * Math.cos(rad);
+      const frY2 = 188 - frTip * Math.sin(rad);
+      const frLine = document.getElementById('expFRLine');
+      const frTitle = document.getElementById('expFRTitle');
+      const frLeader = document.getElementById('expFRLeader');
+      const bArc = document.getElementById('expBThetaArc');
+      if (frLine) {
+        frLine.setAttribute('x1', frX1.toFixed(1));
+        frLine.setAttribute('y1', frY1.toFixed(1));
+        frLine.setAttribute('x2', frX2.toFixed(1));
+        frLine.setAttribute('y2', frY2.toFixed(1));
+      }
+      if (frTitle) frTitle.textContent = `F_R' (θ = ${deg}°)`;
+      if (frLeader) {
+        const midX = 166 + 38 * Math.cos(rad);
+        const midY = 188 - 38 * Math.sin(rad);
+        frLeader.setAttribute('x2', midX.toFixed(1));
+        frLeader.setAttribute('y2', midY.toFixed(1));
+      }
+      if (bArc) {
+        const ax = (166 + 30 * Math.cos(rad)).toFixed(1);
+        const ay = (188 - 30 * Math.sin(rad)).toFixed(1);
+        bArc.setAttribute('d', `M 196 188 A 30 30 0 0 0 ${ax} ${ay}`);
+      }
+
+      // Sync Whole View C_r projection coordinates (Bug 4 fix) + Exploded Panel B h_rc/e_rc readouts
+      const e1M = simState.e1Mm / 1000;
+      const hrcVal = (BASE.ht - e1M * Math.cos(rad)).toFixed(2);
+      const ercVal = (BASE.ex - e1M * Math.sin(rad)).toFixed(2);
+      const bHrc = document.getElementById('expBHrcTxt');
+      const bErc = document.getElementById('expBErcTxt');
+      if (bHrc) bHrc.textContent = `h_rc=${hrcVal}m`;
+      if (bErc) bErc.textContent = `e_rc=${ercVal}m`;
+
+      // Exact C_r position in Whole Vehicle View: u_r = 0, v = e1Px (scales with e1Mm)
+      // World SVG coords around O_t(350, 290): x = 350 + e1Px*sin(θ), y = 290 + e1Px*cos(θ)
+      // As θ increases: x increases -> e_rc bar SHRINKS (matching e_x - e1*sinθ);
+      //                 y decreases -> h_rc bar GROWS toward h_t (matching h_t - e1*cosθ)!
+      const e1Px = e1M * 240; // 0 mm -> 0 px, 45 mm -> 10.8 px, 120 mm -> 28.8 px
+      const crOuter = document.getElementById('wholeCrOuter');
+      const crInner = document.getElementById('wholeCrInner');
+      if (crOuter && crInner) {
+        crOuter.setAttribute('cy', e1Px.toFixed(1));
+        crInner.setAttribute('cy', e1Px.toFixed(1));
+      }
+      const crPxX = 350 + e1Px * Math.sin(rad);
+      const crPxY = 290 + e1Px * Math.cos(rad);
+      const crDrop = document.getElementById('svgCrDrop');
+      const ercBar = document.getElementById('svgErcBar');
+      const hrcBar = document.getElementById('svgHrcBar');
+      const hrcProj = document.getElementById('svgHrcProj');
+      if (crDrop && ercBar && hrcBar && hrcProj) {
+        const cxStr = crPxX.toFixed(1);
+        const cyStr = crPxY.toFixed(1);
+        crDrop.setAttribute('x1', cxStr); crDrop.setAttribute('x2', cxStr); crDrop.setAttribute('y1', cyStr);
+        ercBar.setAttribute('x1', (crPxX + 4).toFixed(1));
+        hrcBar.setAttribute('y1', cyStr);
+        hrcProj.setAttribute('y1', cyStr); hrcProj.setAttribute('y2', cyStr); hrcProj.setAttribute('x2', cxStr);
+      }
+    }
+
+    function renderPerformanceAndHardwareReliability() {
+      if (!latestSimResult || !latestMCResult) return;
+      const mc = latestMCResult;
+      const Rperf = mc.Rperf;
+
+      const kpiPerfEl = document.getElementById('kpiPerfRel');
+      const kpiStEl = document.getElementById('kpiWheelStatus');
+      const perfBadge = document.getElementById('perfSummaryBadge');
+      kpiPerfEl.textContent = Rperf.toFixed(4);
+      perfBadge.textContent = `实算联合 R̂_perf = ${Rperf.toFixed(4)} (${Math.round(Rperf * mc.N)}/${mc.N} 通过)`;
+
+      if (Rperf < simState.RsTarget) {
+        kpiPerfEl.className = 'mt-1 text-lg font-bold text-rose-600 tabular-nums';
+        kpiStEl.className = 'text-[11px] text-rose-600 font-semibold mt-0.5';
+        kpiStEl.textContent = '实算性能通过率低于总目标！';
+        perfBadge.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-800';
+      } else {
+        kpiPerfEl.className = 'mt-1 text-lg font-bold text-emerald-600 tabular-nums';
+        kpiStEl.className = 'text-[11px] text-emerald-600 mt-0.5';
+        kpiStEl.textContent = `MCS ${mc.N}次实算达标`;
+        perfBadge.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800';
+      }
+
+      document.getElementById('perfTableBody').innerHTML = mc.criteria.map(c => {
+        const dp = c.key === 'phiMax' ? 2 : 1;
+        const passCls = c.passRate < 0.95 ? 'text-rose-700 font-bold' : c.passRate < 0.99 ? 'text-amber-700 font-semibold' : 'text-emerald-700 font-bold';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold text-slate-800">${c.name}</td>
+            <td class="px-2 py-2 text-right text-slate-500 tabular-nums">${c.lowerIsBad ? '≥' : '≤'} ${c.limit.toFixed(dp)} ${c.unit}</td>
+            <td class="px-2 py-2 text-right tabular-nums">${c.stats.mean.toFixed(dp)} ${c.unit}</td>
+            <td class="px-2 py-2 text-right font-semibold tabular-nums text-indigo-700">${c.stats.pExtreme.toFixed(dp)} ${c.unit}</td>
+            <td class="px-2 py-2 text-right tabular-nums text-slate-600">${c.stats.skew >= 0 ? '+' : ''}${c.stats.skew.toFixed(2)}</td>
+            <td class="px-2 py-2 text-right tabular-nums ${passCls}">${c.passRate.toFixed(4)}</td>
+          </tr>`;
+      }).join('');
+
+      const Rtotal = simState.RsTarget;
+      const T = Math.max(1, simState.missionT);
+      const infeasible = Rperf <= Rtotal + 0.0005;
+      const Rhw = infeasible ? 0.9995 : Math.min(0.9999, Rtotal / Rperf);
+      const lambdaHw = -Math.log(Rhw) / T;
+      const lambdaStaticTotal = -Math.log(Rtotal) / T;
+
+      const warnBanner = document.getElementById('perfWarningBanner');
+      if (infeasible) {
+        warnBanner.classList.remove('hidden');
+        warnBanner.textContent = `⚠ 蒙特卡洛实算告警：当前实算联合性能可靠度 R̂_perf (${Rperf.toFixed(4)}) 已低于整车总目标 R_total* (${Rtotal.toFixed(3)})，请在模块 04 降低装药量 ω 或优化制退阻尼 c_r、悬架刚度。（下表暂按 R_hw*=0.9995 极限值示意）`;
+      } else {
+        warnBanner.classList.add('hidden');
+      }
+      document.getElementById('hwTargetSubtitle').textContent =
+        `整车总目标 R_total* = ${Rtotal.toFixed(4)} ÷ 实算联合 R̂_perf = ${Rperf.toFixed(4)} ⇒ 硬件分配目标 R_hw* = ${Rhw.toFixed(5)}`;
+
+      const e95 = mc.extreme95;
+      const n1DropRatio = Math.max(0, (latestSimResult.N10 / 1000 - e95.n105) / Math.max(1, latestSimResult.N10 / 1000));
+      const etas = [
+        Math.max(0.25, e95.fpt95 / 280.0),
+        Math.max(0.25, 0.60 * (e95.fr95 / 185.0) + 0.40 * (e95.s95 / 140.0)),
+        Math.max(0.25, e95.phi95 / 0.80),
+        Math.max(0.25, e95.mr95 / 220.0),
+        Math.max(0.25, 0.65 * (e95.n295 / 34.0) + 0.35 * (n1DropRatio / 0.25)),
+        Math.max(0.25, e95.ds95 / 11.5)
+      ];
+      const accFactors = subsystems.map((s, i) => Math.pow(etas[i], s.m));
+
+      const wDyn = subsystems.map((s, i) => s.k1 * s.k2 * s.k3 * accFactors[i]);
+      const sumWDyn = wDyn.reduce((a, b) => a + b, 0) || 1;
+      const scoreDyn = subsystems.map((s, i) => {
+        const alpha = wDyn[i] / sumWDyn;
+        const lam = alpha * lambdaHw;
+        const Ri = Math.pow(Rhw, alpha);
+        return { eta: etas[i], acc: accFactors[i], alpha, lam, Ri, mtbf: lam > 1e-12 ? 1 / lam : 9999999 };
+      });
+      const wStatic = subsystems.map(s => s.k1 * s.k2 * s.k3);
+      const sumWStatic = wStatic.reduce((a, b) => a + b, 0) || 1;
+      const scoreStatic = subsystems.map((s, i) => ({ lam: (wStatic[i] / sumWStatic) * lambdaStaticTotal }));
+
+      const nEff = subsystems.map((s, i) => s.ni * accFactors[i]);
+      const sumNEff = nEff.reduce((a, b) => a + b, 0) || 1;
+      const agreeDyn = subsystems.map((s, i) => {
+        const ti = T * s.tiRatio;
+        const share = nEff[i] / sumNEff;
+        const lam = (share * (-Math.log(Rhw))) / (s.wi * ti);
+        const Ri = Math.max(0.0001, Math.min(0.999999, 1 - (1 - Math.pow(Rhw, share)) / s.wi));
+        return { eta: etas[i], acc: accFactors[i], nEff: nEff[i], share, lam, Ri, mtbf: lam > 1e-12 ? 1 / lam : 9999999 };
+      });
+      const sumNStatic = subsystems.reduce((a, s) => a + s.ni, 0) || 1;
+      const agreeStatic = subsystems.map(s => ({ lam: ((s.ni / sumNStatic) * (-Math.log(Rtotal))) / (s.wi * T * s.tiRatio) }));
+
+      const head = document.getElementById('relTableHead');
+      const body = document.getElementById('relTableBody');
+      const foot = document.getElementById('relTableFoot');
+
+      if (simState.relMethod === 'score') {
+        head.innerHTML = `
+          <tr>
+            <th class="px-3 py-2.5">硬件分系统与实算 95% 载荷</th>
+            <th class="px-2 py-2.5 text-center">K₁/K₂/K₃</th>
+            <th class="px-2 py-2.5 text-center">敏感指数 mᵢ</th>
+            <th class="px-2 py-2.5 text-right bg-amber-50/70">95%应力比 ηᵢ</th>
+            <th class="px-2 py-2.5 text-right bg-amber-50/70">加速因子 ηᵢᵐ</th>
+            <th class="px-2 py-2.5 text-right">耦合占比 αᵢ</th>
+            <th class="px-3 py-2.5 text-right">允许失效率 λᵢ* (×10⁻⁵/h)</th>
+            <th class="px-3 py-2.5 text-right">分配可靠度 Rᵢ*(T)</th>
+            <th class="px-3 py-2.5 text-right">MTBFᵢ* (h)</th>
+          </tr>`;
+        let prodR = 1, sumLam = 0;
+        body.innerHTML = subsystems.map((s, idx) => {
+          const r = scoreDyn[idx];
+          prodR *= r.Ri;
+          sumLam += r.lam;
+          const etaCls = r.eta >= 1.15 ? 'text-rose-700 font-bold' : r.eta >= 0.95 ? 'text-amber-700 font-semibold' : 'text-emerald-700';
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-semibold text-slate-800">${s.id}. ${s.name}<div class="text-[10px] font-normal text-slate-400">实算指标：${s.loadDesc}</div></td>
+              <td class="px-2 py-2 text-center text-slate-600 tabular-nums">${s.k1}/${s.k2}/${s.k3}</td>
+              <td class="px-2 py-2 text-center"><input type="number" min="1.0" max="3.5" step="0.1" value="${s.m.toFixed(1)}" data-sub="${idx}" data-field="m" class="rel-input w-14 text-center border border-slate-200 rounded py-0.5"/></td>
+              <td class="px-2 py-2 text-right tabular-nums bg-amber-50/30 ${etaCls}">${r.eta.toFixed(3)}</td>
+              <td class="px-2 py-2 text-right tabular-nums bg-amber-50/30 font-semibold text-amber-800">${r.acc.toFixed(2)}×</td>
+              <td class="px-2 py-2 text-right tabular-nums">${(r.alpha * 100).toFixed(1)}%</td>
+              <td class="px-3 py-2 text-right tabular-nums font-semibold text-violet-700">${(r.lam * 1e5).toFixed(2)}</td>
+              <td class="px-3 py-2 text-right tabular-nums font-semibold text-emerald-700">${r.Ri.toFixed(5)}</td>
+              <td class="px-3 py-2 text-right tabular-nums">${Math.round(r.mtbf).toLocaleString()}</td>
+            </tr>`;
+        }).join('');
+        foot.innerHTML = `
+          <tr>
+            <td class="px-3 py-2.5" colspan="5">硬件层汇总（R_hw* = ${Rhw.toFixed(5)}；双层闭合 R̂_perf · ∏Rᵢ* = ${(Rperf * prodR).toFixed(5)}）</td>
+            <td class="px-2 py-2.5 text-right tabular-nums">100.0%</td>
+            <td class="px-3 py-2.5 text-right tabular-nums text-violet-800">${(sumLam * 1e5).toFixed(2)}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums text-emerald-800">${prodR.toFixed(5)}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums">${Math.round(sumLam > 1e-12 ? 1 / sumLam : 9999999).toLocaleString()}</td>
+          </tr>`;
+        document.getElementById('relVerifyBadge').innerHTML =
+          `<strong>双层闭合校验：</strong> <span class="math-inline"><i>R̂</i><sub>perf</sub> × ∏<i>R</i><sub><i>i</i></sub><sup>*</sup> = ${Rperf.toFixed(4)} × ${prodR.toFixed(5)} = ${(Rperf * prodR).toFixed(5)}</span>。`;
+      } else {
+        head.innerHTML = `
+          <tr>
+            <th class="px-3 py-2.5">硬件分系统与实算 95% 载荷</th>
+            <th class="px-2 py-2.5 text-center">基础部件数 nᵢ</th>
+            <th class="px-2 py-2.5 text-center">重要度 ωᵢ</th>
+            <th class="px-2 py-2.5 text-right bg-amber-50/70">95%应力比 ηᵢ</th>
+            <th class="px-2 py-2.5 text-right bg-amber-50/70">等效复杂度 nᵢ'</th>
+            <th class="px-2 py-2.5 text-right">占比 nᵢ'/N'</th>
+            <th class="px-3 py-2.5 text-right">允许失效率 λᵢ* (×10⁻⁵/h)</th>
+            <th class="px-3 py-2.5 text-right">分配可靠度 Rᵢ*(tᵢ)</th>
+            <th class="px-3 py-2.5 text-right">MTBFᵢ* (h)</th>
+          </tr>`;
+        let prodSys = 1, sumLam = 0;
+        body.innerHTML = subsystems.map((s, idx) => {
+          const r = agreeDyn[idx];
+          prodSys *= (1 - s.wi * (1 - r.Ri));
+          sumLam += r.lam;
+          const etaCls = r.eta >= 1.15 ? 'text-rose-700 font-bold' : r.eta >= 0.95 ? 'text-amber-700 font-semibold' : 'text-emerald-700';
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2 font-semibold text-slate-800">${s.id}. ${s.name}<div class="text-[10px] font-normal text-slate-400">实算指标：${s.loadDesc}</div></td>
+              <td class="px-2 py-2 text-center"><input type="number" min="1" max="200" value="${s.ni}" data-sub="${idx}" data-field="ni" class="rel-input w-14 text-center border border-slate-200 rounded py-0.5"/></td>
+              <td class="px-2 py-2 text-center"><input type="number" min="0.1" max="1.0" step="0.05" value="${s.wi.toFixed(2)}" data-sub="${idx}" data-field="wi" class="rel-input w-16 text-center border border-violet-200 bg-violet-50/40 rounded py-0.5 font-semibold text-violet-800"/></td>
+              <td class="px-2 py-2 text-right tabular-nums bg-amber-50/30 ${etaCls}">${r.eta.toFixed(3)}</td>
+              <td class="px-2 py-2 text-right tabular-nums bg-amber-50/30 font-semibold text-amber-800">${r.nEff.toFixed(1)}</td>
+              <td class="px-2 py-2 text-right tabular-nums">${(r.share * 100).toFixed(1)}%</td>
+              <td class="px-3 py-2 text-right tabular-nums font-semibold text-violet-700">${(r.lam * 1e5).toFixed(2)}</td>
+              <td class="px-3 py-2 text-right tabular-nums font-semibold text-emerald-700">${r.Ri.toFixed(5)}</td>
+              <td class="px-3 py-2 text-right tabular-nums">${Math.round(r.mtbf).toLocaleString()}</td>
+            </tr>`;
+        }).join('');
+        foot.innerHTML = `
+          <tr>
+            <td class="px-3 py-2.5" colspan="4">动力学修正 AGREE 汇总（总等效复杂度 N' = ${sumNEff.toFixed(1)}）</td>
+            <td class="px-2 py-2.5 text-right tabular-nums">${sumNEff.toFixed(1)}</td>
+            <td class="px-2 py-2.5 text-right tabular-nums">100.0%</td>
+            <td class="px-3 py-2.5 text-right tabular-nums text-violet-800">${(sumLam * 1e5).toFixed(2)}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums text-emerald-800">${prodSys.toFixed(5)}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums">${Math.round(lambdaHw > 1e-12 ? 1 / lambdaHw : 9999999).toLocaleString()}</td>
+          </tr>`;
+        document.getElementById('relVerifyBadge').innerHTML =
+          `<strong>双层 AGREE 闭合校验：</strong> <span class="math-inline"><i>R̂</i><sub>perf</sub> × <i>R</i><sub>hw</sub><sup>*</sup> = ${Rperf.toFixed(4)} × ${prodSys.toFixed(5)} = ${(Rperf * prodSys).toFixed(5)}</span>。`;
+      }
+
+      document.querySelectorAll('.rel-input').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const idx = Number(e.target.getAttribute('data-sub'));
+          const field = e.target.getAttribute('data-field');
+          let val = parseFloat(e.target.value);
+          if (isNaN(val)) return;
+          if (field === 'wi') val = Math.max(0.1, Math.min(1.0, val));
+          else if (field === 'ni') val = Math.max(1, Math.min(200, Math.round(val)));
+          else if (field === 'm') val = Math.max(1.0, Math.min(3.5, val));
+          subsystems[idx][field] = val;
+          renderPerformanceAndHardwareReliability();
+        });
+      });
+
+      const worstCrit = mc.criteria.reduce((a, b) => (b.passRate < a.passRate ? b : a));
+      const activeList = simState.relMethod === 'score' ? scoreDyn : agreeDyn;
+      const maxLamIdx = activeList.reduce((b, c, i, a) => (c.lam > a[b].lam ? i : b), 0);
+      document.getElementById('relConclusions').innerHTML = `
+        <li><strong>非正态样本特征验证：</strong>120 次真实 RK4 仿真表明，响应普遍存在非零偏度（后坐行程偏度 γ₁ = ${mc.criteria[2].stats.skew.toFixed(2)}），非参数示性函数估计更贴合非线性动力学特性。</li>
+        <li><strong>性能薄弱项识别：</strong>4 项性能判据中，<strong>${worstCrit.name}</strong> 实算通过率最低（${(worstCrit.passRate * 100).toFixed(1)}%），主导联合性能可靠度 R̂_perf = ${Rperf.toFixed(4)}。</li>
+        <li><strong>硬件分配重心：</strong>结合 95% 极端实算载荷后，<strong>${subsystems[maxLamIdx].name}</strong> 分得最大允许失效率（${(activeList[maxLamIdx].lam * 1e5).toFixed(2)}×10⁻⁵/h）。</li>
+      `;
+
+      const labels = subsystems.map(s => s.name.split('(')[0]);
+      const dataDyn = (simState.relMethod === 'score' ? scoreDyn : agreeDyn).map(r => Number((r.lam * 1e5).toFixed(2)));
+      const dataStatic = (simState.relMethod === 'score' ? scoreStatic : agreeStatic).map(r => Number((r.lam * 1e5).toFixed(2)));
+      if (!chartRelLambda) {
+        chartRelLambda = new Chart(document.getElementById('chartRelLambda'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: '双层蒙特卡洛融合分配 λᵢ* (×10⁻⁵/h)', data: dataDyn, backgroundColor: 'rgba(124, 58, 237, 0.85)', borderRadius: 5 },
+              { label: '传统静态分配 λᵢ,static* (×10⁻⁵/h)', data: dataStatic, backgroundColor: 'rgba(148, 163, 184, 0.65)', borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { font: { size: 10.5 } } },
+              y: { title: { display: true, text: '允许失效率 (×10⁻⁵/h)' }, beginAtZero: true }
+            },
+            plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } }
+          }
+        });
+      } else {
+        chartRelLambda.data.datasets[0].data = dataDyn;
+        chartRelLambda.data.datasets[1].data = dataStatic;
+        chartRelLambda.update('none');
+      }
+    }
+
+    // =========================================================================
+    // 5. EVENT WIRING & INITIALIZATION
+    // =========================================================================
+    function syncAngleControls(val) {
+      simState.thetaDeg = Number(val);
+      document.getElementById('sliderTheta').value = val;
+      document.getElementById('fbdAngleQuick').value = val;
+      document.getElementById('valTheta').textContent = val + '°';
+      document.getElementById('fbdAngleVal').textContent = val + '°';
+      updateFbdAngle(simState.thetaDeg);
+      updateDynamicsUI();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('mobileMenu').classList.toggle('hidden');
+      });
+
+      const btnWhole = document.getElementById('btnViewWhole');
+      const btnExploded = document.getElementById('btnViewExploded');
+      const wholeCont = document.getElementById('viewWholeContainer');
+      const expCont = document.getElementById('viewExplodedContainer');
+
+      btnWhole.addEventListener('click', () => {
+        simState.fbdView = 'whole';
+        wholeCont.classList.remove('hidden');
+        expCont.classList.add('hidden');
+        btnWhole.className = 'px-3 py-1.5 rounded-md bg-blue-600 text-white transition';
+        btnExploded.className = 'px-3 py-1.5 rounded-md text-slate-600 hover:bg-slate-100 transition';
+      });
+      btnExploded.addEventListener('click', () => {
+        simState.fbdView = 'exploded';
+        wholeCont.classList.add('hidden');
+        expCont.classList.remove('hidden');
+        btnExploded.className = 'px-3 py-1.5 rounded-md bg-blue-600 text-white transition';
+        btnWhole.className = 'px-3 py-1.5 rounded-md text-slate-600 hover:bg-slate-100 transition';
+      });
+
+      document.getElementById('fbdAngleQuick').addEventListener('input', e => syncAngleControls(e.target.value));
+      document.getElementById('sliderTheta').addEventListener('input', e => syncAngleControls(e.target.value));
+      document.getElementById('sliderPmax').addEventListener('input', e => {
+        simState.omeKg = Number(e.target.value);
+        document.getElementById('valPmax').textContent = simState.omeKg.toFixed(3) + ' kg';
+        updateDynamicsUI();
+      });
+      document.getElementById('sliderCr').addEventListener('input', e => {
+        simState.cr = Number(e.target.value) * 1000;
+        document.getElementById('valCr').textContent = Number(e.target.value).toFixed(1) + ' kN·s/m';
+        updateDynamicsUI();
+      });
+      document.getElementById('sliderKscale').addEventListener('input', e => {
+        simState.kScale = Number(e.target.value);
+        document.getElementById('valKscale').textContent = simState.kScale.toFixed(2) + ' ×';
+        updateDynamicsUI();
+      });
+      document.getElementById('sliderE1').addEventListener('input', e => {
+        simState.e1Mm = Number(e.target.value);
+        document.getElementById('valE1').textContent = simState.e1Mm + ' mm';
+        updateFbdAngle(simState.thetaDeg);
+        updateDynamicsUI();
+      });
+      document.getElementById('sliderE2').addEventListener('input', e => {
+        simState.e2Mm = Number(e.target.value);
+        document.getElementById('valE2').textContent = simState.e2Mm + ' mm';
+        updateDynamicsUI();
+      });
+
+      document.getElementById('btnResetSim').addEventListener('click', () => {
+        simState.omeKg = 0.088;
+        simState.cr = 6500;
+        simState.kScale = 1.0;
+        simState.e1Mm = 45;
+        simState.e2Mm = 140;
+        document.getElementById('sliderPmax').value = 0.088;
+        document.getElementById('valPmax').textContent = '0.088 kg';
+        document.getElementById('sliderCr').value = 6.5;
+        document.getElementById('valCr').textContent = '6.5 kN·s/m';
+        document.getElementById('sliderKscale').value = 1.0;
+        document.getElementById('valKscale').textContent = '1.00 ×';
+        document.getElementById('sliderE1').value = 45;
+        document.getElementById('valE1').textContent = '45 mm';
+        document.getElementById('sliderE2').value = 140;
+        document.getElementById('valE2').textContent = '140 mm';
+        syncAngleControls(60);
+      });
+
+      document.getElementById('btnResampleMC').addEventListener('click', () => {
+        simState.mcSeed += 7919;
+        latestMCResult = runMonteCarloEnsemble();
+        renderMCHistogram();
+        renderPerformanceAndHardwareReliability();
+      });
+      document.getElementById('histMetricSelect').addEventListener('change', e => {
+        simState.histMetric = e.target.value;
+        renderMCHistogram();
+      });
+
+      const btnScore = document.getElementById('btnMethodScore');
+      const btnAgree = document.getElementById('btnMethodAgree');
+      btnScore.addEventListener('click', () => {
+        simState.relMethod = 'score';
+        btnScore.className = 'px-3 py-1.5 rounded-md bg-violet-600 text-white transition';
+        btnAgree.className = 'px-3 py-1.5 rounded-md text-slate-600 hover:bg-slate-100 transition';
+        renderPerformanceAndHardwareReliability();
+      });
+      btnAgree.addEventListener('click', () => {
+        simState.relMethod = 'agree';
+        btnAgree.className = 'px-3 py-1.5 rounded-md bg-violet-600 text-white transition';
+        btnScore.className = 'px-3 py-1.5 rounded-md text-slate-600 hover:bg-slate-100 transition';
+        renderPerformanceAndHardwareReliability();
+      });
+      document.getElementById('inputRs').addEventListener('input', e => {
+        simState.RsTarget = Number(e.target.value);
+        document.getElementById('valRs').textContent = simState.RsTarget.toFixed(3);
+        renderPerformanceAndHardwareReliability();
+      });
+      document.getElementById('inputTimeT').addEventListener('change', e => {
+        let val = parseFloat(e.target.value);
+        if (isNaN(val)) val = 100;
+        val = Math.max(10, Math.min(1000, Math.round(val)));
+        e.target.value = val;
+        simState.missionT = val;
+        renderPerformanceAndHardwareReliability();
+      });
+
+      updateFbdAngle(simState.thetaDeg);
+      updateDynamicsUI();
+    });
+  </script>
+</body>
+</html>
