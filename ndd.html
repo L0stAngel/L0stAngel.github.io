@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>内弹道零维模型数值仿真与综合仪表盘</title>
+  <style>
+    /* =========================================================================
+       全局设计变量与基础重置（浅色清爽科研工程工作台风格，零外部依赖）
+       ========================================================================= */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --orange: #ea580c;
+      --orange-soft: #fff7ed;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       整体双栏布局：左侧参数面板 + 右侧仪表盘
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* 左侧参数面板 */
+    .sidebar {
+      width: 340px;
+      min-width: 320px;
+      max-width: 360px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      transition: width 0.25s ease, min-width 0.25s ease, transform 0.25s ease;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      min-width: 0;
+      overflow: hidden;
+      border-right: none;
+    }
+
+    .sidebar-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-panel);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-light);
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+
+    /* 参数分组折叠块 */
+    .param-group {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      background: var(--bg-panel);
+      overflow: hidden;
+    }
+
+    .param-group summary {
+      list-style: none;
+      padding: 8px 10px;
+      background: var(--bg-subtle);
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      border-bottom: 1px solid transparent;
+    }
+
+    .param-group[open] summary {
+      border-bottom-color: var(--border);
+    }
+
+    .param-group summary::after {
+      content: "▾";
+      font-size: 12px;
+      color: var(--text-light);
+      transition: transform 0.2s;
+    }
+
+    .param-group:not([open]) summary::after {
+      transform: rotate(-90deg);
+    }
+
+    .param-list {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .param-row {
+      display: grid;
+      grid-template-columns: 1fr 112px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .param-label {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .param-label-top {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .param-sym {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--primary);
+    }
+
+    .param-name {
+      font-size: 12px;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .param-unit {
+      font-size: 10.5px;
+      color: var(--text-light);
+      font-family: var(--font-mono);
+    }
+
+    .param-input {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-main);
+      background: #fff;
+      text-align: right;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .param-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    .param-input.invalid {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    /* 派生参数预览 */
+    .derived-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      padding: 8px 10px;
+      margin-top: 4px;
+    }
+
+    .derived-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .derived-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 10px;
+    }
+
+    .derived-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11.5px;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 2px;
+    }
+
+    .derived-item span:first-child {
+      color: var(--text-light);
+      font-family: var(--font-mono);
+    }
+
+    .derived-item span:last-child {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* 左侧底部固定操作栏 */
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* 通用按钮样式 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      flex: 1;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-icon {
+      padding: 6px 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-icon:hover {
+      background: var(--bg-subtle);
+    }
+
+    /* =========================================================================
+       右侧主仪表盘区域
+       ========================================================================= */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 14px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 错误提示横幅 */
+    .error-banner {
+      display: none;
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .error-banner.show {
+      display: flex;
+    }
+
+    /* 顶部播放控制工具栏 */
+    .toolbar-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timeline-wrap {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timeline-slider {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .frame-readout {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 132px;
+      text-align: right;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .speed-btn {
+      background: #fff;
+      border: none;
+      border-right: 1px solid var(--border);
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .speed-btn:last-child {
+      border-right: none;
+    }
+    .speed-btn.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* KPI 汇总卡片条 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .kpi-title {
+      font-size: 11.5px;
+      color: var(--text-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .burn-progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .burn-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: background-color 0.15s ease;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .badge-ok { background: var(--success-soft); color: var(--success); }
+    .badge-warn { background: var(--warning-soft); color: var(--warning); }
+    .badge-info { background: var(--primary-soft); color: var(--primary); }
+    .badge-muted { background: var(--bg-app); color: var(--text-muted); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-orange { background: var(--orange-soft); color: var(--orange); }
+    .badge-teal { background: var(--teal-soft); color: var(--teal); }
+
+    /* 画布卡片容器 */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-hint {
+      font-size: 11px;
+      color: var(--text-light);
+    }
+
+    /* 顶部身管与云图画布 */
+    .barrel-canvas-wrap {
+      width: 100%;
+      height: 215px;
+      position: relative;
+    }
+
+    /* 2x2 同步曲线子图网格 */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .chart-canvas-wrap {
+      width: 100%;
+      height: 245px;
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 响应式适配 */
+    @media (max-width: 1120px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .sidebar.collapsed {
+        display: none;
+      }
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== 左侧参数配置面板 ==================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon">IB</div>
+          <div>
+            <div class="brand-title">内弹道零维模型</div>
+            <div class="brand-sub">RK45 自适应求解 · 同步仿真</div>
+          </div>
+        </div>
+        <button class="btn-icon" id="btnCollapseInside" title="折叠参数面板">◀</button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <!-- 分组 1：身管与弹丸参数 -->
+        <details class="param-group" open>
+          <summary>1. 身管与弹丸参数 (4)</summary>
+          <div class="param-list" id="group-barrel"></div>
+        </details>
+
+        <!-- 分组 2：装药与热力参数 -->
+        <details class="param-group" open>
+          <summary>2. 装药与热力参数 (9)</summary>
+          <div class="param-list" id="group-thermo"></div>
+        </details>
+
+        <!-- 分组 3：火药几何形状与燃速参数 -->
+        <details class="param-group" open>
+          <summary>3. 火药几何与燃速参数 (9)</summary>
+          <div class="param-list" id="group-propellant"></div>
+        </details>
+
+        <!-- 派生参数实时预览 -->
+        <div class="derived-box">
+          <div class="derived-title">
+            <span>派生参数与初始条件（实时）</span>
+            <span style="font-weight:400;color:#64748b;">只读</span>
+          </div>
+          <div class="derived-grid" id="derivedGrid"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnSolvePlay">▶ 计算并播放动画</button>
+          <button class="btn btn-secondary" id="btnReset">恢复默认</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== 右侧主仪表盘 ==================== -->
+    <main class="main-area">
+      <!-- 错误提示条 -->
+      <div class="error-banner" id="errorBanner">
+        <span id="errorText"></span>
+        <button class="btn btn-sm btn-secondary" id="btnCloseError">关闭</button>
+      </div>
+
+      <!-- 顶部播放与数据工具栏 -->
+      <div class="toolbar-card">
+        <div class="toolbar-group">
+          <button class="btn-icon" id="btnToggleSidebar" title="展开/折叠参数面板">☰</button>
+          <button class="btn btn-primary btn-sm" id="btnPlayPause">⏸ 暂停</button>
+          <button class="btn-icon" id="btnPrevFrame" title="上一帧">⏮</button>
+          <button class="btn-icon" id="btnNextFrame" title="下一帧">⏭</button>
+          <button class="btn btn-secondary btn-sm" id="btnReplay">↺ 重播</button>
+        </div>
+
+        <div class="timeline-wrap">
+          <input type="range" class="timeline-slider" id="timelineSlider" min="0" max="249" value="0" />
+          <div class="frame-readout" id="frameReadout">0 / 250 · 0.00 ms</div>
+        </div>
+
+        <div class="toolbar-group">
+          <div class="speed-group" id="speedGroup">
+            <button class="speed-btn" data-speed="0.1">0.1x</button>
+            <button class="speed-btn" data-speed="0.25">0.25x</button>
+            <button class="speed-btn" data-speed="0.5">0.5x</button>
+            <button class="speed-btn active" data-speed="1">1x</button>
+            <button class="speed-btn" data-speed="2">2x</button>
+          </div>
+
+          <label class="toggle-label">
+            <input type="checkbox" id="chkLoop" />
+            循环
+          </label>
+
+          <button class="btn btn-secondary btn-sm" id="btnExportCsv">⬇ 导出 CSV</button>
+        </div>
+      </div>
+
+      <!-- 关键结果 KPI 卡片条 -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-title"><span>当前时间 / 出膛时间</span><span class="badge badge-muted" id="kpiExitBadge">待发</span></div>
+          <div class="kpi-value" id="kpiTg">-- ms</div>
+          <div class="kpi-sub" id="kpiTgSub">总时间 -- ms | 行程 -- m</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title"><span>当前膛压 / 最大膛压</span><span class="badge badge-info" id="kpiPBadge">实时</span></div>
+          <div class="kpi-value" id="kpiPmax">-- MPa</div>
+          <div class="kpi-sub" id="kpiPmaxSub">峰值 -- MPa (t = -- ms)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title"><span>当前速度 / 枪口初速</span><span class="badge badge-info" id="kpiVBadge">实时</span></div>
+          <div class="kpi-value" id="kpiV0">-- m/s</div>
+          <div class="kpi-sub" id="kpiV0Sub">初速 -- m/s | E_k = -- J</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title"><span>火药燃烧状态</span><span class="badge badge-orange" id="kpiBurnBadge">主燃烧期</span></div>
+          <div class="kpi-value" id="kpiZmax">Z = --</div>
+          <div class="kpi-sub" id="kpiBurnSub">ψ = --%</div>
+          <div class="burn-progress-track"><div class="burn-progress-bar" id="kpiBurnBar"></div></div>
+        </div>
+      </section>
+
+      <!-- 上半部分：身管与膛压云图同步动画 -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">身管行程与膛压云图同步动画 (ax_anim)</span>
+          <span class="card-hint">Jet 色带映射 p(t) / p_max · 严格对齐 [0, l_g]</span>
+        </div>
+        <div class="barrel-canvas-wrap">
+          <canvas id="canvasBarrel"></canvas>
+        </div>
+      </section>
+
+      <!-- 下半部分：2×2 同步曲线子图 -->
+      <section class="charts-grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">t-p 曲线（时间 - 膛压）</span>
+            <span class="card-hint">悬停查值 · 点击跳转</span>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="canvasTP"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">t-v 曲线（时间 - 速度）</span>
+            <span class="card-hint">悬停查值 · 点击跳转</span>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="canvasTV"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">l-p 曲线（行程 - 膛压）</span>
+            <span class="card-hint">悬停查值 · 点击跳转</span>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="canvasLP"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">l-v 曲线（行程 - 速度）</span>
+            <span class="card-hint">悬停查值 · 点击跳转</span>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="canvasLV"></canvas>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =======================================================================
+         1. 参数定义（与 ndd_donghua.m 完全一致）
+         ======================================================================= */
+      const PARAM_SCHEMA = [
+        // 1. 身管与弹丸参数
+        { key: "S",        group: "barrel",     sym: "S",        name: "身管截面积",     unit: "m²",         defaultVal: "3.318e-5" },
+        { key: "m",        group: "barrel",     sym: "m",        name: "弹丸质量",       unit: "kg",         defaultVal: "0.0061" },
+        { key: "V_0",      group: "barrel",     sym: "V_0",      name: "药室容积",       unit: "m³",         defaultVal: "6.2e-6" },
+        { key: "l_g",      group: "barrel",     sym: "l_g",      name: "身管有效长度",   unit: "m",          defaultVal: "0.55" },
+
+        // 2. 装药与热力参数
+        { key: "ome",      group: "thermo",     sym: "ω",        name: "装药量",         unit: "kg",         defaultVal: "0.0037" },
+        { key: "f",        group: "thermo",     sym: "f",        name: "火药力",         unit: "J/kg",       defaultVal: "980e3" },
+        { key: "alpha",    group: "thermo",     sym: "α",        name: "余容",           unit: "m³/kg",      defaultVal: "0.001" },
+        { key: "rol_p",    group: "thermo",     sym: "ρ_p",      name: "火药密度",       unit: "kg/m³",      defaultVal: "1600" },
+        { key: "theta",    group: "thermo",     sym: "θ",        name: "绝热指数减1",    unit: "-",          defaultVal: "0.2" },
+        { key: "phi",      group: "thermo",     sym: "φ",        name: "次要功系数",     unit: "-",          defaultVal: "1.02" },
+        { key: "P_0",      group: "thermo",     sym: "P_0",      name: "挤进压力",       unit: "Pa",         defaultVal: "30e6" },
+        { key: "P_B",      group: "thermo",     sym: "P_B",      name: "点火压力",       unit: "Pa",         defaultVal: "2e6" },
+        { key: "K",        group: "thermo",     sym: "K",        name: "系数 K",         unit: "-",          defaultVal: "0.3" },
+
+        // 3. 火药几何形状与燃速参数
+        { key: "u_1",      group: "propellant", sym: "u_1",      name: "燃速系数",       unit: "m/(s·Pa^n1)", defaultVal: "5.0024e-8" },
+        { key: "n1",       group: "propellant", sym: "n1",       name: "燃速压力指数",   unit: "-",          defaultVal: "0.83" },
+        { key: "e_1",      group: "propellant", sym: "e_1",      name: "火药半弧厚",     unit: "m",          defaultVal: "2.64e-4" },
+        { key: "d1",       group: "propellant", sym: "d1",       name: "内孔直径",       unit: "m",          defaultVal: "2.27e-4" },
+        { key: "chi",      group: "propellant", sym: "χ",        name: "形状特征量",     unit: "-",          defaultVal: "0.7872" },
+        { key: "lambda",   group: "propellant", sym: "λ",        name: "形状特征量",     unit: "-",          defaultVal: "0.1534" },
+        { key: "mu",       group: "propellant", sym: "μ",        name: "形状特征量",     unit: "-",          defaultVal: "-0.0474" },
+        { key: "chi_s",    group: "propellant", sym: "χ_s",      name: "分裂后特征量",   unit: "-",          defaultVal: "1.2675" },
+        { key: "lambda_s", group: "propellant", sym: "λ_s",      name: "分裂后特征量",   unit: "-",          defaultVal: "-0.3131" }
+      ];
+
+      const NUM_FRAMES = 250;
+      const BASE_FPS = 60;
+
+      /* =======================================================================
+         2. 全局应用状态
+         ======================================================================= */
+      const state = {
+        params: null,
+        sim: null,           // 求解与重采样后的完整数据
+        frameIndex: 0,       // 当前浮点帧索引 [0, NUM_FRAMES - 1]
+        isPlaying: false,
+        speed: 1.0,
+        loop: false,
+        lastTimestamp: null,
+        rafId: null,
+        hoverInfo: {         // 悬停状态：记录哪个子图以及对应帧索引
+          chartId: null,
+          frameIdx: null
+        }
+      };
+
+      /* =======================================================================
+         3. DOM 引用
+         ======================================================================= */
+      const dom = {
+        sidebar: document.getElementById("sidebar"),
+        btnCollapseInside: document.getElementById("btnCollapseInside"),
+        btnToggleSidebar: document.getElementById("btnToggleSidebar"),
+        derivedGrid: document.getElementById("derivedGrid"),
+        btnSolvePlay: document.getElementById("btnSolvePlay"),
+        btnReset: document.getElementById("btnReset"),
+        errorBanner: document.getElementById("errorBanner"),
+        errorText: document.getElementById("errorText"),
+        btnCloseError: document.getElementById("btnCloseError"),
+        btnPlayPause: document.getElementById("btnPlayPause"),
+        btnPrevFrame: document.getElementById("btnPrevFrame"),
+        btnNextFrame: document.getElementById("btnNextFrame"),
+        btnReplay: document.getElementById("btnReplay"),
+        timelineSlider: document.getElementById("timelineSlider"),
+        frameReadout: document.getElementById("frameReadout"),
+        speedGroup: document.getElementById("speedGroup"),
+        chkLoop: document.getElementById("chkLoop"),
+        btnExportCsv: document.getElementById("btnExportCsv"),
+        kpiTg: document.getElementById("kpiTg"),
+        kpiTgSub: document.getElementById("kpiTgSub"),
+        kpiExitBadge: document.getElementById("kpiExitBadge"),
+        kpiPmax: document.getElementById("kpiPmax"),
+        kpiPmaxSub: document.getElementById("kpiPmaxSub"),
+        kpiV0: document.getElementById("kpiV0"),
+        kpiV0Sub: document.getElementById("kpiV0Sub"),
+        kpiZmax: document.getElementById("kpiZmax"),
+        kpiBurnBadge: document.getElementById("kpiBurnBadge"),
+        kpiBurnSub: document.getElementById("kpiBurnSub"),
+        kpiBurnBar: document.getElementById("kpiBurnBar"),
+        canvasBarrel: document.getElementById("canvasBarrel"),
+        canvasTP: document.getElementById("canvasTP"),
+        canvasTV: document.getElementById("canvasTV"),
+        canvasLP: document.getElementById("canvasLP"),
+        canvasLV: document.getElementById("canvasLV")
+      };
+
+      const inputMap = {};
+
+      /* =======================================================================
+         4. 构建参数表单与派生参数实时更新
+         ======================================================================= */
+      function buildParamForm() {
+        const groups = {
+          barrel: document.getElementById("group-barrel"),
+          thermo: document.getElementById("group-thermo"),
+          propellant: document.getElementById("group-propellant")
+        };
+
+        PARAM_SCHEMA.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "param-row";
+
+          const label = document.createElement("div");
+          label.className = "param-label";
+          label.innerHTML = `
+            <div class="param-label-top">
+              <span class="param-sym">${item.sym}</span>
+              <span class="param-name" title="${item.name}">${item.name}</span>
+            </div>
+            <span class="param-unit">${item.unit}</span>
+          `;
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "param-input";
+          input.value = item.defaultVal;
+          input.dataset.key = item.key;
+          input.addEventListener("input", () => {
+            updateDerivedPreview();
+          });
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              runSimulationAndPlay();
+            }
+          });
+
+          inputMap[item.key] = input;
+          row.appendChild(label);
+          row.appendChild(input);
+          groups[item.group].appendChild(row);
+        });
+      }
+
+      /**
+       * 读取并校验所有输入参数，同时计算派生参数
+       */
+      function readAndValidateParams() {
+        const p = {};
+        let firstError = null;
+
+        PARAM_SCHEMA.forEach((item) => {
+          const el = inputMap[item.key];
+          const raw = el.value.trim();
+          const val = Number(raw);
+          if (raw === "" || !Number.isFinite(val)) {
+            el.classList.add("invalid");
+            if (!firstError) firstError = `参数 ${item.sym} (${item.name}) 输入无效，请输入合法数值或科学计数法。`;
+          } else {
+            el.classList.remove("invalid");
+            p[item.key] = val;
+          }
+        });
+
+        if (firstError) {
+          return { ok: false, error: firstError, params: p };
+        }
+
+        // 物理合法性校验
+        if (p.S <= 0) return { ok: false, error: "身管截面积 S 必须大于 0。" };
+        if (p.m <= 0) return { ok: false, error: "弹丸质量 m 必须大于 0。" };
+        if (p.V_0 <= 0) return { ok: false, error: "药室容积 V_0 必须大于 0。" };
+        if (p.l_g <= 0) return { ok: false, error: "身管有效长度 l_g 必须大于 0。" };
+        if (p.ome <= 0) return { ok: false, error: "装药量 ω 必须大于 0。" };
+        if (p.rol_p <= 0) return { ok: false, error: "火药密度 ρ_p 必须大于 0。" };
+        if (p.phi <= 0) return { ok: false, error: "次要功系数 φ 必须大于 0。" };
+        if (p.e_1 <= 0) return { ok: false, error: "火药半弧厚 e_1 必须大于 0。" };
+        if (p.u_1 <= 0) return { ok: false, error: "燃速系数 u_1 必须大于 0。" };
+        if (p.P_0 <= p.P_B) return { ok: false, error: "挤进压力 P_0 必须严格大于点火压力 P_B。" };
+        if (p.chi === 0) return { ok: false, error: "形状特征量 χ 不能为 0。" };
+
+        // 计算派生参数（严格按照 ndd_donghua.m）
+        p.l_0 = p.V_0 / p.S;
+        p.Delta = p.ome / p.V_0;
+        if (p.Delta >= p.rol_p) {
+          return { ok: false, error: `装填密度 Δ (${p.Delta.toFixed(1)} kg/m³) 必须小于火药密度 ρ_p (${p.rol_p} kg/m³)。` };
+        }
+
+        // 检查自由容积折合长度在 ψ=0 与 ψ=1 时是否为正
+        const lPsi0 = (1 - p.Delta / p.rol_p) * p.l_0;
+        const lPsi1 = (1 - p.Delta / p.rol_p - (p.alpha - 1 / p.rol_p) * p.Delta) * p.l_0;
+        if (lPsi0 <= 0 || lPsi1 <= 0) {
+          return { ok: false, error: "药室自由容积折合长度 l_ψ 必须大于 0，请检查装填密度 Δ、余容 α 与火药密度 ρ_p。" };
+        }
+
+        p.Rol = 0.2956 * (p.d1 / 2 + p.e_1);
+        p.Z_s = (p.e_1 + p.Rol) / p.e_1;
+
+        const denomPsi = p.f / (p.P_0 - p.P_B) + p.alpha - 1 / p.rol_p;
+        if (denomPsi <= 0) {
+          return { ok: false, error: "初始条件分母非正，请检查火药力 f、P_0、P_B、α 与 ρ_p。" };
+        }
+        p.psi_0 = (1 / p.Delta - 1 / p.rol_p) / denomPsi;
+
+        const disc = 1 + (4 * p.lambda * p.psi_0) / p.chi;
+        if (disc < 0) {
+          return { ok: false, error: "初始条件判别式 (1 + 4λψ₀/χ) 小于 0，无法计算实数 Z₀。" };
+        }
+        p.sigma0 = Math.sqrt(disc);
+        p.Z_0 = (2 * p.psi_0) / (p.chi * (1 + p.sigma0));
+
+        if (!Number.isFinite(p.Z_0) || p.Z_0 < 0) {
+          return { ok: false, error: "计算得到的初始相对已燃厚度 Z₀ 非法（小于 0 或非有限值）。" };
+        }
+
+        return { ok: true, params: p };
+      }
+
+      function updateDerivedPreview() {
+        const res = readAndValidateParams();
+        if (!res.ok) {
+          dom.derivedGrid.innerHTML = `<div style="grid-column:1/-1;color:#dc2626;font-size:11.5px;">${res.error}</div>`;
+          return;
+        }
+        const p = res.params;
+        const items = [
+          ["l_0", `${p.l_0.toFixed(5)} m`],
+          ["Δ", `${p.Delta.toFixed(2)} kg/m³`],
+          ["Z_s", p.Z_s.toFixed(5)],
+          ["ψ_0", p.psi_0.toFixed(5)],
+          ["σ_0", p.sigma0.toFixed(5)],
+          ["Z_0", p.Z_0.toFixed(5)]
+        ];
+        dom.derivedGrid.innerHTML = items
+          .map(([k, v]) => `<div class="derived-item"><span>${k}</span><span>${v}</span></div>`)
+          .join("");
+      }
+
+      function showError(msg) {
+        dom.errorText.textContent = msg;
+        dom.errorBanner.classList.add("show");
+      }
+
+      function hideError() {
+        dom.errorBanner.classList.remove("show");
+      }
+
+      /* =======================================================================
+         5. 内弹道微分方程与 Dormand-Prince RK45 自适应步长求解器
+         ======================================================================= */
+      function computePsi(Z, p) {
+        let psi;
+        if (Z >= 0 && Z < 1) {
+          psi = p.chi * Z * (1 + p.lambda * Z + p.mu * Z * Z);
+        } else if (Z >= 1 && Z < p.Z_s) {
+          psi = p.chi_s * Z * (1 + p.lambda_s * Z);
+        } else if (Z >= p.Z_s) {
+          psi = 1;
+        } else {
+          psi = 0;
+        }
+        return Math.max(0, Math.min(1, psi));
+      }
+
+      function computePressure(Z, l, v, p) {
+        const psi = computePsi(Z, p);
+        const l_psi = (1 - p.Delta / p.rol_p - (p.alpha - 1 / p.rol_p) * p.Delta * psi) * p.l_0;
+        const denom = p.S * (l_psi + l);
+        if (denom <= 0) return 0;
+        const pressure = (p.f * p.ome * psi - (p.theta / 2) * p.phi * p.m * v * v) / denom;
+        return Math.max(pressure, 0);
+      }
+
+      /**
+       * ndd_fun(t, y, p): y = [Z, l, v]
+       */
+      function nddFun(t, y, p) {
+        const Z = y[0];
+        const l = y[1];
+        const v = y[2];
+        const pressure = computePressure(Z, l, v, p);
+        const dZdt = (p.u_1 / p.e_1) * Math.pow(pressure, p.n1);
+        const dldt = v;
+        const dvdt = (p.S * pressure) / (p.phi * p.m);
+        return [dZdt, dldt, dvdt];
+      }
+
+      /**
+       * 单步 Dormand-Prince 5(4) RK45 计算
+       */
+      function rk45Step(f, t, y, h, p) {
+        const k1 = f(t, y, p);
+        const y2 = [
+          y[0] + h * (1 / 5) * k1[0],
+          y[1] + h * (1 / 5) * k1[1],
+          y[2] + h * (1 / 5) * k1[2]
+        ];
+        const k2 = f(t + h * (1 / 5), y2, p);
+
+        const y3 = [
+          y[0] + h * ((3 / 40) * k1[0] + (9 / 40) * k2[0]),
+          y[1] + h * ((3 / 40) * k1[1] + (9 / 40) * k2[1]),
+          y[2] + h * ((3 / 40) * k1[2] + (9 / 40) * k2[2])
+        ];
+        const k3 = f(t + h * (3 / 10), y3, p);
+
+        const y4 = [
+          y[0] + h * ((44 / 45) * k1[0] - (56 / 15) * k2[0] + (32 / 9) * k3[0]),
+          y[1] + h * ((44 / 45) * k1[1] - (56 / 15) * k2[1] + (32 / 9) * k3[1]),
+          y[2] + h * ((44 / 45) * k1[2] - (56 / 15) * k2[2] + (32 / 9) * k3[2])
+        ];
+        const k4 = f(t + h * (4 / 5), y4, p);
+
+        const y5 = [
+          y[0] + h * ((19372 / 6561) * k1[0] - (25360 / 2187) * k2[0] + (64448 / 6561) * k3[0] - (212 / 729) * k4[0]),
+          y[1] + h * ((19372 / 6561) * k1[1] - (25360 / 2187) * k2[1] + (64448 / 6561) * k3[1] - (212 / 729) * k4[1]),
+          y[2] + h * ((19372 / 6561) * k1[2] - (25360 / 2187) * k2[2] + (64448 / 6561) * k3[2] - (212 / 729) * k4[2])
+        ];
+        const k5 = f(t + h * (8 / 9), y5, p);
+
+        const y6 = [
+          y[0] + h * ((9017 / 3168) * k1[0] - (355 / 33) * k2[0] + (46732 / 5247) * k3[0] + (49 / 176) * k4[0] - (5103 / 18656) * k5[0]),
+          y[1] + h * ((9017 / 3168) * k1[1] - (355 / 33) * k2[1] + (46732 / 5247) * k3[1] + (49 / 176) * k4[1] - (5103 / 18656) * k5[1]),
+          y[2] + h * ((9017 / 3168) * k1[2] - (355 / 33) * k2[2] + (46732 / 5247) * k3[2] + (49 / 176) * k4[2] - (5103 / 18656) * k5[2])
+        ];
+        const k6 = f(t + h, y6, p);
+
+        // 5阶解
+        const yNext = [
+          y[0] + h * ((35 / 384) * k1[0] + (500 / 1113) * k3[0] + (125 / 192) * k4[0] - (2187 / 6784) * k5[0] + (11 / 84) * k6[0]),
+          y[1] + h * ((35 / 384) * k1[1] + (500 / 1113) * k3[1] + (125 / 192) * k4[1] - (2187 / 6784) * k5[1] + (11 / 84) * k6[1]),
+          y[2] + h * ((35 / 384) * k1[2] + (500 / 1113) * k3[2] + (125 / 192) * k4[2] - (2187 / 6784) * k5[2] + (11 / 84) * k6[2])
+        ];
+        const k7 = f(t + h, yNext, p);
+
+        // 5阶与4阶之差（局部截断误差估计）
+        const err = [
+          h * ((71 / 57600) * k1[0] - (71 / 16695) * k3[0] + (71 / 1920) * k4[0] - (17253 / 339200) * k5[0] + (22 / 525) * k6[0] - (1 / 40) * k7[0]),
+          h * ((71 / 57600) * k1[1] - (71 / 16695) * k3[1] + (71 / 1920) * k4[1] - (17253 / 339200) * k5[1] + (22 / 525) * k6[1] - (1 / 40) * k7[1]),
+          h * ((71 / 57600) * k1[2] - (71 / 16695) * k3[2] + (71 / 1920) * k4[2] - (17253 / 339200) * k5[2] + (22 / 525) * k6[2] - (1 / 40) * k7[2])
+        ];
+
+        return { yNext, err };
+      }
+
+      /**
+       * 自适应步长 RK45 求解器 + exitEvent(l = l_g) 二分精确定位
+       */
+      function solveInternalBallistics(p) {
+        const tEnd = 1.0;
+        const relTol = 1e-6;
+        const absTol = 1e-9;
+        const maxSteps = 50000;
+
+        let t = 0;
+        let y = [p.Z_0, 0, 0];
+        let h = 1e-6;
+        const hMin = 1e-12;
+        const hMax = 1e-2;
+
+        const tArr = [t];
+        const ZArr = [y[0]];
+        const lArr = [y[1]];
+        const vArr = [y[2]];
+
+        let exited = false;
+        let stepCount = 0;
+
+        while (t < tEnd && stepCount < maxSteps) {
+          stepCount++;
+          if (t + h > tEnd) h = tEnd - t;
+
+          const { yNext, err } = rk45Step(nddFun, t, y, h, p);
+
+          // 计算归一化误差范数
+          let errNorm = 0;
+          for (let i = 0; i < 3; i++) {
+            const sc = absTol + relTol * Math.max(Math.abs(y[i]), Math.abs(yNext[i]));
+            const ratio = Math.abs(err[i]) / sc;
+            if (ratio > errNorm) errNorm = ratio;
+          }
+
+          if (errNorm <= 1 || h <= hMin) {
+            // 接受当前步，检查 exitEvent: l 从 < l_g 向上穿过 l_g
+            if (y[1] < p.l_g && yNext[1] >= p.l_g) {
+              // 使用二分法精确求解 l(t + dh) = l_g
+              let lo = 0;
+              let hi = h;
+              let bestY = yNext;
+              let bestDh = h;
+
+              for (let iter = 0; iter < 42; iter++) {
+                const mid = 0.5 * (lo + hi);
+                const resMid = rk45Step(nddFun, t, y, mid, p);
+                const lMid = resMid.yNext[1];
+                if (Math.abs(lMid - p.l_g) < 1e-10) {
+                  bestY = resMid.yNext;
+                  bestDh = mid;
+                  break;
+                }
+                if (lMid < p.l_g) {
+                  lo = mid;
+                } else {
+                  hi = mid;
+                  bestY = resMid.yNext;
+                  bestDh = mid;
+                }
+              }
+
+              t += bestDh;
+              y = [bestY[0], p.l_g, bestY[2]];
+              tArr.push(t);
+              ZArr.push(y[0]);
+              lArr.push(y[1]);
+              vArr.push(y[2]);
+              exited = true;
+              break;
+            }
+
+            t += h;
+            y = yNext;
+            tArr.push(t);
+            ZArr.push(y[0]);
+            lArr.push(y[1]);
+            vArr.push(y[2]);
+
+            // 自适应增大步长
+            const safety = 0.9;
+            const factor = errNorm === 0 ? 4.0 : Math.min(4.0, Math.max(0.2, safety * Math.pow(errNorm, -0.2)));
+            h = Math.min(hMax, Math.max(hMin, h * factor));
+          } else {
+            // 拒绝当前步并缩小步长
+            const safety = 0.9;
+            const factor = Math.max(0.1, safety * Math.pow(errNorm, -0.25));
+            h = Math.max(hMin, h * factor);
+          }
+        }
+
+        // 后处理计算 psi 和 p
+        const psiArr = new Float64Array(tArr.length);
+        const pArr = new Float64Array(tArr.length);
+        for (let i = 0; i < tArr.length; i++) {
+          psiArr[i] = computePsi(ZArr[i], p);
+          pArr[i] = computePressure(ZArr[i], lArr[i], vArr[i], p);
+        }
+
+        // 精确定位火药燃尽点 (Z 首次跨越 Z_s)
+        let burnedOutInBarrel = false;
+        let tBurnout = null;
+        let lBurnout = null;
+        let vBurnout = null;
+        let pBurnout = null;
+        for (let i = 1; i < ZArr.length; i++) {
+          if (ZArr[i - 1] < p.Z_s && ZArr[i] >= p.Z_s) {
+            const frac = (p.Z_s - ZArr[i - 1]) / (ZArr[i] - ZArr[i - 1]);
+            tBurnout = tArr[i - 1] + frac * (tArr[i] - tArr[i - 1]);
+            lBurnout = lArr[i - 1] + frac * (lArr[i] - lArr[i - 1]);
+            vBurnout = vArr[i - 1] + frac * (vArr[i] - vArr[i - 1]);
+            pBurnout = computePressure(p.Z_s, lBurnout, vBurnout, p);
+            burnedOutInBarrel = true;
+            break;
+          }
+        }
+        if (!burnedOutInBarrel && ZArr[0] >= p.Z_s) {
+          burnedOutInBarrel = true;
+          tBurnout = tArr[0];
+          lBurnout = lArr[0];
+          vBurnout = vArr[0];
+          pBurnout = pArr[0];
+        }
+
+        // 等时间间隔线性插值重采样为 NUM_FRAMES 帧（严格防止末尾越界，确保尾帧精确等于终点）
+        const tMax = tArr[tArr.length - 1];
+        const tAnim = new Float64Array(NUM_FRAMES);
+        const ZAnim = new Float64Array(NUM_FRAMES);
+        const psiAnim = new Float64Array(NUM_FRAMES);
+        const lAnim = new Float64Array(NUM_FRAMES);
+        const vAnim = new Float64Array(NUM_FRAMES);
+        const pAnim = new Float64Array(NUM_FRAMES);
+
+        let srcIdx = 0;
+        const lastSrc = tArr.length - 1;
+        for (let i = 0; i < NUM_FRAMES; i++) {
+          if (i === NUM_FRAMES - 1) {
+            tAnim[i] = tArr[lastSrc];
+            ZAnim[i] = ZArr[lastSrc];
+            psiAnim[i] = psiArr[lastSrc];
+            lAnim[i] = lArr[lastSrc];
+            vAnim[i] = vArr[lastSrc];
+            pAnim[i] = pArr[lastSrc];
+            continue;
+          }
+          const ti = (i / (NUM_FRAMES - 1)) * tMax;
+          tAnim[i] = ti;
+          while (srcIdx < lastSrc - 1 && tArr[srcIdx + 1] < ti) {
+            srcIdx++;
+          }
+          const t0 = tArr[srcIdx];
+          const t1 = tArr[srcIdx + 1];
+          const ratio = t1 > t0 ? (ti - t0) / (t1 - t0) : 0;
+
+          ZAnim[i] = ZArr[srcIdx] + ratio * (ZArr[srcIdx + 1] - ZArr[srcIdx]);
+          psiAnim[i] = psiArr[srcIdx] + ratio * (psiArr[srcIdx + 1] - psiArr[srcIdx]);
+          lAnim[i] = lArr[srcIdx] + ratio * (lArr[srcIdx + 1] - lArr[srcIdx]);
+          vAnim[i] = vArr[srcIdx] + ratio * (vArr[srcIdx + 1] - vArr[srcIdx]);
+          pAnim[i] = pArr[srcIdx] + ratio * (pArr[srcIdx + 1] - pArr[srcIdx]);
+        }
+
+        // 统计峰值与截至每帧的累计峰值
+        let pMax = 0, pMaxIdx = 0;
+        let vMax = 0;
+        const pMaxSoFar = new Float64Array(NUM_FRAMES);
+        const vMaxSoFar = new Float64Array(NUM_FRAMES);
+        for (let i = 0; i < NUM_FRAMES; i++) {
+          if (pAnim[i] > pMax) {
+            pMax = pAnim[i];
+            pMaxIdx = i;
+          }
+          if (vAnim[i] > vMax) vMax = vAnim[i];
+          pMaxSoFar[i] = pMax;
+          vMaxSoFar[i] = vMax;
+        }
+
+        const ZFinal = ZAnim[NUM_FRAMES - 1];
+        const psiFinal = psiAnim[NUM_FRAMES - 1];
+
+        return {
+          exited,
+          tMax,
+          pMax,
+          pMaxIdx,
+          pMaxTimeMs: tAnim[pMaxIdx] * 1000,
+          pMaxTravelM: lAnim[pMaxIdx],
+          vMax,
+          vExit: vAnim[NUM_FRAMES - 1],
+          lExit: lAnim[NUM_FRAMES - 1],
+          ZFinal,
+          psiFinal,
+          burnedOutInBarrel,
+          tBurnout,
+          lBurnout,
+          vBurnout,
+          pBurnout,
+          tAnim,
+          ZAnim,
+          psiAnim,
+          lAnim,
+          vAnim,
+          pAnim,
+          pMaxSoFar,
+          vMaxSoFar
+        };
+      }
+
+      /* =======================================================================
+         6. 标准 256 级 MATLAB Jet 彩虹色带查找表
+         ======================================================================= */
+      const JET_LUT = (function buildJetLUT() {
+        const lut = new Array(256);
+        for (let i = 0; i < 256; i++) {
+          const v = i / 255;
+          const r = Math.max(0, Math.min(1, 1.5 - Math.abs(4 * v - 3)));
+          const g = Math.max(0, Math.min(1, 1.5 - Math.abs(4 * v - 2)));
+          const b = Math.max(0, Math.min(1, 1.5 - Math.abs(4 * v - 1)));
+          lut[i] = [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+        }
+        return lut;
+      })();
+
+      function jetCSS(val01, alpha = 1) {
+        const idx = Math.max(0, Math.min(255, Math.round(val01 * 255)));
+        const [r, g, b] = JET_LUT[idx];
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      /* =======================================================================
+         7. 高 DPI Canvas 辅助函数与刻度生成
+         ======================================================================= */
+      function setupCanvas(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(10, Math.round(rect.width));
+        const h = Math.max(10, Math.round(rect.height));
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function niceTicks(maxVal, targetCount = 5) {
+        if (maxVal <= 0 || !Number.isFinite(maxVal)) return [0, 1];
+        const rawStep = maxVal / targetCount;
+        const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+        const norm = rawStep / mag;
+        let step;
+        if (norm <= 1) step = 1 * mag;
+        else if (norm <= 2) step = 2 * mag;
+        else if (norm <= 2.5) step = 2.5 * mag;
+        else if (norm <= 5) step = 5 * mag;
+        else step = 10 * mag;
+
+        const ticks = [];
+        for (let v = 0; v <= maxVal + step * 0.001; v += step) {
+          if (v <= maxVal * 1.001) ticks.push(v);
+        }
+        return ticks;
+      }
+
+      function formatTick(v) {
+        if (Math.abs(v) < 1e-12) return "0";
+        if (Math.abs(v) >= 100) return v.toFixed(0);
+        if (Math.abs(v) >= 10) return Number(v.toFixed(1)).toString();
+        return Number(v.toFixed(2)).toString();
+      }
+
+      /* =======================================================================
+         8. 绘制顶部：身管与膛压云图同步动画 (ax_anim)
+         ======================================================================= */
+      function drawBarrelCanvas(frameIdx) {
+        const { ctx, w, h } = setupCanvas(dom.canvasBarrel);
+        ctx.clearRect(0, 0, w, h);
+
+        if (!state.sim || !state.params) return;
+        const sim = state.sim;
+        const p = state.params;
+
+        const idx = Math.max(0, Math.min(NUM_FRAMES - 1, frameIdx));
+        const currL = sim.lAnim[idx];
+        const currP = sim.pAnim[idx];
+        const currV = sim.vAnim[idx];
+        const currT = sim.tAnim[idx];
+        const currZ = sim.ZAnim[idx];
+        const currPsi = sim.psiAnim[idx];
+        const pMaxMPa = sim.pMax / 1e6;
+
+        // 截至当前帧的累计峰值（拖动回退时正确回退）
+        const maxPDisplay = sim.pMaxSoFar[idx];
+        const maxVDisplay = sim.vMaxSoFar[idx];
+
+        // 布局边距（右侧留出 Colorbar 空间）
+        const padLeft = 46;
+        const padRight = 92;
+        const padTop = 18;
+        const padBottom = 38;
+        const plotW = Math.max(40, w - padLeft - padRight);
+        const plotH = Math.max(40, h - padTop - padBottom);
+
+        const xToPx = (lVal) => padLeft + (lVal / p.l_g) * plotW;
+        const centerY = padTop + plotH * 0.56;
+        const halfInner = Math.min(plotH * 0.28, 36);
+
+        // 坐标区背景与网格
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(padLeft, padTop, plotW, plotH);
+
+        const xTicks = niceTicks(p.l_g, 6);
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        xTicks.forEach((tv) => {
+          const px = xToPx(tv);
+          ctx.moveTo(px, padTop);
+          ctx.lineTo(px, padTop + plotH);
+        });
+        ctx.moveTo(padLeft, centerY);
+        ctx.lineTo(padLeft + plotW, centerY);
+        ctx.stroke();
+
+        // 膛压云图矩形 [0, l(t)]，严格使用 Jet 色带 + 0.82 透明度
+        const projX = xToPx(Math.min(currL, p.l_g));
+        const scaledP = sim.pMax > 0 ? currP / sim.pMax : 0;
+        if (projX > padLeft) {
+          ctx.fillStyle = jetCSS(scaledP, 0.82);
+          ctx.fillRect(padLeft, centerY - halfInner, projX - padLeft, halfInner * 2);
+        }
+
+        // 身管上下实体壁粗黑线（严格从 0 到 l_g）
+        ctx.strokeStyle = "#262626";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, centerY - halfInner);
+        ctx.lineTo(padLeft + plotW, centerY - halfInner);
+        ctx.moveTo(padLeft, centerY + halfInner);
+        ctx.lineTo(padLeft + plotW, centerY + halfInner);
+        // 药室后膛封底线
+        ctx.moveTo(padLeft, centerY - halfInner - 1.5);
+        ctx.lineTo(padLeft, centerY + halfInner + 1.5);
+        ctx.stroke();
+
+        // 弹丸：跟随 l(t) 移动的黑色粗竖线
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(projX, centerY - halfInner);
+        ctx.lineTo(projX, centerY + halfInner);
+        ctx.stroke();
+
+        // 坐标区外框
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padLeft, padTop, plotW, plotH);
+
+        // X 轴刻度与标签
+        ctx.fillStyle = "#334155";
+        ctx.font = "11px ui-monospace, Menlo, Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        xTicks.forEach((tv) => {
+          const px = xToPx(tv);
+          ctx.fillText(formatTick(tv), px, padTop + plotH + 5);
+        });
+        ctx.font = "bold 12px -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif";
+        ctx.fillText("身管行程 l (m)", padLeft + plotW / 2, padTop + plotH + 21);
+
+        // 右侧 Jet 色标尺 (Colorbar)
+        const cbX = padLeft + plotW + 18;
+        const cbW = 16;
+        const cbY = padTop;
+        const cbH = plotH;
+        const grad = ctx.createLinearGradient(0, cbY + cbH, 0, cbY);
+        for (let i = 0; i <= 16; i++) {
+          const frac = i / 16;
+          grad.addColorStop(frac, jetCSS(frac, 1));
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(cbX, cbY, cbW, cbH);
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(cbX, cbY, cbW, cbH);
+
+        // Colorbar 刻度
+        const cbTicks = niceTicks(pMaxMPa, 4);
+        ctx.fillStyle = "#334155";
+        ctx.font = "10.5px ui-monospace, Menlo, Consolas, monospace";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        cbTicks.forEach((tv) => {
+          const py = cbY + cbH - (pMaxMPa > 0 ? (tv / pMaxMPa) * cbH : 0);
+          ctx.fillText(formatTick(tv), cbX + cbW + 5, py);
+        });
+
+        // Colorbar 标题（竖排）
+        ctx.save();
+        ctx.translate(w - 12, cbY + cbH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.font = "bold 11.5px -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText("膛压 (MPa)", 0, 0);
+        ctx.restore();
+
+        // 左上角实时峰值追踪信息框（白底黑框）
+        const line1 = `当前: t=${(currT * 1000).toFixed(2)}ms | l=${currL.toFixed(3)}m | p=${(currP / 1e6).toFixed(1)}MPa | v=${currV.toFixed(1)}m/s | Z=${currZ.toFixed(2)} | ψ=${(currPsi * 100).toFixed(1)}%`;
+        const line2 = `截至当前峰值: p_max=${(maxPDisplay / 1e6).toFixed(1)} MPa | v_max=${maxVDisplay.toFixed(1)} m/s`;
+
+        ctx.font = "bold 11.5px ui-monospace, Menlo, Consolas, monospace";
+        const boxW = Math.min(plotW - 16, Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width) + 18);
+        const boxH = 38;
+        const boxX = padLeft + 8;
+        const boxY = padTop + 7;
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+        ctx.fillRect(boxX, boxY, boxW, boxH);
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(line1, boxX + 8, boxY + 6);
+        ctx.fillStyle = "#334155";
+        ctx.fillText(line2, boxX + 8, boxY + 21);
+      }
+
+      /* =======================================================================
+         9. 绘制 2×2 同步曲线子图（支持悬停十字准星与 Tooltip）
+         ======================================================================= */
+      const CHART_CONFIGS = [
+        {
+          id: "tp",
+          canvas: () => dom.canvasTP,
+          xLabel: "时间 t (ms)",
+          yLabel: "膛压 p (MPa)",
+          stroke: "#0055ff",
+          fill: "rgba(180, 215, 255, 0.55)",
+          getX: (sim, i) => sim.tAnim[i] * 1000,
+          getY: (sim, i) => sim.pAnim[i] / 1e6,
+          getXMax: (sim) => sim.tMax * 1000,
+          getYMax: (sim) => (sim.pMax / 1e6) * 1.15
+        },
+        {
+          id: "tv",
+          canvas: () => dom.canvasTV,
+          xLabel: "时间 t (ms)",
+          yLabel: "速度 v (m/s)",
+          stroke: "#e02424",
+          fill: "rgba(255, 196, 196, 0.55)",
+          getX: (sim, i) => sim.tAnim[i] * 1000,
+          getY: (sim, i) => sim.vAnim[i],
+          getXMax: (sim) => sim.tMax * 1000,
+          getYMax: (sim) => sim.vMax * 1.15
+        },
+        {
+          id: "lp",
+          canvas: () => dom.canvasLP,
+          xLabel: "行程 l (dm)",
+          yLabel: "膛压 p (MPa)",
+          stroke: "#16a34a",
+          fill: "rgba(187, 247, 208, 0.55)",
+          getX: (sim, i) => sim.lAnim[i] * 10,
+          getY: (sim, i) => sim.pAnim[i] / 1e6,
+          getXMax: (sim, p) => p.l_g * 10,
+          getYMax: (sim) => (sim.pMax / 1e6) * 1.15
+        },
+        {
+          id: "lv",
+          canvas: () => dom.canvasLV,
+          xLabel: "行程 l (dm)",
+          yLabel: "速度 v (m/s)",
+          stroke: "#111827",
+          fill: "rgba(203, 213, 225, 0.55)",
+          getX: (sim, i) => sim.lAnim[i] * 10,
+          getY: (sim, i) => sim.vAnim[i],
+          getXMax: (sim, p) => p.l_g * 10,
+          getYMax: (sim) => sim.vMax * 1.15
+        }
+      ];
+
+      const chartPlotRects = {};
+
+      function drawSingleChart(cfg, frameIdx) {
+        const canvas = cfg.canvas();
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+
+        if (!state.sim || !state.params) return;
+        const sim = state.sim;
+        const p = state.params;
+
+        const padLeft = 52;
+        const padRight = 16;
+        const padTop = 12;
+        const padBottom = 38;
+        const plotW = Math.max(30, w - padLeft - padRight);
+        const plotH = Math.max(30, h - padTop - padBottom);
+
+        const xMax = Math.max(1e-9, cfg.getXMax(sim, p));
+        const yMax = Math.max(1e-9, cfg.getYMax(sim, p));
+
+        chartPlotRects[cfg.id] = { padLeft, padTop, plotW, plotH, xMax, yMax };
+
+        const xToPx = (xv) => padLeft + (xv / xMax) * plotW;
+        const yToPx = (yv) => padTop + plotH - (yv / yMax) * plotH;
+
+        // 网格线
+        const xTicks = niceTicks(xMax, 5);
+        const yTicks = niceTicks(yMax, 5);
+
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        xTicks.forEach((tv) => {
+          const px = xToPx(tv);
+          ctx.moveTo(px, padTop);
+          ctx.lineTo(px, padTop + plotH);
+        });
+        yTicks.forEach((tv) => {
+          const py = yToPx(tv);
+          ctx.moveTo(padLeft, py);
+          ctx.lineTo(padLeft + plotW, py);
+        });
+        ctx.stroke();
+
+        // 浅色完整参考虚线（便于预判全过程走势）
+        ctx.save();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 0; i < NUM_FRAMES; i++) {
+          const px = xToPx(cfg.getX(sim, i));
+          const py = yToPx(cfg.getY(sim, i));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // 标注最大膛压点与燃尽点（背景参考标记）
+        if (cfg.id === "tp" || cfg.id === "lp") {
+          const pmX = xToPx(cfg.getX(sim, sim.pMaxIdx));
+          const pmY = yToPx(cfg.getY(sim, sim.pMaxIdx));
+          ctx.beginPath();
+          ctx.arc(pmX, pmY, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(234, 88, 12, 0.85)";
+          ctx.fill();
+          ctx.font = "10px ui-monospace, Menlo, Consolas, monospace";
+          ctx.fillStyle = "#c2410c";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "bottom";
+          ctx.fillText("p_max", Math.min(pmX + 5, padLeft + plotW - 36), Math.max(pmY - 4, padTop + 12));
+        }
+
+        if (sim.burnedOutInBarrel && sim.tBurnout !== null) {
+          const bkXVal = (cfg.id === "tp" || cfg.id === "tv") ? sim.tBurnout * 1000 : sim.lBurnout * 10;
+          const bkYVal = (cfg.id === "tp" || cfg.id === "lp") ? sim.pBurnout / 1e6 : sim.vBurnout;
+          const bkX = xToPx(bkXVal);
+          const bkY = yToPx(bkYVal);
+          ctx.save();
+          ctx.strokeStyle = "rgba(13, 148, 136, 0.5)";
+          ctx.setLineDash([2, 3]);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(bkX, padTop);
+          ctx.lineTo(bkX, padTop + plotH);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.arc(bkX, bkY, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#0d9488";
+          ctx.fill();
+        }
+
+        const idx = Math.max(0, Math.min(NUM_FRAMES - 1, frameIdx));
+
+        // 填充面积
+        ctx.beginPath();
+        const x0 = xToPx(cfg.getX(sim, 0));
+        ctx.moveTo(x0, padTop + plotH);
+        for (let i = 0; i <= idx; i++) {
+          ctx.lineTo(xToPx(cfg.getX(sim, i)), yToPx(cfg.getY(sim, i)));
+        }
+        const xEnd = xToPx(cfg.getX(sim, idx));
+        ctx.lineTo(xEnd, padTop + plotH);
+        ctx.closePath();
+        ctx.fillStyle = cfg.fill;
+        ctx.fill();
+
+        // 实线曲线
+        ctx.beginPath();
+        for (let i = 0; i <= idx; i++) {
+          const px = xToPx(cfg.getX(sim, i));
+          const py = yToPx(cfg.getY(sim, i));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = cfg.stroke;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 当前点红色实心圆
+        const curX = xToPx(cfg.getX(sim, idx));
+        const curY = yToPx(cfg.getY(sim, idx));
+        ctx.beginPath();
+        ctx.arc(curX, curY, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = "#ef4444";
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // 外框
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padLeft, padTop, plotW, plotH);
+
+        // X 轴刻度
+        ctx.fillStyle = "#334155";
+        ctx.font = "10.5px ui-monospace, Menlo, Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        xTicks.forEach((tv) => {
+          ctx.fillText(formatTick(tv), xToPx(tv), padTop + plotH + 4);
+        });
+        ctx.font = "11.5px -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif";
+        ctx.fillText(cfg.xLabel, padLeft + plotW / 2, padTop + plotH + 20);
+
+        // Y 轴刻度
+        ctx.font = "10.5px ui-monospace, Menlo, Consolas, monospace";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        yTicks.forEach((tv) => {
+          ctx.fillText(formatTick(tv), padLeft - 6, yToPx(tv));
+        });
+
+        // Y 轴标题
+        ctx.save();
+        ctx.translate(13, padTop + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.font = "11.5px -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#334155";
+        ctx.fillText(cfg.yLabel, 0, 0);
+        ctx.restore();
+
+        // 悬停十字准星与 Tooltip
+        if (state.hoverInfo.chartId === cfg.id && state.hoverInfo.frameIdx !== null) {
+          const hIdx = state.hoverInfo.frameIdx;
+          const hxVal = cfg.getX(sim, hIdx);
+          const hyVal = cfg.getY(sim, hIdx);
+          const hpx = xToPx(hxVal);
+          const hpy = yToPx(hyVal);
+
+          ctx.save();
+          ctx.strokeStyle = "rgba(15, 23, 42, 0.45)";
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(hpx, padTop);
+          ctx.lineTo(hpx, padTop + plotH);
+          ctx.moveTo(padLeft, hpy);
+          ctx.lineTo(padLeft + plotW, hpy);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.arc(hpx, hpy, 4, 0, Math.PI * 2);
+          ctx.fillStyle = "#0f172a";
+          ctx.fill();
+
+          const tipText = `X: ${hxVal.toFixed(2)} | Y: ${hyVal.toFixed(2)}`;
+          ctx.font = "11px ui-monospace, Menlo, Consolas, monospace";
+          const tw = ctx.measureText(tipText).width + 14;
+          const th = 22;
+          let tx = hpx + 10;
+          let ty = hpy - th - 8;
+          if (tx + tw > padLeft + plotW) tx = hpx - tw - 10;
+          if (ty < padTop) ty = hpy + 10;
+
+          ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+          ctx.fillRect(tx, ty, tw, th);
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(tipText, tx + 7, ty + th / 2);
+        }
+      }
+
+      /* =======================================================================
+         10. 统一渲染帧与动态 KPI 卡片实时同步
+         ======================================================================= */
+      function updateDynamicKPIs(idx) {
+        const sim = state.sim;
+        const p = state.params;
+        if (!sim || !p) return;
+
+        const currT = sim.tAnim[idx];
+        const currL = sim.lAnim[idx];
+        const currP = sim.pAnim[idx];
+        const currV = sim.vAnim[idx];
+        const currZ = sim.ZAnim[idx];
+        const currPsi = sim.psiAnim[idx];
+        const isLastFrame = idx === NUM_FRAMES - 1;
+
+        // 1. 当前时间 / 出膛时间卡片（状态徽章随当前帧实时变化）
+        dom.kpiTg.textContent = `${(currT * 1000).toFixed(3)} ms`;
+        dom.kpiTgSub.textContent = `总时间 ${(sim.tMax * 1000).toFixed(3)} ms | l = ${currL.toFixed(3)} / ${p.l_g} m`;
+
+        if (idx === 0 || currL <= 1e-9) {
+          dom.kpiExitBadge.textContent = "待发 / 挤进瞬间";
+          dom.kpiExitBadge.className = "badge badge-muted";
+        } else if (isLastFrame && sim.exited) {
+          dom.kpiExitBadge.textContent = "已出膛";
+          dom.kpiExitBadge.className = "badge badge-ok";
+        } else if (isLastFrame && !sim.exited) {
+          dom.kpiExitBadge.textContent = "未出膛(超时)";
+          dom.kpiExitBadge.className = "badge badge-danger";
+        } else {
+          const pct = Math.min(99.9, (currL / p.l_g) * 100);
+          dom.kpiExitBadge.textContent = `膛内加速 ${pct.toFixed(1)}%`;
+          dom.kpiExitBadge.className = "badge badge-info";
+        }
+
+        // 2. 当前膛压 / 最大膛压卡片
+        dom.kpiPmax.textContent = `${(currP / 1e6).toFixed(2)} MPa`;
+        dom.kpiPmaxSub.textContent = `全弹道峰值 ${(sim.pMax / 1e6).toFixed(2)} MPa (t=${sim.pMaxTimeMs.toFixed(2)}ms)`;
+
+        // 3. 当前速度 / 枪口初速卡片
+        const ek = 0.5 * p.m * sim.vExit * sim.vExit;
+        dom.kpiV0.textContent = `${currV.toFixed(2)} m/s`;
+        dom.kpiV0Sub.textContent = `出膛初速 ${sim.vExit.toFixed(1)} m/s | E_k = ${ek.toFixed(1)} J`;
+
+        // 4. 火药燃烧状态卡片（随当前帧 Z_anim / psi_anim 实时更新）
+        dom.kpiZmax.textContent = `Z = ${currZ.toFixed(4)}`;
+        const psiPct = Math.min(100, Math.max(0, currPsi * 100));
+        dom.kpiBurnBar.style.width = `${psiPct.toFixed(1)}%`;
+
+        if (currZ < 1) {
+          dom.kpiBurnBadge.textContent = "主燃烧期 (Z < 1)";
+          dom.kpiBurnBadge.className = "badge badge-orange";
+          dom.kpiBurnBar.style.backgroundColor = "#ea580c";
+          if (isLastFrame && !sim.burnedOutInBarrel) {
+            dom.kpiBurnSub.textContent = `出膛时尚未燃尽 (ψ = ${psiPct.toFixed(1)}%)`;
+          } else {
+            dom.kpiBurnSub.textContent = `已燃百分数 ψ = ${psiPct.toFixed(1)}% (Z_s=${p.Z_s.toFixed(3)})`;
+          }
+        } else if (currZ < p.Z_s) {
+          dom.kpiBurnBadge.textContent = "分裂残药期 (1≤Z<Z_s)";
+          dom.kpiBurnBadge.className = "badge badge-warn";
+          dom.kpiBurnBar.style.backgroundColor = "#d97706";
+          if (isLastFrame && !sim.burnedOutInBarrel) {
+            dom.kpiBurnSub.textContent = `出膛时尚未燃尽 (ψ = ${psiPct.toFixed(1)}%)`;
+          } else {
+            dom.kpiBurnSub.textContent = `Z/Z_s = ${(currZ / p.Z_s * 100).toFixed(1)}% | ψ = ${psiPct.toFixed(1)}%`;
+          }
+        } else {
+          dom.kpiBurnBadge.textContent = "已燃尽 · 绝热膨胀";
+          dom.kpiBurnBadge.className = "badge badge-teal";
+          dom.kpiBurnBar.style.backgroundColor = "#0d9488";
+          dom.kpiBurnBar.style.width = "100%";
+          const tkStr = sim.tBurnout !== null ? (sim.tBurnout * 1000).toFixed(2) : "--";
+          const lkStr = sim.lBurnout !== null ? sim.lBurnout.toFixed(3) : "--";
+          dom.kpiBurnSub.textContent = `燃尽点 t_k = ${tkStr} ms | l_k = ${lkStr} m`;
+        }
+      }
+
+      function renderFrame(frameIdx) {
+        const idx = Math.max(0, Math.min(NUM_FRAMES - 1, Math.round(frameIdx)));
+        drawBarrelCanvas(idx);
+        CHART_CONFIGS.forEach((cfg) => drawSingleChart(cfg, idx));
+        updateDynamicKPIs(idx);
+
+        dom.timelineSlider.value = String(idx);
+        if (state.sim) {
+          const tMs = state.sim.tAnim[idx] * 1000;
+          dom.frameReadout.textContent = `${idx + 1} / ${NUM_FRAMES} · ${tMs.toFixed(2)} ms`;
+        }
+      }
+
+      /* =======================================================================
+         11. 60fps 动画循环控制
+         ======================================================================= */
+      function updatePlayButtonUI() {
+        dom.btnPlayPause.textContent = state.isPlaying ? "⏸ 暂停" : "▶ 播放";
+      }
+
+      function animationLoop(timestamp) {
+        if (!state.isPlaying) {
+          state.lastTimestamp = null;
+          return;
+        }
+        if (state.lastTimestamp === null) {
+          state.lastTimestamp = timestamp;
+        }
+        // 限制单帧 dt 上限为 50ms，防止切换后台标签页返回时跳帧错乱
+        const dtSec = Math.min(0.05, Math.max(0, (timestamp - state.lastTimestamp) / 1000));
+        state.lastTimestamp = timestamp;
+
+        // 按 60fps * speed 推进帧索引
+        state.frameIndex += dtSec * BASE_FPS * state.speed;
+
+        if (state.frameIndex >= NUM_FRAMES - 1) {
+          if (state.loop) {
+            state.frameIndex = 0;
+          } else {
+            state.frameIndex = NUM_FRAMES - 1;
+            state.isPlaying = false;
+            updatePlayButtonUI();
+          }
+        }
+
+        renderFrame(state.frameIndex);
+
+        if (state.isPlaying) {
+          state.rafId = requestAnimationFrame(animationLoop);
+        }
+      }
+
+      function startPlayback() {
+        if (state.frameIndex >= NUM_FRAMES - 1) {
+          state.frameIndex = 0;
+        }
+        state.isPlaying = true;
+        state.lastTimestamp = null;
+        updatePlayButtonUI();
+        cancelAnimationFrame(state.rafId);
+        state.rafId = requestAnimationFrame(animationLoop);
+      }
+
+      function pausePlayback() {
+        state.isPlaying = false;
+        state.lastTimestamp = null;
+        updatePlayButtonUI();
+        cancelAnimationFrame(state.rafId);
+      }
+
+      /* =======================================================================
+         12. 执行求解并启动动画
+         ======================================================================= */
+      function runSimulationAndPlay() {
+        hideError();
+        const res = readAndValidateParams();
+        if (!res.ok) {
+          showError(res.error);
+          return;
+        }
+        updateDerivedPreview();
+
+        try {
+          state.params = res.params;
+          state.sim = solveInternalBallistics(state.params);
+          state.frameIndex = 0;
+          renderFrame(0);
+          startPlayback();
+        } catch (err) {
+          showError("数值求解过程中发生异常：" + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      /* =======================================================================
+         13. 导出 CSV 数据
+         ======================================================================= */
+      function exportCSV() {
+        if (!state.sim || !state.params) return;
+        const sim = state.sim;
+        const p = state.params;
+        const lines = ["t_ms,l_m,l_dm,v_ms,p_MPa,Z,psi,stage"];
+        for (let i = 0; i < NUM_FRAMES; i++) {
+          const zVal = sim.ZAnim[i];
+          let stage = "main_burning";
+          if (zVal >= p.Z_s) stage = "burnout_expansion";
+          else if (zVal >= 1) stage = "sliver_burning";
+
+          lines.push([
+            (sim.tAnim[i] * 1000).toFixed(6),
+            sim.lAnim[i].toFixed(6),
+            (sim.lAnim[i] * 10).toFixed(5),
+            sim.vAnim[i].toFixed(4),
+            (sim.pAnim[i] / 1e6).toFixed(4),
+            zVal.toFixed(6),
+            sim.psiAnim[i].toFixed(6),
+            stage
+          ].join(","));
+        }
+        const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "internal_ballistics_result.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* =======================================================================
+         14. 子图鼠标悬停查值与点击跳转交互
+         ======================================================================= */
+      function findNearestFrameForChart(cfg, mouseX) {
+        const rect = chartPlotRects[cfg.id];
+        if (!rect || !state.sim) return null;
+        if (mouseX < rect.padLeft || mouseX > rect.padLeft + rect.plotW) return null;
+
+        const targetX = ((mouseX - rect.padLeft) / rect.plotW) * rect.xMax;
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < NUM_FRAMES; i++) {
+          const xv = cfg.getX(state.sim, i);
+          const d = Math.abs(xv - targetX);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        }
+        return bestIdx;
+      }
+
+      function bindChartInteractions() {
+        CHART_CONFIGS.forEach((cfg) => {
+          const canvas = cfg.canvas();
+          canvas.addEventListener("mousemove", (e) => {
+            const bounds = canvas.getBoundingClientRect();
+            const mx = e.clientX - bounds.left;
+            const idx = findNearestFrameForChart(cfg, mx);
+            if (idx !== null) {
+              state.hoverInfo.chartId = cfg.id;
+              state.hoverInfo.frameIdx = idx;
+              canvas.style.cursor = "crosshair";
+            } else {
+              state.hoverInfo.chartId = null;
+              state.hoverInfo.frameIdx = null;
+              canvas.style.cursor = "default";
+            }
+            if (!state.isPlaying) {
+              renderFrame(state.frameIndex);
+            }
+          });
+
+          canvas.addEventListener("mouseleave", () => {
+            state.hoverInfo.chartId = null;
+            state.hoverInfo.frameIdx = null;
+            canvas.style.cursor = "default";
+            if (!state.isPlaying) {
+              renderFrame(state.frameIndex);
+            }
+          });
+
+          canvas.addEventListener("click", (e) => {
+            const bounds = canvas.getBoundingClientRect();
+            const mx = e.clientX - bounds.left;
+            const idx = findNearestFrameForChart(cfg, mx);
+            if (idx !== null) {
+              pausePlayback();
+              state.frameIndex = idx;
+              renderFrame(idx);
+            }
+          });
+        });
+      }
+
+      /* =======================================================================
+         15. 事件绑定与初始化
+         ======================================================================= */
+      function bindEvents() {
+        dom.btnSolvePlay.addEventListener("click", runSimulationAndPlay);
+
+        dom.btnReset.addEventListener("click", () => {
+          PARAM_SCHEMA.forEach((item) => {
+            inputMap[item.key].value = item.defaultVal;
+          });
+          updateDerivedPreview();
+          runSimulationAndPlay();
+        });
+
+        dom.btnCloseError.addEventListener("click", hideError);
+
+        const toggleSidebar = () => {
+          dom.sidebar.classList.toggle("collapsed");
+          setTimeout(() => renderFrame(state.frameIndex), 260);
+        };
+        dom.btnCollapseInside.addEventListener("click", toggleSidebar);
+        dom.btnToggleSidebar.addEventListener("click", toggleSidebar);
+
+        dom.btnPlayPause.addEventListener("click", () => {
+          if (state.isPlaying) pausePlayback();
+          else startPlayback();
+        });
+
+        dom.btnPrevFrame.addEventListener("click", () => {
+          pausePlayback();
+          state.frameIndex = Math.max(0, Math.round(state.frameIndex) - 1);
+          renderFrame(state.frameIndex);
+        });
+
+        dom.btnNextFrame.addEventListener("click", () => {
+          pausePlayback();
+          state.frameIndex = Math.min(NUM_FRAMES - 1, Math.round(state.frameIndex) + 1);
+          renderFrame(state.frameIndex);
+        });
+
+        dom.btnReplay.addEventListener("click", () => {
+          state.frameIndex = 0;
+          startPlayback();
+        });
+
+        dom.timelineSlider.addEventListener("input", () => {
+          pausePlayback();
+          state.frameIndex = Number(dom.timelineSlider.value);
+          renderFrame(state.frameIndex);
+        });
+
+        dom.speedGroup.addEventListener("click", (e) => {
+          const btn = e.target.closest(".speed-btn");
+          if (!btn) return;
+          dom.speedGroup.querySelectorAll(".speed-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.speed = Number(btn.dataset.speed);
+        });
+
+        dom.chkLoop.addEventListener("change", () => {
+          state.loop = dom.chkLoop.checked;
+        });
+
+        dom.btnExportCsv.addEventListener("click", exportCSV);
+
+        window.addEventListener("resize", () => {
+          renderFrame(state.frameIndex);
+        });
+
+        // 使用 ResizeObserver 监听画布容器尺寸变化，避免侧边栏折叠或缩放后模糊/拉伸
+        if (typeof ResizeObserver !== "undefined") {
+          const ro = new ResizeObserver(() => {
+            renderFrame(state.frameIndex);
+          });
+          ro.observe(dom.canvasBarrel.parentElement);
+          ro.observe(dom.canvasTP.parentElement);
+        }
+      }
+
+      window.addEventListener("load", () => {
+        buildParamForm();
+        updateDerivedPreview();
+        bindEvents();
+        bindChartInteractions();
+        runSimulationAndPlay();
+      });
+    })();
+  </script>
+</body>
+</html>
